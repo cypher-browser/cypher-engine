@@ -46,8 +46,11 @@ jobs:
           git fetch -q --depth 1 origin d72d693dafeca5e17e1403fcbd661bc33ba51c1f
           git checkout -q FETCH_HEAD
 
-      - name: Rust targets for Shield
-        run: rustup target add wasm32-unknown-unknown
+      - name: Tools for branding and Shield
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q librsvg2-bin imagemagick python3-pil
+          rustup target add wasm32-unknown-unknown
 
       - name: Apply Kobra (patches, branding, Shield, AI, Cloud, window)
         run: |
