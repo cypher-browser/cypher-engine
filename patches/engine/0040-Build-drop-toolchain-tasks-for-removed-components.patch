@@ -1,0 +1,59 @@
+From a6e7108c541d9606f30102402192304ab24273e1 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Fri, 27 Nov 2026 13:15:50 -0600
+Subject: [PATCH] Build: drop toolchain tasks for removed components
+ (aboutwelcome, asrouter)
+
+Their package-lock.json files are gone, so configure's toolchain lookup (mach taskgraph)
+failed and the build fell back to the system clang.
+
+---
+ taskcluster/kinds/toolchain/misc.yml | 32 ----------------------------
+ 1 file changed, 32 deletions(-)
+
+diff --git a/taskcluster/kinds/toolchain/misc.yml b/taskcluster/kinds/toolchain/misc.yml
+index 89ec480234..ecbefb8ebe 100644
+--- a/taskcluster/kinds/toolchain/misc.yml
++++ b/taskcluster/kinds/toolchain/misc.yml
+@@ -439,38 +439,6 @@ puppeteer-build:
+         toolchain:
+             - linux64-node
+ 
+-aboutwelcome-node-modules:
+-    description: "npm install aboutwelcome node_modules"
+-    treeherder:
+-        symbol: TL(aboutwelcome-node)
+-    run:
+-        script: generic-node-modules.sh
+-        arguments: ['aboutwelcome', 'browser/components/aboutwelcome/']
+-        sparse-profile: null
+-        resources:
+-            - 'browser/components/aboutwelcome/package.json'
+-            - 'browser/components/aboutwelcome/package-lock.json'
+-        toolchain-artifact: public/build/aboutwelcome-node-modules.tar.zst
+-    fetches:
+-        toolchain:
+-            - linux64-node
+-
+-asrouter-node-modules:
+-    description: "npm install asrouter node_modules"
+-    treeherder:
+-        symbol: TL(asrouter-node)
+-    run:
+-        script: generic-node-modules.sh
+-        arguments: ['asrouter', 'browser/components/asrouter/']
+-        sparse-profile: null
+-        resources:
+-            - 'browser/components/asrouter/package.json'
+-            - 'browser/components/asrouter/package-lock.json'
+-        toolchain-artifact: public/build/asrouter-node-modules.tar.zst
+-    fetches:
+-        toolchain:
+-            - linux64-node
+-
+ eslint-plugin-mozilla:
+     description: "npm install eslint-plugin-mozilla node_modules"
+     treeherder:
+-- 
+2.43.0
+

@@ -63,6 +63,9 @@ jobs:
         run: |
           cd firefox
           ./mach --no-interactive bootstrap --application-choice browser
+          # bootstrap writes its own mozconfig over ours; put Kobra's back
+          cp ../private/mozconfig mozconfig
+          grep -q -- "--with-app-name=cypher" mozconfig
 
       - name: Build
         env:
@@ -70,8 +73,9 @@ jobs:
           CYPHER_NO_LTO: ${{ inputs.lto && '' || '1' }}
           MOZ_PARALLEL_BUILD: "4"
         run: |
+          set -o pipefail
           cd firefox
-          ./mach build 2>&1 | tail -200
+          ./mach build 2>&1 | tail -300
 
       - name: Package
         run: |

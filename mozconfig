@@ -13,6 +13,8 @@ ac_add_options --disable-updater
 if [ -z "$CYPHER_FULL" ]; then
   ac_add_options --enable-artifact-builds
 else
+  # download the exact compilers Mozilla builds with (the machine's own clang is too old)
+  ac_add_options --enable-bootstrap
   # Speed demon flags
   ac_add_options --enable-release
   ac_add_options --enable-optimize="-O2"
