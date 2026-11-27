@@ -1,0 +1,84 @@
+# Kobra Engine: full Linux test build on GitHub's free runners (4 cores, 16 GB for public repos).
+# Run it from the Actions tab ("Run workflow"). Needs the secret KOBRA_PRIVATE_TOKEN (read-only access
+# to nyoon4113-eng/kobra-private, where Kobra's own code lives).
+name: Kobra Engine - Linux test build
+on:
+  workflow_dispatch:
+    inputs:
+      lto:
+        description: "Link-time optimization (slower build, faster browser)"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Free disk space (the build needs ~40 GB)
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+
+      - name: Kobra Engine patches (this repo)
+        uses: actions/checkout@v4
+        with:
+          path: public
+
+      - name: Kobra's own code (private repo)
+        uses: actions/checkout@v4
+        with:
+          repository: nyoon4113-eng/kobra-private
+          token: ${{ secrets.KOBRA_PRIVATE_TOKEN }}
+          path: private
+
+      - name: Firefox ESR 153 source (commit d72d693daf)
+        run: |
+          git init -q firefox
+          cd firefox
+          git remote add origin https://github.com/mozilla-firefox/firefox.git
+          git fetch -q --depth 1 origin d72d693dafeca5e17e1403fcbd661bc33ba51c1f
+          git checkout -q FETCH_HEAD
+
+      - name: Rust targets for Shield
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Apply Kobra (patches, branding, Shield, AI, Cloud, window)
+        run: |
+          cd firefox
+          git config user.email "ci@kobra.invalid"
+          git config user.name "Kobra CI"
+          ../private/scripts/apply.sh "$PWD"
+
+      - name: Toolchains
+        run: |
+          cd firefox
+          ./mach --no-interactive bootstrap --application-choice browser
+
+      - name: Build
+        env:
+          CYPHER_FULL: "1"
+          CYPHER_NO_LTO: ${{ inputs.lto && '' || '1' }}
+          MOZ_PARALLEL_BUILD: "4"
+        run: |
+          cd firefox
+          ./mach build 2>&1 | tail -200
+
+      - name: Package
+        run: |
+          cd firefox
+          ./mach package
+          ls -la obj-cypher/dist/*.tar.* || true
+
+      - name: Upload the browser
+        uses: actions/upload-artifact@v4
+        with:
+          name: kobra-engine-linux
+          path: firefox/obj-cypher/dist/*.tar.*
+          retention-days: 7

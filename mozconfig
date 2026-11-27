@@ -16,7 +16,10 @@ else
   # Speed demon flags
   ac_add_options --enable-release
   ac_add_options --enable-optimize="-O2"
-  ac_add_options --enable-lto=cross
+  # link-time optimization (slow and memory-hungry; CYPHER_NO_LTO=1 skips it for quick cloud test builds)
+  if [ -z "$CYPHER_NO_LTO" ]; then
+    ac_add_options --enable-lto=cross
+  fi
   ac_add_options --disable-debug
   ac_add_options --disable-debug-symbols
   ac_add_options --disable-tests
