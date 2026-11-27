@@ -1,0 +1,160 @@
+From 2b662159570e5b144efd4373d4c15cb2488b96ff Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Fri, 27 Nov 2026 12:54:54 -0600
+Subject: [PATCH] Cypher: automatic lazy loading for images and cross-site
+ frames
+
+Images, and frames from other sites, that a page didn't give a loading attribute now load
+when they come near the screen. Pages that set loading= keep their choice; browser pages are
+untouched. Prefs: dom.cypher.auto_lazy.images / dom.cypher.auto_lazy.iframes (default on).
+
+---
+ dom/html/CypherAutoLazy.h                | 60 ++++++++++++++++++++++++
+ dom/html/HTMLIFrameElement.cpp           |  6 +++
+ dom/html/HTMLImageElement.cpp            |  8 ++++
+ modules/libpref/init/StaticPrefList.yaml | 12 +++++
+ 4 files changed, 86 insertions(+)
+ create mode 100644 dom/html/CypherAutoLazy.h
+
+diff --git a/dom/html/CypherAutoLazy.h b/dom/html/CypherAutoLazy.h
+new file mode 100644
+index 0000000000..5a6a8f9626
+--- /dev/null
++++ b/dom/html/CypherAutoLazy.h
+@@ -0,0 +1,60 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: automatic lazy loading. Images, and frames from other sites (ads, embeds), that a web page
++// didn't give a loading attribute load when they come near the screen instead of all at once.
++// Turn off with dom.cypher.auto_lazy.images / dom.cypher.auto_lazy.iframes.
++
++#ifndef mozilla_dom_CypherAutoLazy_h
++#define mozilla_dom_CypherAutoLazy_h
++
++#include "mozilla/StaticPrefs_dom.h"
++#include "mozilla/dom/Document.h"
++#include "mozilla/dom/Element.h"
++#include "nsContentUtils.h"
++#include "nsGkAtoms.h"
++#include "nsIPrincipal.h"
++#include "nsIURI.h"
++
++namespace mozilla::dom {
++
++inline bool CypherShouldAutoLazy(const Element& aElement, bool aIsFrame) {
++  if (aIsFrame ? !StaticPrefs::dom_cypher_auto_lazy_iframes()
++               : !StaticPrefs::dom_cypher_auto_lazy_images()) {
++    return false;
++  }
++  if (aElement.HasAttr(nsGkAtoms::loading)) {
++    return false;  // the page chose (eager or lazy): keep it
++  }
++  Document* doc = aElement.OwnerDoc();
++  nsIPrincipal* principal = doc->NodePrincipal();
++  bool isContent = false;
++  if (!principal || NS_FAILED(principal->GetIsContentPrincipal(&isContent)) ||
++      !isContent) {
++    return false;  // only web pages, never the browser's own pages
++  }
++  if (!aIsFrame) {
++    return true;
++  }
++  // frames: only ones from another site
++  nsAutoString src;
++  if (!aElement.GetAttr(nsGkAtoms::src, src) || src.IsEmpty()) {
++    return false;
++  }
++  nsCOMPtr<nsIURI> uri;
++  if (NS_FAILED(nsContentUtils::NewURIWithDocumentCharset(
++          getter_AddRefs(uri), src, doc, doc->GetDocBaseURI())) ||
++      !uri || !(uri->SchemeIs("https") || uri->SchemeIs("http"))) {
++    return false;
++  }
++  bool sameOrigin = true;
++  if (NS_FAILED(principal->IsSameOrigin(uri, &sameOrigin))) {
++    return false;
++  }
++  return !sameOrigin;
++}
++
++}  // namespace mozilla::dom
++
++#endif  // mozilla_dom_CypherAutoLazy_h
+diff --git a/dom/html/HTMLIFrameElement.cpp b/dom/html/HTMLIFrameElement.cpp
+index 592c0e2351..2caa7452d6 100644
+--- a/dom/html/HTMLIFrameElement.cpp
++++ b/dom/html/HTMLIFrameElement.cpp
+@@ -15,6 +15,7 @@
+ #include "mozilla/dom/TrustedTypeUtils.h"
+ #include "mozilla/dom/TrustedTypesConstants.h"
+ #include "nsContentUtils.h"
++#include "CypherAutoLazy.h"
+ #include "nsError.h"
+ #include "nsNetUtil.h"
+ #include "nsSandboxFlags.h"
+@@ -337,6 +338,11 @@ void HTMLIFrameElement::UpdateLazyLoadState() {
+ 
+ nsresult HTMLIFrameElement::BindToTree(BindContext& aContext,
+                                        nsINode& aParent) {
++  // Cypher: a frame from another site that the page didn't mark waits until it's near the screen.
++  // Decided before the frame loader starts (nsGenericHTMLFrameElement::BindToTree -> LoadSrc).
++  if (!mLazyLoading && CypherShouldAutoLazy(*this, /* aIsFrame = */ true)) {
++    SetLazyLoading();
++  }
+   if (mLazyLoading) {
+     LazyLoadingElementBindToTree(aContext);
+     // Update lazy load state on bind to tree if lazy loading, as the
+diff --git a/dom/html/HTMLImageElement.cpp b/dom/html/HTMLImageElement.cpp
+index 41806e004f..d1bc583d69 100644
+--- a/dom/html/HTMLImageElement.cpp
++++ b/dom/html/HTMLImageElement.cpp
+@@ -19,6 +19,7 @@
+ #include "nsAttrValueOrString.h"
+ #include "nsContainerFrame.h"
+ #include "nsContentUtils.h"
++#include "CypherAutoLazy.h"
+ #include "nsFocusManager.h"
+ #include "nsGenericHTMLElement.h"
+ #include "nsGkAtoms.h"
+@@ -465,6 +466,13 @@ nsresult HTMLImageElement::BindToTree(BindContext& aContext, nsINode& aParent) {
+   }
+   if (mLazyLoading) {
+     LazyLoadingElementBindToTree(aContext);
++  } else if (CypherShouldAutoLazy(*this, /* aIsFrame = */ false) &&
++             MaybeStartLazyLoading()) {
++    // Cypher: an image the page didn't mark waits until it's near the screen. The load queued when
++    // src was set checks mLazyLoading before starting; we're in the document now, so
++    // MaybeStartLazyLoading() already registered us with the lazy-load observer.
++    mLazyLoading = true;
++    UpdateImageState(false);
+   }
+   return NS_OK;
+ }
+diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
+index 3ec244a842..df97eb65ee 100644
+--- a/modules/libpref/init/StaticPrefList.yaml
++++ b/modules/libpref/init/StaticPrefList.yaml
+@@ -3359,6 +3359,18 @@
+ 
+ # <img loading=lazy sizes=auto>
+ # https://html.spec.whatwg.org/multipage/embedded-content.html#allows-auto-sizes
++# Cypher: images without a loading attribute load lazily (when near the screen).
++- name: dom.cypher.auto_lazy.images
++  type: bool
++  value: true
++  mirror: always
++
++# Cypher: frames from other sites without a loading attribute load lazily.
++- name: dom.cypher.auto_lazy.iframes
++  type: bool
++  value: true
++  mirror: always
++
+ - name: dom.image.sizes_auto.enabled
+   type: bool
+   value: true
+-- 
+2.43.0
+
