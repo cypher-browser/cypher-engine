@@ -1,0 +1,572 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:27:05 -0600
+Subject: [PATCH] Disable add-on repository, update-check, discovery and system
+ add-on network fetches
+
+AddonRepository._fetchPaged/backgroundUpdateCheck/getAvailableLangpacks,
+AddonUpdateChecker.UpdateParser, XPIInstall.updateSystemAddons and the
+about:addons recommendations fetch no longer make requests (update checks
+report no update). The extensions.getAddons.*, extensions.update.*,
+extensions.systemAddon.update.url and abuse-report URL prefs default to empty.
+Installing from a local file is untouched.
+
+---
+ browser/app/profile/firefox.js                |  20 +--
+ modules/libpref/init/all.js                   |   2 +-
+ .../extensions/content/aboutaddons-utils.mjs  |  19 +-
+ .../internal/AddonRepository.sys.mjs          | 152 +---------------
+ .../internal/AddonUpdateChecker.sys.mjs       |  37 ++--
+ .../extensions/internal/XPIInstall.sys.mjs    | 166 +-----------------
+ 6 files changed, 35 insertions(+), 361 deletions(-)
+
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+index 06fc835441..5254b3f112 100644
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -37,12 +37,12 @@ pref("extensions.postDownloadThirdPartyPrompt", true);
+ 
+ // Preferences for AMO integration
+ pref("extensions.getAddons.cache.enabled", true);
+-pref("extensions.getAddons.get.url", "https://services.addons.mozilla.org/api/v4/addons/search/?guid=%IDS%&lang=%LOCALE%");
+-pref("extensions.getAddons.search.browseURL", "https://addons.mozilla.org/%LOCALE%/firefox/search?q=%TERMS%&platform=%OS%&appver=%VERSION%");
+-pref("extensions.getAddons.link.url", "https://addons.mozilla.org/%LOCALE%/firefox/");
+-pref("extensions.getAddons.langpacks.url", "https://services.addons.mozilla.org/api/v4/addons/language-tools/?app=firefox&type=language&appversion=%VERSION%");
+-pref("extensions.getAddons.discovery.api_url", "https://services.addons.mozilla.org/api/v4/discovery/?lang=%LOCALE%&edition=%DISTRIBUTION%");
+-pref("extensions.getAddons.browserMappings.url", "https://services.addons.mozilla.org/api/v5/addons/browser-mappings/?browser=%BROWSER%");
++pref("extensions.getAddons.get.url", "");
++pref("extensions.getAddons.search.browseURL", "");
++pref("extensions.getAddons.link.url", "");
++pref("extensions.getAddons.langpacks.url", "");
++pref("extensions.getAddons.discovery.api_url", "");
++pref("extensions.getAddons.browserMappings.url", "");
+ 
+ // The URL for the privacy policy related to recommended extensions.
+ pref("extensions.recommendations.privacyPolicyUrl", "https://www.mozilla.org/privacy/firefox/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_content=privacy-policy-link#addons");
+@@ -52,8 +52,8 @@ pref("extensions.recommendations.themeRecommendationUrl", "https://color.firefox
+ pref("extensions.update.autoUpdateDefault", true);
+ 
+ // Check AUS for system add-on updates.
+-pref("extensions.systemAddon.update.url", "https://aus5.mozilla.org/update/3/SystemAddons/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/%DISTRIBUTION%/%DISTRIBUTION_VERSION%/update.xml");
+-pref("extensions.systemAddon.update.enabled", true);
++pref("extensions.systemAddon.update.url", "");
++pref("extensions.systemAddon.update.enabled", false);
+ 
+ // Disable add-ons that are not installed by the user in all scopes by default.
+ // See the SCOPE constants in AddonManager.sys.mjs for values to use here.
+@@ -226,8 +226,8 @@ pref("app.update.langpack.enabled", true);
+ //  .. etc ..
+ //
+ pref("extensions.update.enabled", true);
+-pref("extensions.update.url", "https://versioncheck.addons.mozilla.org/update/VersionCheck.php?reqVersion=%REQ_VERSION%&id=%ITEM_ID%&version=%ITEM_VERSION%&maxAppVersion=%ITEM_MAXAPPVERSION%&status=%ITEM_STATUS%&appID=%APP_ID%&appVersion=%APP_VERSION%&appOS=%APP_OS%&appABI=%APP_ABI%&locale=%APP_LOCALE%&currentAppVersion=%CURRENT_APP_VERSION%&updateType=%UPDATE_TYPE%&compatMode=%COMPATIBILITY_MODE%");
+-pref("extensions.update.background.url", "https://versioncheck-bg.addons.mozilla.org/update/VersionCheck.php?reqVersion=%REQ_VERSION%&id=%ITEM_ID%&version=%ITEM_VERSION%&maxAppVersion=%ITEM_MAXAPPVERSION%&status=%ITEM_STATUS%&appID=%APP_ID%&appVersion=%APP_VERSION%&appOS=%APP_OS%&appABI=%APP_ABI%&locale=%APP_LOCALE%&currentAppVersion=%CURRENT_APP_VERSION%&updateType=%UPDATE_TYPE%&compatMode=%COMPATIBILITY_MODE%");
++pref("extensions.update.url", "");
++pref("extensions.update.background.url", "");
+ pref("extensions.update.interval", 86400);  // Check for updates to Extensions and
+                                             // Themes every day
+ 
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+index 4ec0e6b6f7..f1aeb3c134 100644
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -1752,7 +1752,7 @@ pref("services.common.uptake.sampleRate", 1);   // 1%
+ pref("extensions.abuseReport.enabled", false);
+ // Whether Firefox integrated abuse reporting feature should be opening the new abuse report form hosted on AMO.
+ pref("extensions.abuseReport.amoFormURL", "https://addons.mozilla.org/%LOCALE%/firefox/feedback/addon/%addonID%/");
+-pref("extensions.addonAbuseReport.url", "https://services.addons.mozilla.org/api/v5/abuse/report/addon/");
++pref("extensions.addonAbuseReport.url", "");
+ 
+ // Blocklist preferences
+ pref("extensions.blocklist.enabled", true);
+diff --git a/toolkit/mozapps/extensions/content/aboutaddons-utils.mjs b/toolkit/mozapps/extensions/content/aboutaddons-utils.mjs
+index a63c980f24..16e13b0e28 100644
+--- a/toolkit/mozapps/extensions/content/aboutaddons-utils.mjs
++++ b/toolkit/mozapps/extensions/content/aboutaddons-utils.mjs
+@@ -878,23 +878,8 @@ export var DiscoveryAPI = {
+     );
+   },
+ 
+-  async _fetchRecommendedAddons(useClientId) {
+-    let discoveryApiUrl = new URL(
+-      Services.urlFormatter.formatURLPref(PREF_DISCOVERY_API_URL)
+-    );
+-
+-    if (useClientId) {
+-      let clientId = await lazy.ClientID.getClientIdHash();
+-      discoveryApiUrl.searchParams.set("telemetry-client-id", clientId);
+-    }
+-    let res = await fetch(discoveryApiUrl.href, {
+-      credentials: "omit",
+-    });
+-    if (!res.ok) {
+-      throw new Error(`Failed to fetch recommended add-ons, ${res.status}`);
+-    }
+-    let { results } = await res.json();
+-    return results.map(details => new DiscoAddonWrapper(details));
++  async _fetchRecommendedAddons() {
++    return [];
+   },
+ };
+ 
+diff --git a/toolkit/mozapps/extensions/internal/AddonRepository.sys.mjs b/toolkit/mozapps/extensions/internal/AddonRepository.sys.mjs
+index 6542bcfe59..b546c871ea 100644
+--- a/toolkit/mozapps/extensions/internal/AddonRepository.sys.mjs
++++ b/toolkit/mozapps/extensions/internal/AddonRepository.sys.mjs
+@@ -12,7 +12,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   AsyncShutdown: "resource://gre/modules/AsyncShutdown.sys.mjs",
+   DeferredTask: "resource://gre/modules/DeferredTask.sys.mjs",
+   NetUtil: "resource://gre/modules/NetUtil.sys.mjs",
+-  ServiceRequest: "resource://gre/modules/ServiceRequest.sys.mjs",
+ });
+ 
+ // The current platform as specified in the AMO API:
+@@ -51,7 +50,6 @@ const PREF_GETADDONS_BYIDS = "extensions.getAddons.get.url";
+ const PREF_GETADDONS_BROWSESEARCHRESULTS =
+   "extensions.getAddons.search.browseURL";
+ const PREF_GETADDONS_DB_SCHEMA = "extensions.getAddons.databaseSchema";
+-const PREF_GET_LANGPACKS = "extensions.getAddons.langpacks.url";
+ const PREF_GET_BROWSER_MAPPINGS = "extensions.getAddons.browserMappings.url";
+ 
+ const PREF_METADATA_LASTUPDATE = "extensions.getAddons.cache.lastUpdate";
+@@ -423,7 +421,7 @@ export var AddonRepository = {
+    * @return ServiceRequest returns a ServiceRequest instance.
+    */
+   _createServiceRequest() {
+-    return new lazy.ServiceRequest({ mozAnon: true });
++    throw new Error("Add-on repository requests are disabled in Cypher");
+   },
+ 
+   /**
+@@ -446,59 +444,8 @@ export var AddonRepository = {
+    * @returns Promise{array} An array of all the individual results from
+    *                         the API call(s).
+    */
+-  _fetchPaged(pref, params, handler) {
+-    const startURL = this._formatURLPref(pref, params);
+-
+-    let results = [];
+-    const fetchNextPage = url => {
+-      return new Promise((resolve, reject) => {
+-        if (this.appIsShuttingDown) {
+-          logger.debug(
+-            "Rejecting AddonRepository._fetchPaged call, shutdown already in progress"
+-          );
+-          reject(
+-            new Error(
+-              `Reject ServiceRequest for "${url}", shutdown already in progress`
+-            )
+-          );
+-          return;
+-        }
+-        let request = this._createServiceRequest();
+-        request.mozBackgroundRequest = true;
+-        request.open("GET", url, true);
+-        request.responseType = "json";
+-
+-        request.addEventListener("error", () => {
+-          reject(new Error(`GET ${url} failed`));
+-        });
+-        request.addEventListener("timeout", () => {
+-          reject(new Error(`GET ${url} timed out`));
+-        });
+-        request.addEventListener("load", () => {
+-          let response = request.response;
+-          if (!response || (request.status != 200 && request.status != 0)) {
+-            reject(new Error(`GET ${url} failed (status ${request.status})`));
+-            return;
+-          }
+-
+-          try {
+-            results.push(...handler(response.results));
+-          } catch (err) {
+-            reject(err);
+-          }
+-
+-          if (response.next) {
+-            resolve(fetchNextPage(response.next));
+-          }
+-
+-          resolve(results);
+-        });
+-
+-        request.send(null);
+-      });
+-    };
+-
+-    return fetchNextPage(startURL);
++  _fetchPaged() {
++    return Promise.resolve([]);
+   },
+ 
+   /**
+@@ -647,60 +594,7 @@ export var AddonRepository = {
+    *
+    * @return Promise{null} Resolves when the metadata update is complete.
+    */
+-  async backgroundUpdateCheck() {
+-    let shutter = (async () => {
+-      if (this.appIsShuttingDown) {
+-        logger.debug(
+-          "Returning earlier from backgroundUpdateCheck, shutdown already in progress"
+-        );
+-        return;
+-      }
+-
+-      let allAddons = await this._getAllInstalledAddons();
+-
+-      // Completely remove cache if caching is not enabled
+-      if (!this.cacheEnabled) {
+-        logger.debug("Clearing cache because it is disabled");
+-        await this._clearCache();
+-        return;
+-      }
+-
+-      let ids = allAddons.map(a => a.id);
+-      logger.debug("Repopulate add-on cache with " + ids.toSource());
+-
+-      let addonsToCache = await getAddonsToCache(ids);
+-
+-      // Completely remove cache if there are no add-ons to cache
+-      if (!addonsToCache.length) {
+-        logger.debug("Clearing cache because 0 add-ons were requested");
+-        await this._clearCache();
+-        return;
+-      }
+-
+-      let addons;
+-      try {
+-        addons = await this.getAddonsByIDs(addonsToCache);
+-      } catch (err) {
+-        // This is likely to happen if the server is unreachable, e.g. when
+-        // there is no network connectivity.
+-        logger.error(`Error in addon metadata lookup: ${err.message}`);
+-        // Return now to avoid calling repopulate with an empty array;
+-        // doing so would clear the cache.
+-        return;
+-      }
+-
+-      AddonDatabase.repopulate(addons);
+-
+-      // Always call AddonManager updateAddonRepositoryData after we refill the cache
+-      await lazy.AddonManagerPrivate.updateAddonRepositoryData();
+-    })();
+-    lazy.AddonManager.beforeShutdown.addBlocker(
+-      "AddonRepository Background Updater",
+-      shutter
+-    );
+-    await shutter;
+-    lazy.AddonManager.beforeShutdown.removeBlocker(shutter);
+-  },
++  async backgroundUpdateCheck() {},
+ 
+   /**
+    * Creates an AddonSearchResult by parsing an entry from the AMO API.
+@@ -818,43 +712,7 @@ export var AddonRepository = {
+   },
+ 
+   async getAvailableLangpacks() {
+-    // This should be the API endpoint documented at:
+-    // http://addons-server.readthedocs.io/en/latest/topics/api/addons.html#language-tools
+-    let url = this._formatURLPref(PREF_GET_LANGPACKS);
+-
+-    let response = await fetch(url, { credentials: "omit" });
+-    if (!response.ok) {
+-      throw new Error("fetching available language packs failed");
+-    }
+-
+-    let data = await response.json();
+-
+-    let result = [];
+-    for (let entry of data.results) {
+-      if (
+-        !entry.current_compatible_version ||
+-        !entry.current_compatible_version.files
+-      ) {
+-        continue;
+-      }
+-
+-      for (let file of entry.current_compatible_version.files) {
+-        if (
+-          file.platform == "all" ||
+-          file.platform == Services.appinfo.OS.toLowerCase()
+-        ) {
+-          result.push({
+-            id: entry.guid,
+-            hash: file.hash,
+-            target_locale: entry.target_locale,
+-            url: file.url,
+-            version: entry.current_compatible_version.version,
+-          });
+-        }
+-      }
+-    }
+-
+-    return result;
++    return [];
+   },
+ };
+ 
+diff --git a/toolkit/mozapps/extensions/internal/AddonUpdateChecker.sys.mjs b/toolkit/mozapps/extensions/internal/AddonUpdateChecker.sys.mjs
+index 5b7b10a764..7786acfe93 100644
+--- a/toolkit/mozapps/extensions/internal/AddonUpdateChecker.sys.mjs
++++ b/toolkit/mozapps/extensions/internal/AddonUpdateChecker.sys.mjs
+@@ -7,7 +7,6 @@
+  * from an add-on's remote update manifest.
+  */
+ 
+-const TIMEOUT = 60 * 1000;
+ const TOOLKIT_ID = "toolkit@mozilla.org";
+ 
+ const lazy = {};
+@@ -18,7 +17,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   AddonSettings: "resource://gre/modules/addons/AddonSettings.sys.mjs",
+   Blocklist: "resource://gre/modules/Blocklist.sys.mjs",
+   CertUtils: "resource://gre/modules/CertUtils.sys.mjs",
+-  ServiceRequest: "resource://gre/modules/ServiceRequest.sys.mjs",
+ });
+ 
+ import { Log } from "resource://gre/modules/Log.sys.mjs";
+@@ -258,26 +256,21 @@ function UpdateParser(aId, aUrl, aObserver) {
+   this.observer = aObserver;
+   this.url = aUrl;
+ 
+-  logger.debug("Requesting " + aUrl);
+-  try {
+-    this.request = new lazy.ServiceRequest({ mozAnon: true });
+-    this.request.open("GET", this.url, true);
+-    this.request.channel.notificationCallbacks =
+-      new lazy.CertUtils.BadCertHandler(
+-        !lazy.AddonSettings.UPDATE_REQUIREBUILTINCERTS
+-      );
+-    this.request.channel.loadFlags |= Ci.nsIRequest.LOAD_BYPASS_CACHE;
+-    // Prevent the request from writing to cache.
+-    this.request.channel.loadFlags |= Ci.nsIRequest.INHIBIT_CACHING;
+-    this.request.overrideMimeType("text/plain");
+-    this.request.timeout = TIMEOUT;
+-    this.request.addEventListener("load", () => this.onLoad());
+-    this.request.addEventListener("error", () => this.onError());
+-    this.request.addEventListener("timeout", () => this.onTimeout());
+-    this.request.send(null);
+-  } catch (e) {
+-    logger.error(`Failed to request update manifest for ${this.id}`, e);
+-  }
++  // Update checks are disabled in Cypher: report "no update" without making
++  // any request.
++  this._doneAt = new Error("update checks disabled");
++  Promise.resolve().then(() => {
++    if ("onUpdateCheckComplete" in this.observer) {
++      try {
++        this.observer.onUpdateCheckComplete([]);
++      } catch (e) {
++        logger.warn(
++          `onUpdateCheckComplete notification failed for ${this.id}`,
++          e
++        );
++      }
++    }
++  });
+ }
+ 
+ UpdateParser.prototype = {
+diff --git a/toolkit/mozapps/extensions/internal/XPIInstall.sys.mjs b/toolkit/mozapps/extensions/internal/XPIInstall.sys.mjs
+index 2099c2d484..0a0dc837a5 100644
+--- a/toolkit/mozapps/extensions/internal/XPIInstall.sys.mjs
++++ b/toolkit/mozapps/extensions/internal/XPIInstall.sys.mjs
+@@ -35,10 +35,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   CertUtils: "resource://gre/modules/CertUtils.sys.mjs",
+   ExtensionData: "resource://gre/modules/Extension.sys.mjs",
+   FileUtils: "resource://gre/modules/FileUtils.sys.mjs",
+-  ProductAddonChecker:
+-    "resource://gre/modules/addons/ProductAddonChecker.sys.mjs",
+   NetUtil: "resource://gre/modules/NetUtil.sys.mjs",
+-  UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
+ });
+ 
+ ChromeUtils.defineLazyGetter(lazy, "IconDetails", () => {
+@@ -88,7 +85,6 @@ XPCOMUtils.defineLazyServiceGetters(lazy, {
+ const PREF_INSTALL_REQUIRESECUREORIGIN =
+   "extensions.install.requireSecureOrigin";
+ const PREF_PENDING_OPERATIONS = "extensions.pendingOperations";
+-const PREF_SYSTEM_ADDON_UPDATE_URL = "extensions.systemAddon.update.url";
+ const PREF_XPI_ENABLED = "xpinstall.enabled";
+ const PREF_XPI_DIRECT_WHITELISTED = "xpinstall.whitelist.directRequest";
+ const PREF_XPI_FILE_WHITELISTED = "xpinstall.whitelist.fileRequest";
+@@ -1002,18 +998,6 @@ function escapeAddonURI(aAddon, aUri, aUpdateType, aAppVersion) {
+   return uri;
+ }
+ 
+-/**
+- * Converts an iterable of addon objects into a map with the add-on's ID as key.
+- *
+- * @param {sequence<AddonInternal>} addons
+- *        A sequence of AddonInternal objects.
+- *
+- * @returns {Map<string, AddonInternal>}
+- */
+-function addonMap(addons) {
+-  return new Map(addons.map(a => [a.id, a]));
+-}
+-
+ async function removeAsync(aFile) {
+   await IOUtils.remove(aFile.path, { ignoreAbsent: true, recursive: true });
+ }
+@@ -4489,154 +4473,8 @@ export var XPIInstall = {
+       return;
+     }
+ 
+-    // Download the list of system add-ons
+-    let url = Services.prefs.getStringPref(PREF_SYSTEM_ADDON_UPDATE_URL, null);
+-    if (!url) {
+-      await installer.cleanDirectories();
+-      return;
+-    }
+-
+-    url = await lazy.UpdateUtils.formatUpdateURL(url);
+-
+-    logger.info(`Starting system add-on update check from ${url}.`);
+-    let res = await lazy.ProductAddonChecker.getProductAddonList(
+-      url,
+-      true
+-    ).catch(e => logger.error(`System addon update list error ${e}`));
+-
+-    // If there was no list then do nothing.
+-    if (!res || !res.addons) {
+-      logger.info("No system add-ons list was returned.");
+-      await installer.cleanDirectories();
+-      return;
+-    }
+-
+-    let addonList = new Map(
+-      res.addons.map(spec => [spec.id, { spec, path: null, addon: null }])
+-    );
+-
+-    let setMatches = (wanted, existing) => {
+-      if (wanted.size != existing.size) {
+-        return false;
+-      }
+-
+-      for (let [id, addon] of existing) {
+-        let wantedInfo = wanted.get(id);
+-
+-        if (!wantedInfo) {
+-          return false;
+-        }
+-        if (wantedInfo.spec.version != addon.version) {
+-          return false;
+-        }
+-      }
+-
+-      return true;
+-    };
+-
+-    // If this matches the current set in the profile location then do nothing.
+-    let updatedAddons = addonMap(
+-      await XPIExports.XPIDatabase.getAddonsInLocation(
+-        XPIExports.XPIInternal.KEY_APP_SYSTEM_ADDONS
+-      )
+-    );
+-    if (setMatches(addonList, updatedAddons)) {
+-      logger.info("Retaining existing updated system add-ons.");
+-      await installer.cleanDirectories();
+-      return;
+-    }
+-
+-    // If this matches the current set in the default locations then reset the
+-    // updated set.
+-    let defaultAddons = addonMap(
+-      await XPIExports.XPIDatabase.getAddonsInLocation(
+-        XPIExports.XPIInternal.KEY_APP_SYSTEM_BUILTINS
+-      )
+-    );
+-    if (setMatches(addonList, defaultAddons)) {
+-      logger.info("Resetting system add-ons.");
+-      await installer.resetAddonSet();
+-      await installer.cleanDirectories();
+-      return;
+-    }
+-
+-    // Download all the add-ons
+-    async function downloadAddon(item) {
+-      try {
+-        let sourceAddon = updatedAddons.get(item.spec.id);
+-        if (sourceAddon && sourceAddon.version == item.spec.version) {
+-          // Copying the file to a temporary location has some benefits. If the
+-          // file is locked and cannot be read then we'll fall back to
+-          // downloading a fresh copy. We later mark the install object with
+-          // ownsTempFile so that we will cleanup later (see installAddonSet).
+-          try {
+-            let tmpDir = Services.dirsvc.get("TmpD", Ci.nsIFile).path;
+-            let uniquePath = await IOUtils.createUniqueFile(tmpDir, "tmpaddon");
+-            await IOUtils.copy(sourceAddon._sourceBundle.path, uniquePath);
+-            // Make sure to update file modification times so this is detected
+-            // as a new add-on.
+-            await IOUtils.setModificationTime(uniquePath);
+-            item.path = uniquePath;
+-          } catch (e) {
+-            logger.warn(
+-              `Failed make temporary copy of ${sourceAddon._sourceBundle.path}.`,
+-              e
+-            );
+-          }
+-        }
+-        if (!item.path) {
+-          item.path = await lazy.ProductAddonChecker.downloadAddon(item.spec);
+-        }
+-        item.addon = await loadManifestFromFile(
+-          nsIFile(item.path),
+-          systemAddonLocation
+-        );
+-      } catch (e) {
+-        logger.error(`Failed to download system add-on ${item.spec.id}`, e);
+-      }
+-    }
+-    await Promise.all(Array.from(addonList.values()).map(downloadAddon));
+-
+-    // The download promises all resolve regardless, now check if they all
+-    // succeeded
+-    let validateAddon = item => {
+-      if (item.spec.id != item.addon.id) {
+-        logger.warn(
+-          `Downloaded system add-on expected to be ${item.spec.id} but was ${item.addon.id}.`
+-        );
+-        return false;
+-      }
+-
+-      if (item.spec.version != item.addon.version) {
+-        logger.warn(
+-          `Expected system add-on ${item.spec.id} to be version ${item.spec.version} but was ${item.addon.version}.`
+-        );
+-        return false;
+-      }
+-
+-      if (!installer.isValidAddon(item.addon)) {
+-        return false;
+-      }
+-
+-      return true;
+-    };
+-
+-    if (
+-      !Array.from(addonList.values()).every(
+-        item => item.path && item.addon && validateAddon(item)
+-      )
+-    ) {
+-      throw new Error(
+-        "Rejecting updated system add-on set that either could not " +
+-          "be downloaded or contained unusable add-ons."
+-      );
+-    }
+-
+-    // Install into the install location
+-    logger.info("Installing new system add-on set");
+-    await installer.installAddonSet(
+-      Array.from(addonList.values()).map(a => a.addon)
+-    );
++    // System add-on updates are disabled in Cypher.
++    await installer.cleanDirectories();
+   },
+ 
+   /**
+-- 
+2.43.0
+

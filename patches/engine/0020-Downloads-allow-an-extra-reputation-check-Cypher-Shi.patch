@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 20:55:56 -0600
+Subject: [PATCH] Downloads: allow an extra reputation check (Cypher Shield
+ download guard)
+
+---
+ .../downloads/DownloadIntegration.sys.mjs          | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/toolkit/components/downloads/DownloadIntegration.sys.mjs b/toolkit/components/downloads/DownloadIntegration.sys.mjs
+index 49eae5aea0..d37a43c27d 100644
+--- a/toolkit/components/downloads/DownloadIntegration.sys.mjs
++++ b/toolkit/components/downloads/DownloadIntegration.sys.mjs
+@@ -454,7 +454,21 @@ export var DownloadIntegration = {
+    *              string if the reason is unknown.
+    *   }
+    */
++  /**
++   * Optional extra check (set by Cypher Shield). Called with the Download;
++   * returns { shouldBlock, verdict } to block, or null to continue normally.
++   */
++  extraReputationCheck: null,
++
+   shouldBlockForReputationCheck(aDownload) {
++    try {
++      let extra = this.extraReputationCheck?.(aDownload);
++      if (extra?.shouldBlock) {
++        return Promise.resolve(extra);
++      }
++    } catch (ex) {
++      console.error(ex);
++    }
+     let hash;
+     let sigInfo;
+     let channelRedirects;
+-- 
+2.43.0
+

@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:03:44 -0600
+Subject: [PATCH] Settings: guard empty profile list
+
+---
+ browser/components/BrowserComponents.manifest          | 2 ++
+ browser/components/moz.build                           | 1 +
+ browser/components/preferences/config/account-sync.mjs | 2 +-
+ 3 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
+index 9feb1ac694..c79f779aff 100644
+--- a/browser/components/BrowserComponents.manifest
++++ b/browser/components/BrowserComponents.manifest
+@@ -157,3 +157,5 @@ category browser-quit-application-granted moz-src:///browser/components/urlbar/U
+ category search-service-notification moz-src:///browser/components/search/SearchUIUtils.sys.mjs SearchUIUtils.showSearchServiceNotification
+ 
+ category browser-newtab-external-component moz-src:///browser/components/search/SearchUIUtils.sys.mjs SearchNewTabComponentsRegistrant
++category browser-before-ui-startup resource:///modules/cyphershield/CypherShield.sys.mjs CypherShield.init
++category browser-quit-application-granted resource:///modules/cyphershield/CypherShield.sys.mjs CypherShield.uninit
+diff --git a/browser/components/moz.build b/browser/components/moz.build
+index 4744b21079..a7bca39463 100644
+--- a/browser/components/moz.build
++++ b/browser/components/moz.build
+@@ -25,6 +25,7 @@ with Files("controlcenter/**"):
+ 
+ 
+ DIRS += [
++    "cyphershield",
+     "about",
+     "aboutlogins",
+     "aboutwelcome",
+diff --git a/browser/components/preferences/config/account-sync.mjs b/browser/components/preferences/config/account-sync.mjs
+index 167cb30254..39c0d884ed 100644
+--- a/browser/components/preferences/config/account-sync.mjs
++++ b/browser/components/preferences/config/account-sync.mjs
+@@ -138,7 +138,7 @@ Preferences.addSetting({
+     this.emitChange();
+   },
+   getControlConfig(config, { profileList }) {
+-    config.options = profileList.value.map(profile => {
++    config.options = (profileList.value || []).map(profile => {
+       return { controlAttrs: { label: profile.name }, value: profile.id };
+     });
+ 
+-- 
+2.43.0
+

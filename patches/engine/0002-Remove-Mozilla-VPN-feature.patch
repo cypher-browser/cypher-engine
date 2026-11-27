@@ -1,0 +1,1087 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: gellge <george@g10>
+Date: Fri, 14 Aug 2026 12:21:17 +0200
+Subject: [PATCH] Remove Mozilla VPN feature
+
+- Removed files with ipprotection or ip_protection in their names.
+- Removed references to ipprotection and ip_protection from files.
+- Removed references to privacy-vpn.
+- Removed references to vpnactive, vpn_active, and vpnfailure.
+- Removed references to ipp-vpn.
+
+Co-authored-by: cliffmccarthy <codeberg.git@cliffmccarthy.net>
+---
+ browser/app/profile/firefox.js                |   46 -
+ .../base/content/appmenu-viewcache.inc.xhtml  |   42 -
+ browser/base/content/browser.js               |    8 -
+ browser/base/content/browser.xhtml            |    1 -
+ .../content/logos/ipprotection-states.svg     |   60 -
+ browser/base/content/navigator-toolbox.js     |    5 -
+ browser/base/jar.mn                           |    3 -
+ browser/components/BrowserComponents.manifest |    2 -
+ .../modules/FeatureCalloutMessages.sys.mjs    |  274 ----
+ .../browser/browser_trigger_listeners.js      |  112 --
+ .../customizableui/CustomizableUI.sys.mjs     |   23 -
+ .../enterprisepolicies/Policies.sys.mjs       |    8 -
+ .../schemas/policies-schema.json              |    4 -
+ .../IPPOnboardingMessageHelper.sys.mjs        |  120 --
+ .../ipprotection/IPPOptOutHelper.sys.mjs      |   46 -
+ .../ipprotection/IPPUsageHelper.sys.mjs       |  217 ---
+ .../ipprotection/IPProtection.sys.mjs         |  351 -----
+ .../IPProtectionAlertManager.sys.mjs          |  302 ----
+ .../ipprotection/IPProtectionHelpers.sys.mjs  |  120 --
+ .../IPProtectionInfobarManager.sys.mjs        |  330 -----
+ .../ipprotection/IPProtectionPanel.sys.mjs    | 1297 -----------------
+ .../IPProtectionToolbarButton.sys.mjs         |  480 ------
+ .../assets/cfr-mozilla-vpn-dark.svg           |   22 -
+ .../assets/cfr-mozilla-vpn-light.svg          |   22 -
+ .../assets/cfr-vpn-bandwith-reset-dark.svg    |   61 -
+ .../assets/cfr-vpn-bandwith-reset-light.svg   |   61 -
+ .../assets/ipprotection-unauthenticated.svg   |   65 -
+ .../ipprotection/assets/mozilla-vpn-promo.svg |   32 -
+ .../assets/shield-vpn-exceptions.svg          |   19 -
+ .../assets/states/ipprotection-error.svg      |    6 -
+ .../assets/states/ipprotection-excluded.svg   |    6 -
+ .../assets/states/ipprotection-info.svg       |    8 -
+ .../assets/states/ipprotection-loading.svg    |   27 -
+ .../assets/states/ipprotection-off.svg        |    4 -
+ .../assets/states/ipprotection-on.svg         |    6 -
+ .../assets/states/ipprotection-paused.svg     |    6 -
+ .../assets/vpn-settings-get-started.svg       |    4 -
+ .../ipprotection/content/bandwidth-usage.css  |   95 --
+ .../ipprotection/content/bandwidth-usage.mjs  |  183 ---
+ .../content/ipprotection-constants.mjs        |   72 -
+ .../content/ipprotection-content.css          |  231 ---
+ .../content/ipprotection-content.mjs          |  516 -------
+ .../content/ipprotection-customelements.js    |   27 -
+ .../content/ipprotection-locations.mjs        |   79 -
+ .../content/ipprotection-message-bar.mjs      |  133 --
+ .../content/ipprotection-status-box.css       |  146 --
+ .../content/ipprotection-status-box.mjs       |  113 --
+ .../content/ipprotection-status-card.css      |   39 -
+ .../content/ipprotection-status-card.mjs      |  223 ---
+ .../content/ipprotection-unauthenticated.mjs  |  123 --
+ .../content/ipprotection-utils.mjs            |   49 -
+ .../ipprotection/content/locations-list.mjs   |  141 --
+ .../content/locations-subview.css             |  102 --
+ browser/components/ipprotection/jar.mn        |   22 -
+ browser/components/ipprotection/metrics.yaml  |  193 ---
+ browser/components/ipprotection/moz.build     |   26 -
+ .../ipprotection/tests/browser/browser.toml   |   69 -
+ .../tests/browser/browser_IPPChannelFilter.js |  235 ---
+ .../tests/browser/browser_IPPProxyManager.js  |  527 -------
+ .../tests/browser/browser_IPPUsageHelper.js   |  247 ----
+ .../browser/browser_IPProtectionService.js    |  442 ------
+ .../tests/browser/browser_guardian_client.js  |  128 --
+ .../browser_ipprotection_alert_manager.js     |  521 -------
+ ...rowser_ipprotection_bandwidth_precision.js |  332 -----
+ ...ction_confirmation_hints_site_exclusion.js |  493 -------
+ .../browser/browser_ipprotection_content.js   |  337 -----
+ ...ser_ipprotection_content_site_exclusion.js |  712 ---------
+ ...er_ipprotection_content_unauthenticated.js |  380 -----
+ .../browser/browser_ipprotection_header.js    |   96 --
+ .../browser/browser_ipprotection_infobar.js   |  951 ------------
+ ...rowser_ipprotection_keyboard_navigation.js |  167 ---
+ ...pprotection_location_selector_telemetry.js |  161 --
+ ...rotection_locations_keyboard_navigation.js |  336 -----
+ .../browser_ipprotection_locations_list.js    |  347 -----
+ .../browser_ipprotection_message_bar.js       | 1208 ---------------
+ .../browser_ipprotection_network_error.js     |  179 ---
+ .../browser/browser_ipprotection_optout.js    |   32 -
+ .../browser/browser_ipprotection_panel.js     |  408 ------
+ .../browser_ipprotection_proxy_errors.js      |   47 -
+ .../browser_ipprotection_status_box.js        |  307 ----
+ .../browser_ipprotection_status_card.js       |  735 ----------
+ .../browser/browser_ipprotection_telemetry.js |  528 -------
+ .../browser/browser_ipprotection_toolbar.js   |  468 ------
+ 83 files changed, 17106 deletions(-)
+ delete mode 100644 browser/base/content/logos/ipprotection-states.svg
+ delete mode 100644 browser/components/ipprotection/IPPOnboardingMessageHelper.sys.mjs
+ delete mode 100644 browser/components/ipprotection/IPPOptOutHelper.sys.mjs
+ delete mode 100644 browser/components/ipprotection/IPPUsageHelper.sys.mjs
+ delete mode 100644 browser/components/ipprotection/IPProtection.sys.mjs
+ delete mode 100644 browser/components/ipprotection/IPProtectionAlertManager.sys.mjs
+ delete mode 100644 browser/components/ipprotection/IPProtectionHelpers.sys.mjs
+ delete mode 100644 browser/components/ipprotection/IPProtectionInfobarManager.sys.mjs
+ delete mode 100644 browser/components/ipprotection/IPProtectionPanel.sys.mjs
+ delete mode 100644 browser/components/ipprotection/IPProtectionToolbarButton.sys.mjs
+ delete mode 100644 browser/components/ipprotection/assets/cfr-mozilla-vpn-dark.svg
+ delete mode 100644 browser/components/ipprotection/assets/cfr-mozilla-vpn-light.svg
+ delete mode 100644 browser/components/ipprotection/assets/cfr-vpn-bandwith-reset-dark.svg
+ delete mode 100644 browser/components/ipprotection/assets/cfr-vpn-bandwith-reset-light.svg
+ delete mode 100644 browser/components/ipprotection/assets/ipprotection-unauthenticated.svg
+ delete mode 100644 browser/components/ipprotection/assets/mozilla-vpn-promo.svg
+ delete mode 100644 browser/components/ipprotection/assets/shield-vpn-exceptions.svg
+ delete mode 100644 browser/components/ipprotection/assets/states/ipprotection-error.svg
+ delete mode 100644 browser/components/ipprotection/assets/states/ipprotection-excluded.svg
+ delete mode 100644 browser/components/ipprotection/assets/states/ipprotection-info.svg
+ delete mode 100644 browser/components/ipprotection/assets/states/ipprotection-loading.svg
+ delete mode 100644 browser/components/ipprotection/assets/states/ipprotection-off.svg
+ delete mode 100644 browser/components/ipprotection/assets/states/ipprotection-on.svg
+ delete mode 100644 browser/components/ipprotection/assets/states/ipprotection-paused.svg
+ delete mode 100644 browser/components/ipprotection/assets/vpn-settings-get-started.svg
+ delete mode 100644 browser/components/ipprotection/content/bandwidth-usage.css
+ delete mode 100644 browser/components/ipprotection/content/bandwidth-usage.mjs
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-constants.mjs
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-content.css
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-content.mjs
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-customelements.js
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-locations.mjs
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-message-bar.mjs
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-status-box.css
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-status-box.mjs
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-status-card.css
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-status-card.mjs
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-unauthenticated.mjs
+ delete mode 100644 browser/components/ipprotection/content/ipprotection-utils.mjs
+ delete mode 100644 browser/components/ipprotection/content/locations-list.mjs
+ delete mode 100644 browser/components/ipprotection/content/locations-subview.css
+ delete mode 100644 browser/components/ipprotection/jar.mn
+ delete mode 100644 browser/components/ipprotection/metrics.yaml
+ delete mode 100644 browser/components/ipprotection/moz.build
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser.toml
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_IPPChannelFilter.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_IPPProxyManager.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_IPPUsageHelper.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_IPProtectionService.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_guardian_client.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_alert_manager.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_bandwidth_precision.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_confirmation_hints_site_exclusion.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_content.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_content_site_exclusion.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_content_unauthenticated.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_header.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_infobar.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_keyboard_navigation.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_location_selector_telemetry.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_locations_keyboard_navigation.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_locations_list.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_message_bar.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_network_error.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_optout.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_panel.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_proxy_errors.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_status_box.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_status_card.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_telemetry.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_toolbar.js
+
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+index d55a5b052a..9c3945d4f5 100644
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -3552,52 +3552,6 @@ pref("toolkit.contentRelevancy.log", false);
+ // rotation altogether.
+ pref("browser.contextual-services.contextId.rotation-in-days", 3);
+ pref("browser.contextual-services.contextId.rust-component.enabled", true);
+-// Pref to block feature callout messages related to IP protection
+-pref("browser.ipProtection.blockIPProtectionCallouts", false);
+-// Pref to enable the IP protection feature
+-pref("browser.ipProtection.enabled", false);
+-// Pref to track whether the user has opted out of using IP Protection
+-pref("browser.ipProtection.optedOut", false);
+-// Pref to enable the autoStart feature
+-pref("browser.ipProtection.features.autoStart", false);
+-// Prefs to track the user turning on autostart preference
+-pref("browser.ipProtection.autoStartEnabled", false);
+-pref("browser.ipProtection.autoStartPrivateEnabled", false);
+-pref("browser.ipProtection.autoRestoreEnabled", false);
+-// Pref to track whether the user has turned IP protection on
+-pref("browser.ipProtection.userEnabled", false);
+-// Pref to track the number of times the user has enabled IP protection (max 3)
+-pref("browser.ipProtection.userEnableCount", 0);
+-// Pref to track if user has ever opened the VPN panel
+-pref("browser.ipProtection.everOpenedPanel", false);
+-// Pref to track if user has opened the VPN panel since location controls were introduced
+-pref("browser.ipProtection.openedPanelWithLocation", false);
+-// Pref to enable support for site exceptions
+-pref("browser.ipProtection.features.siteExceptions", true);
+-// Pref to show confirmation hints for site exceptions
+-pref("browser.ipProtection.siteExceptionsHintsEnabled", true);
+-pref("browser.ipProtection.log", false);
+-pref("browser.ipProtection.guardian.endpoint", "https://vpn.mozilla.org/");
+-pref("browser.ipProtection.added", false);
+-// Pref to track whether the user has upgraded to Mozilla VPN
+-pref("browser.ipProtection.hasUpgraded", false);
+-// Pref to disable upgrade-related messaging when VPN upgrade is not available
+-pref("browser.ipProtection.upgradeNotAvailable", false);
+-// Pref that enables bandwidth usage feature
+-pref("browser.ipProtection.bandwidth.enabled", true);
+-// Pref for messaging the maximum bandwidth allowance in GB
+-pref("browser.ipProtection.bandwidth.maxInGb", 50);
+-// Pref that stores the current egress location for the VPN
+-pref("browser.ipProtection.egressLocation", "");
+-// Pref that flips at 50%, 75%, and 90% bandwidth usage thresholds
+-pref("browser.ipProtection.bandwidthThreshold", 0);
+-// Tracks the highest bandwidth warning threshold (75 or 90) dismissed per surface.
+-// Stored as JSON: { infobar: <number>, panel: <number> }. Reset when bandwidth resets.
+-pref("browser.ipProtection.bandwidthWarningDismissedThreshold", "");
+-// Pref to track if the "NEW" badge on the location selection button should be visible.
+-pref("browser.ipProtection.locationButtonBadgeDismissed", false);
+-// Pref to use the FxA activate flow as the auth provider.
+-pref("browser.ipProtection.fxa.useActivateFlow", true);
+ 
+ // Pref to enable aboug:glean redesign.
+ pref("about.glean.redesign.enabled", false);
+diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
+index 4f1a7223d2..8f777caa1f 100644
+--- a/browser/base/content/appmenu-viewcache.inc.xhtml
++++ b/browser/base/content/appmenu-viewcache.inc.xhtml
+@@ -870,48 +870,6 @@
+     </vbox>
+   </panelview>
+ 
+-  <panelview id="PanelUI-ipprotection"
+-             class="PanelUI-subView"
+-             mainview-with-header="true"
+-             has-custom-header="true">
+-    <hbox id="PanelUI-ipprotection-header"
+-         class="panel-header panel-header-with-info-button">
+-        <html:h1>
+-          <html:span id="ipprotection-header-content"
+-                     data-l10n-id="ipprotection-title"></html:span>
+-          <html:moz-badge
+-            id="ipprotection-experiment-badge"
+-            data-l10n-id="ipprotection-experiment-badge"
+-          ></html:moz-badge>
+-        </html:h1>
+-        <html:moz-button
+-          id="ipprotection-header-button"
+-          class="panel-info-button"
+-          data-captures-focus="true"
+-          type="ghost"
+-          iconsrc="chrome://global/skin/icons/info.svg"
+-          size="small"
+-          data-l10n-id="ipprotection-help-button">
+-        </html:moz-button>
+-    </hbox>
+-    <toolbarseparator/>
+-    <vbox id="PanelUI-ipprotection-content" class="panel-subview-body"/>
+-  </panelview>
+-
+-  <panelview id="PanelUI-ipprotection-locations"
+-             class="PanelUI-subView"
+-             data-l10n-id="ipprotection-locations-subview"
+-             data-l10n-attrs="title">
+-    <hbox id="PanelUI-ipprotection-locations-header"
+-         class="panel-header">
+-      <html:h1>
+-        <html:span></html:span>
+-      </html:h1>
+-    </hbox>
+-    <toolbarseparator/>
+-    <vbox id="PanelUI-ipprotection-locations-content" class="panel-subview-body"/>
+-  </panelview>
+-
+   <panelview id="ai-window-toggle-view" class="PanelUI-subView">
+     <vbox class="panel-subview-body">
+       <toolbarbutton id="ai-window-switch-classic"
+diff --git a/browser/base/content/browser.js b/browser/base/content/browser.js
+index c919cf5c91..c787c2b86c 100644
+--- a/browser/base/content/browser.js
++++ b/browser/base/content/browser.js
+@@ -4719,14 +4719,6 @@ var ConfirmationHint = {
+     MozXULElement.insertFTLIfNeeded("toolkit/branding/brandings.ftl");
+     MozXULElement.insertFTLIfNeeded("browser/confirmationHints.ftl");
+ 
+-    // IP Protection strings are still in preview (see Bug 2011776).
+-    // Only insert the preview file if we're showing a hint for IP Protection.
+-    if (
+-      messageId === "confirmation-hint-ipprotection-navigated-to-excluded-site"
+-    ) {
+-      MozXULElement.insertFTLIfNeeded("browser/ipProtection.ftl");
+-    }
+-
+     document.l10n.setAttributes(this._message, messageId, l10nArgs);
+     if (descriptionId) {
+       document.l10n.setAttributes(this._description, descriptionId);
+diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
+index 661a815519..42cbc44638 100644
+--- a/browser/base/content/browser.xhtml
++++ b/browser/base/content/browser.xhtml
+@@ -64,7 +64,6 @@
+   <link rel="localization" href="browser/firefoxView.ftl"/>
+   <link rel="localization" href="browser/genai.ftl"/>
+   <link rel="localization" href="browser/identityCredentialNotification.ftl" />
+-  <link rel="localization" href="browser/ipProtection.ftl"/>
+   <link rel="localization" href="browser/menubar.ftl"/>
+   <link rel="localization" href="browser/openTabs.ftl"/>
+   <link rel="localization" href="browser/originControls.ftl"/>
+diff --git a/browser/base/content/logos/ipprotection-states.svg b/browser/base/content/logos/ipprotection-states.svg
+deleted file mode 100644
+index f1a3bdab70..0000000000
+diff --git a/browser/base/content/navigator-toolbox.js b/browser/base/content/navigator-toolbox.js
+index 715c677ec9..eea55ccf77 100644
+--- a/browser/base/content/navigator-toolbox.js
++++ b/browser/base/content/navigator-toolbox.js
+@@ -333,7 +333,6 @@ document.addEventListener(
+         #fxa-toolbar-menu-button,
+         #unified-extensions-button,
+         #library-button,
+-        #ipprotection-button,
+         #split-view-button,
+         #smartwindow-ask-button
+       `);
+@@ -425,10 +424,6 @@ document.addEventListener(
+           PanelUI.showSubView("appMenu-libraryView", element, event);
+           break;
+ 
+-        case "ipprotection-button":
+-          PanelUI.showSubView("PanelUI-ipprotection", element, event);
+-          break;
+-
+         case "split-view-button":
+           if (isLikeLeftClick) {
+             gBrowser.openSplitViewMenu(element);
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 416391b3ec..b5902062fc 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -15,7 +15,6 @@ browser.jar:
+         content/browser/aboutRobots.css               (content/aboutRobots.css)
+         content/browser/logos/etp-mobile.svg          (content/logos/etp-mobile.svg)
+         content/browser/logos/fxa-logo.svg            (content/logos/fxa-logo.svg)
+-        content/browser/logos/ipprotection-states.svg  (content/logos/ipprotection-states.svg)
+         content/browser/logos/lockwise.svg            (content/logos/lockwise.svg)
+         content/browser/logos/monitor.svg             (content/logos/monitor.svg)
+         content/browser/logos/passkey.svg             (content/logos/passkey.svg)
+@@ -23,8 +22,6 @@ browser.jar:
+         content/browser/logos/send.svg                (content/logos/send.svg)
+         content/browser/logos/tracking-protection-dark-theme.svg (content/logos/tracking-protection-dark-theme.svg)
+         content/browser/logos/tracking-protection.svg (content/logos/tracking-protection.svg)
+-        content/browser/logos/vpn.svg                 (content/logos/vpn.svg)
+-        content/browser/logos/vpn-promo-logo.svg      (content/logos/vpn-promo-logo.svg)
+         content/browser/aboutRobots-icon.png          (content/aboutRobots-icon.png)
+         content/browser/aboutFrameCrashed.html        (content/aboutFrameCrashed.html)
+         content/browser/aboutTabCrashed.css           (content/aboutTabCrashed.css)
+diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
+index 8edb9fe210..7dccc9d116 100644
+--- a/browser/components/BrowserComponents.manifest
++++ b/browser/components/BrowserComponents.manifest
+@@ -112,7 +112,6 @@ category browser-first-window-ready moz-src:///toolkit/profile/ProfilesDatastore
+ category browser-first-window-ready resource:///modules/profiles/SelectableProfileService.sys.mjs SelectableProfileService.init
+ category browser-first-window-ready moz-src:///browser/components/protections/ContentBlockingPrefs.sys.mjs ContentBlockingPrefs.init
+ category browser-first-window-ready resource://gre/modules/CaptchaDetectionPingUtils.sys.mjs CaptchaDetectionPingUtils.init
+-category browser-first-window-ready moz-src:///browser/components/ipprotection/IPProtectionHelpers.sys.mjs IPProtectionActivator.init
+ category browser-first-window-ready moz-src:///browser/components/customizableui/SearchWidgetTracker.sys.mjs SearchWidgetTracker.init
+ #ifdef MOZ_SANDBOX
+ #ifdef XP_LINUX
+@@ -167,7 +166,6 @@ category browser-quit-application-granted moz-src:///browser/components/search/S
+ category browser-quit-application-granted resource://gre/modules/UpdateListener.sys.mjs UpdateListener.reset
+ #endif
+ category browser-quit-application-granted moz-src:///browser/components/urlbar/UrlbarSearchTermsPersistence.sys.mjs UrlbarSearchTermsPersistence.uninit
+-category browser-quit-application-granted moz-src:///browser/components/ipprotection/IPProtectionHelpers.sys.mjs IPProtectionActivator.uninit
+ 
+ category search-service-notification moz-src:///browser/components/search/SearchUIUtils.sys.mjs SearchUIUtils.showSearchServiceNotification
+ 
+diff --git a/browser/components/asrouter/modules/FeatureCalloutMessages.sys.mjs b/browser/components/asrouter/modules/FeatureCalloutMessages.sys.mjs
+index 891e57ed9e..a0c758c619 100644
+--- a/browser/components/asrouter/modules/FeatureCalloutMessages.sys.mjs
++++ b/browser/components/asrouter/modules/FeatureCalloutMessages.sys.mjs
+@@ -83,280 +83,6 @@ function add24HourImpressionJEXLTargeting(
+ // acts as a safety guard against mutations of the original objects
+ const MESSAGES = () => {
+   let messages = [
+-    {
+-      weight: 100,
+-      id: "IP_PROTECTION_CALLOUT_MOZILLA_VPN_UPGRADE",
+-      template: "feature_callout",
+-      groups: ["cfr"],
+-      content: {
+-        id: "IP_PROTECTION_CALLOUT_MOZILLA_VPN_UPGRADE",
+-        template: "multistage",
+-        backdrop: "transparent",
+-        transitions: false,
+-        disableHistoryUpdates: true,
+-        screens: [
+-          {
+-            id: "IP_PROTECTION_CALLOUT_MOZILLA_VPN_UPGRADE",
+-            anchors: [
+-              {
+-                selector: "#ipprotection-button",
+-                panel_position: {
+-                  anchor_attachment: "bottomcenter",
+-                  callout_attachment: "topright",
+-                },
+-                no_open_on_anchor: true,
+-              },
+-            ],
+-            content: {
+-              position: "callout",
+-              width: "352px",
+-              padding: 16,
+-              logo: {
+-                imageURL:
+-                  "chrome://browser/content/ipprotection/assets/cfr-mozilla-vpn-light.svg",
+-                darkModeImageURL:
+-                  "chrome://browser/content/ipprotection/assets/cfr-mozilla-vpn-dark.svg",
+-                height: "175px",
+-                width: "320px",
+-              },
+-              title: {
+-                string_id: "ipprotection-bandwidth-upgrade-title",
+-                fontSize: "0.8125em",
+-                marginInline: "0 25px",
+-              },
+-              above_button_content: [
+-                {
+-                  type: "text",
+-                  text: {
+-                    string_id: "ipprotection-bandwidth-upgrade-text",
+-                    textAlign: "start",
+-                    fontSize: "0.8125em",
+-                    marginBlock: "-4px 0",
+-                  },
+-                },
+-              ],
+-              primary_button: {
+-                label: {
+-                  string_id: "upgrade-vpn-button",
+-                  fontSize: "0.8125em",
+-                  paddingBlock: "3px",
+-                  paddingInline: "14px",
+-                  lineHeight: "24px",
+-                },
+-                action: {
+-                  type: "OPEN_URL",
+-                  data: {
+-                    args: "https://www.mozilla.org/products/vpn/?utm_medium=firefox-desktop&utm_source=vpn-panel&utm_campaign=fx-vpn&utm_content=upgrade-button#pricing",
+-                    where: "tabshifted",
+-                  },
+-                  dismiss: true,
+-                },
+-              },
+-              secondary_button: {
+-                label: {
+-                  string_id:
+-                    "ipprotection-feature-introduction-button-secondary-not-now",
+-                  fontSize: "0.8125em",
+-                  paddingBlock: "3px",
+-                  paddingInline: "14px",
+-                  lineHeight: "24px",
+-                },
+-                action: {
+-                  dismiss: true,
+-                },
+-              },
+-            },
+-          },
+-        ],
+-      },
+-      targeting:
+-        "'browser.ipProtection.hasUpgraded' | preferenceValue == false && 'browser.ipProtection.upgradeNotAvailable' | preferenceValue == false && 'browser.ipProtection.bandwidthThreshold' | preferenceValue == 50 && !hasActiveEnterprisePolicies && !activeNotifications && previousSessionEnd && (messageImpressions.IP_PROTECTION_CALLOUT_MOZILLA_VPN_UPGRADE_SECONDARY || []) | length == 0",
+-      trigger: {
+-        id: "preferenceObserver",
+-        params: ["browser.ipProtection.bandwidthThreshold"],
+-      },
+-      frequency: {
+-        lifetime: 1,
+-      },
+-      skip_in_tests: "it's not tested in automation",
+-    },
+-    {
+-      weight: 100,
+-      id: "IP_PROTECTION_CALLOUT_MOZILLA_VPN_UPGRADE_SECONDARY",
+-      template: "feature_callout",
+-      groups: ["cfr"],
+-      content: {
+-        id: "IP_PROTECTION_CALLOUT_MOZILLA_VPN_UPGRADE_SECONDARY",
+-        template: "multistage",
+-        backdrop: "transparent",
+-        transitions: false,
+-        disableHistoryUpdates: true,
+-        screens: [
+-          {
+-            id: "IP_PROTECTION_CALLOUT_MOZILLA_VPN_UPGRADE_SECONDARY",
+-            anchors: [
+-              {
+-                selector: "#ipprotection-button",
+-                panel_position: {
+-                  anchor_attachment: "bottomcenter",
+-                  callout_attachment: "topright",
+-                },
+-                no_open_on_anchor: true,
+-              },
+-            ],
+-            content: {
+-              position: "callout",
+-              width: "352px",
+-              padding: 16,
+-              logo: {
+-                imageURL:
+-                  "chrome://browser/content/ipprotection/assets/cfr-mozilla-vpn-light.svg",
+-                darkModeImageURL:
+-                  "chrome://browser/content/ipprotection/assets/cfr-mozilla-vpn-dark.svg",
+-                height: "175px",
+-                width: "320px",
+-              },
+-              title: {
+-                string_id: "ipprotection-bandwidth-upgrade-title",
+-                fontSize: "0.8125em",
+-                marginInline: "0 25px",
+-              },
+-              above_button_content: [
+-                {
+-                  type: "text",
+-                  text: {
+-                    string_id: "ipprotection-bandwidth-upgrade-text",
+-                    textAlign: "start",
+-                    fontSize: "0.8125em",
+-                    marginBlock: "-4px 0",
+-                  },
+-                },
+-              ],
+-              primary_button: {
+-                label: {
+-                  string_id: "upgrade-vpn-button",
+-                  fontSize: "0.8125em",
+-                  paddingBlock: "3px",
+-                  paddingInline: "14px",
+-                  lineHeight: "24px",
+-                },
+-                action: {
+-                  type: "OPEN_URL",
+-                  data: {
+-                    args: "https://www.mozilla.org/products/vpn/?utm_medium=firefox-desktop&utm_source=vpn-panel&utm_campaign=fx-vpn&utm_content=upgrade-button#pricing",
+-                    where: "tabshifted",
+-                  },
+-                  dismiss: true,
+-                },
+-              },
+-              secondary_button: {
+-                label: {
+-                  string_id:
+-                    "ipprotection-feature-introduction-button-secondary-not-now",
+-                  fontSize: "0.8125em",
+-                  paddingBlock: "3px",
+-                  paddingInline: "14px",
+-                  lineHeight: "24px",
+-                },
+-                action: {
+-                  dismiss: true,
+-                },
+-              },
+-            },
+-          },
+-        ],
+-      },
+-      targeting:
+-        "'browser.ipProtection.hasUpgraded' | preferenceValue == false && 'browser.ipProtection.upgradeNotAvailable' | preferenceValue == false && 'browser.ipProtection.bandwidthThreshold' | preferenceValue == 50 && !hasActiveEnterprisePolicies && !activeNotifications && previousSessionEnd && (messageImpressions.IP_PROTECTION_CALLOUT_MOZILLA_VPN_UPGRADE || []) | length == 0",
+-      trigger: {
+-        id: "ipProtectionReady",
+-      },
+-      frequency: {
+-        lifetime: 1,
+-      },
+-      skip_in_tests: "it's not tested in automation",
+-    },
+-    {
+-      id: "IP_PROTECTION_BANDWIDTH_RESET_CALLOUT",
+-      template: "feature_callout",
+-      groups: [],
+-      content: {
+-        id: "IP_PROTECTION_BANDWIDTH_RESET_CALLOUT",
+-        template: "multistage",
+-        backdrop: "transparent",
+-        transitions: false,
+-        disableHistoryUpdates: true,
+-        screens: [
+-          {
+-            id: "IP_PROTECTION_BANDWIDTH_RESET_CALLOUT",
+-            anchors: [
+-              {
+-                selector: "#ipprotection-button",
+-                panel_position: {
+-                  anchor_attachment: "bottomcenter",
+-                  callout_attachment: "topright",
+-                },
+-                no_open_on_anchor: true,
+-              },
+-            ],
+-            content: {
+-              position: "callout",
+-              autohide: true,
+-              width: "352px",
+-              padding: 16,
+-              logo: {
+-                imageURL:
+-                  "chrome://browser/content/ipprotection/assets/cfr-vpn-bandwith-reset-light.svg",
+-                darkModeImageURL:
+-                  "chrome://browser/content/ipprotection/assets/cfr-vpn-bandwith-reset-dark.svg",
+-                height: "175px",
+-                width: "320px",
+-              },
+-              title: {
+-                string_id: "ipprotection-bandwidth-reset-title",
+-                args: {
+-                  maxUsage: "50",
+-                },
+-                fontSize: "0.8125em",
+-                marginInline: "0 25px",
+-              },
+-              above_button_content: [
+-                {
+-                  type: "text",
+-                  text: {
+-                    string_id: "ipprotection-bandwidth-reset-text",
+-                    textAlign: "start",
+-                    fontSize: "0.8125em",
+-                    marginBlock: "-4px 0",
+-                  },
+-                },
+-              ],
+-              primary_button: {
+-                label: {
+-                  string_id: "ipprotection-bandwidth-reset-button",
+-                  fontSize: "0.8125em",
+-                  paddingBlock: "3px",
+-                  paddingInline: "14px",
+-                  lineHeight: "24px",
+-                },
+-                action: {
+-                  dismiss: true,
+-                },
+-              },
+-            },
+-          },
+-        ],
+-      },
+-      targeting:
+-        "'browser.ipProtection.bandwidthThreshold' | preferenceValue == 0 && 'browser.ipProtection.userEnableCount' | preferenceValue > 0 && !hasActiveEnterprisePolicies && !activeNotifications && previousSessionEnd",
+-      trigger: {
+-        id: "ipProtectionBandwidthReset",
+-      },
+-      frequency: {
+-        lifetime: 2,
+-      },
+-      skip_in_tests: "it's not tested in automation",
+-    },
+     // Appears the first time a user uses the "save and close" action on a tab group,
+     // anchored to the alltabs-button. Will only show if at least an hour has passed
+     // since the CREATE_TAB_GROUP callout showed.
+diff --git a/browser/components/asrouter/tests/browser/browser_trigger_listeners.js b/browser/components/asrouter/tests/browser/browser_trigger_listeners.js
+index c80b687f6f..a93e92a2b9 100644
+--- a/browser/components/asrouter/tests/browser/browser_trigger_listeners.js
++++ b/browser/components/asrouter/tests/browser/browser_trigger_listeners.js
+@@ -15,15 +15,6 @@ ChromeUtils.defineLazyGetter(this, "SearchTestUtils", () => {
+   return module;
+ });
+ 
+-ChromeUtils.defineESModuleGetters(this, {
+-  IPProtection:
+-    "moz-src:///browser/components/ipprotection/IPProtection.sys.mjs",
+-  IPPProxyManager:
+-    "moz-src:///toolkit/components/ipprotection/IPPProxyManager.sys.mjs",
+-  ProxyUsage:
+-    "moz-src:///toolkit/components/ipprotection/GuardianTypes.sys.mjs",
+-});
+-
+ const mockIdleService = {
+   _observers: new Set(),
+   _fireObservers(state) {
+@@ -783,25 +774,6 @@ add_task(async function test_elementClicked_trigger() {
+   document.documentElement.removeChild(button);
+ });
+ 
+-add_task(async function test_ipprotection_ready() {
+-  const sandbox = sinon.createSandbox();
+-  const receivedTrigger = new Promise(resolve => {
+-    sandbox.stub(ASRouter, "sendTriggerMessage").callsFake(({ id }) => {
+-      if (id === "ipProtectionReady") {
+-        resolve(true);
+-      }
+-    });
+-  });
+-
+-  IPProtection.init();
+-
+-  let ipProtectionReadyTrigger = await receivedTrigger;
+-  Assert.ok(ipProtectionReadyTrigger, "ipProtectionReady trigger sent");
+-
+-  IPProtection.uninit();
+-  sandbox.restore();
+-});
+-
+ add_task(async function test_tabSwitch() {
+   const sandbox = sinon.createSandbox();
+ 
+@@ -867,90 +839,6 @@ add_task(async function test_tabSwitch() {
+   sandbox.restore();
+ });
+ 
+-add_task(async function test_ipprotection_panel_closed() {
+-  const sandbox = sinon.createSandbox();
+-  const receivedTrigger = new Promise(resolve => {
+-    sandbox.stub(ASRouter, "sendTriggerMessage").callsFake(({ id }) => {
+-      if (id === "ipProtectionPanelClosed") {
+-        resolve(true);
+-      }
+-    });
+-  });
+-
+-  IPProtection.init();
+-
+-  // Get the panel for the window
+-  const panel = IPProtection.getPanel(window);
+-
+-  // Open the panel
+-  await panel.open(window);
+-
+-  // Close the panel, which should trigger ipProtectionPanelClosed
+-  panel.close();
+-
+-  Assert.ok(
+-    await receivedTrigger,
+-    "ipProtectionPanelClosed trigger sent on closing IP Protection panel"
+-  );
+-
+-  // Open and close the panel again
+-  await panel.open(window);
+-  panel.close();
+-
+-  await TestUtils.waitForTick();
+-
+-  // Clean up prefs
+-  Services.prefs.clearUserPref("browser.ipProtection.added");
+-  Services.prefs.clearUserPref("browser.ipProtection.everOpenedPanel");
+-
+-  IPProtection.uninit();
+-  await SpecialPowers.popPrefEnv();
+-  sandbox.restore();
+-});
+-
+-add_task(async function test_ipprotection_bandwidth_reset() {
+-  const sandbox = sinon.createSandbox();
+-  const receivedTrigger = new Promise(resolve => {
+-    sandbox.stub(ASRouter, "sendTriggerMessage").callsFake(({ id }) => {
+-      if (id === "ipProtectionBandwidthReset") {
+-        resolve(true);
+-      }
+-    });
+-  });
+-
+-  IPProtection.init();
+-  IPProtection.getPanel(window);
+-
+-  const oldResetDate = new Date(Date.now() - 86400000).toISOString();
+-  const newResetDate = new Date(Date.now() + 86400000).toISOString();
+-  const max = "5368709120";
+-
+-  Services.prefs.setStringPref(
+-    "browser.ipProtection.bandwidthResetDate",
+-    oldResetDate
+-  );
+-
+-  const usage = new ProxyUsage(max, max, newResetDate);
+-  IPPProxyManager.dispatchEvent(
+-    new CustomEvent("IPPProxyManager:UsageChanged", {
+-      bubbles: true,
+-      composed: true,
+-      detail: { usage },
+-    })
+-  );
+-
+-  Assert.ok(
+-    await receivedTrigger,
+-    "ipProtectionBandwidthReset trigger sent when bandwidth resets"
+-  );
+-
+-  Services.prefs.clearUserPref("browser.ipProtection.bandwidthResetDate");
+-  Services.prefs.clearUserPref("browser.ipProtection.bandwidthThreshold");
+-
+-  IPProtection.uninit();
+-  sandbox.restore();
+-});
+-
+ add_task(async function test_userBookmarkFolderActivity_folderInsert() {
+   const handlerStub = sinon.stub();
+   const trigger = ASRouterTriggerListeners.get("userBookmarkFolderActivity");
+diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
+index 5009406c82..e78f8ed8b0 100644
+--- a/browser/components/customizableui/CustomizableUI.sys.mjs
++++ b/browser/components/customizableui/CustomizableUI.sys.mjs
+@@ -265,28 +265,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
+   ""
+ );
+ 
+-XPCOMUtils.defineLazyPreferenceGetter(
+-  lazy,
+-  "ippEnabled",
+-  "browser.ipProtection.enabled",
+-  false,
+-  (_pref, _oldVal, newVal) => {
+-    if (!newVal) {
+-      return;
+-    }
+-    let navbarPlacements = gAreas
+-      .get(CustomizableUI.AREA_NAVBAR)
+-      .get("defaultPlacements");
+-
+-    // If IPP wasn't available when the navbar area was registered,
+-    // we need to add the buttons default placement now.
+-    if (navbarPlacements && !navbarPlacements.includes("ipprotection-button")) {
+-      let index = navbarPlacements.indexOf("fxa-toolbar-menu-button");
+-      navbarPlacements.splice(index, 0, "ipprotection-button");
+-    }
+-  }
+-);
+-
+ ChromeUtils.defineLazyGetter(lazy, "log", () => {
+   let { ConsoleAPI } = ChromeUtils.importESModule(
+     "resource://gre/modules/Console.sys.mjs"
+@@ -366,7 +344,6 @@ var CustomizableUIInternal = {
+       "spring",
+       "downloads-button",
+       AppConstants.MOZ_DEV_EDITION ? "developer-button" : null,
+-      lazy.ippEnabled ? "ipprotection-button" : null,
+       "fxa-toolbar-menu-button",
+       lazy.resetPBMToolbarButtonEnabled ? "reset-pbm-toolbar-button" : null,
+     ].filter(name => name);
+diff --git a/browser/components/enterprisepolicies/Policies.sys.mjs b/browser/components/enterprisepolicies/Policies.sys.mjs
+index 45a0afc21e..df49df52b8 100644
+--- a/browser/components/enterprisepolicies/Policies.sys.mjs
++++ b/browser/components/enterprisepolicies/Policies.sys.mjs
+@@ -2220,14 +2220,6 @@ export var Policies = {
+     },
+   },
+ 
+-  IPProtectionAvailable: {
+-    onBeforeAddons(manager, param) {
+-      if (!param) {
+-        setAndLockPref("browser.ipProtection.enabled", false);
+-      }
+-    },
+-  },
+-
+   LegacyProfiles: {
+     // Handled in nsToolkitProfileService.cpp (Windows only)
+   },
+diff --git a/browser/components/enterprisepolicies/schemas/policies-schema.json b/browser/components/enterprisepolicies/schemas/policies-schema.json
+index 2e63797d08..79d71fbb8b 100644
+--- a/browser/components/enterprisepolicies/schemas/policies-schema.json
++++ b/browser/components/enterprisepolicies/schemas/policies-schema.json
+@@ -1198,10 +1198,6 @@
+       }
+     },
+ 
+-    "IPProtectionAvailable": {
+-      "type": "boolean"
+-    },
+-
+     "LegacyProfiles": {
+       "type": "boolean"
+     },
+diff --git a/browser/components/ipprotection/IPPOnboardingMessageHelper.sys.mjs b/browser/components/ipprotection/IPPOnboardingMessageHelper.sys.mjs
+deleted file mode 100644
+index da4a1f8286..0000000000
+diff --git a/browser/components/ipprotection/IPPOptOutHelper.sys.mjs b/browser/components/ipprotection/IPPOptOutHelper.sys.mjs
+deleted file mode 100644
+index 5ec711e4c0..0000000000
+diff --git a/browser/components/ipprotection/IPPUsageHelper.sys.mjs b/browser/components/ipprotection/IPPUsageHelper.sys.mjs
+deleted file mode 100644
+index 5d4200372d..0000000000
+diff --git a/browser/components/ipprotection/IPProtection.sys.mjs b/browser/components/ipprotection/IPProtection.sys.mjs
+deleted file mode 100644
+index 859f19b7f3..0000000000
+diff --git a/browser/components/ipprotection/IPProtectionAlertManager.sys.mjs b/browser/components/ipprotection/IPProtectionAlertManager.sys.mjs
+deleted file mode 100644
+index 8d85a586a3..0000000000
+diff --git a/browser/components/ipprotection/IPProtectionHelpers.sys.mjs b/browser/components/ipprotection/IPProtectionHelpers.sys.mjs
+deleted file mode 100644
+index 74a644a2b6..0000000000
+diff --git a/browser/components/ipprotection/IPProtectionInfobarManager.sys.mjs b/browser/components/ipprotection/IPProtectionInfobarManager.sys.mjs
+deleted file mode 100644
+index e144468cb0..0000000000
+diff --git a/browser/components/ipprotection/IPProtectionPanel.sys.mjs b/browser/components/ipprotection/IPProtectionPanel.sys.mjs
+deleted file mode 100644
+index 4f2ac69dd0..0000000000
+diff --git a/browser/components/ipprotection/IPProtectionToolbarButton.sys.mjs b/browser/components/ipprotection/IPProtectionToolbarButton.sys.mjs
+deleted file mode 100644
+index c5c9c6f72f..0000000000
+diff --git a/browser/components/ipprotection/assets/cfr-mozilla-vpn-dark.svg b/browser/components/ipprotection/assets/cfr-mozilla-vpn-dark.svg
+deleted file mode 100644
+index 42190a0337..0000000000
+diff --git a/browser/components/ipprotection/assets/cfr-mozilla-vpn-light.svg b/browser/components/ipprotection/assets/cfr-mozilla-vpn-light.svg
+deleted file mode 100644
+index 5b6e61957e..0000000000
+diff --git a/browser/components/ipprotection/assets/cfr-vpn-bandwith-reset-dark.svg b/browser/components/ipprotection/assets/cfr-vpn-bandwith-reset-dark.svg
+deleted file mode 100644
+index e4bf9c7e50..0000000000
+diff --git a/browser/components/ipprotection/assets/cfr-vpn-bandwith-reset-light.svg b/browser/components/ipprotection/assets/cfr-vpn-bandwith-reset-light.svg
+deleted file mode 100644
+index b7b76b1995..0000000000
+diff --git a/browser/components/ipprotection/assets/ipprotection-unauthenticated.svg b/browser/components/ipprotection/assets/ipprotection-unauthenticated.svg
+deleted file mode 100644
+index 8867f0b905..0000000000
+diff --git a/browser/components/ipprotection/assets/mozilla-vpn-promo.svg b/browser/components/ipprotection/assets/mozilla-vpn-promo.svg
+deleted file mode 100644
+index ee78680050..0000000000
+diff --git a/browser/components/ipprotection/assets/shield-vpn-exceptions.svg b/browser/components/ipprotection/assets/shield-vpn-exceptions.svg
+deleted file mode 100644
+index e95856a148..0000000000
+diff --git a/browser/components/ipprotection/assets/states/ipprotection-error.svg b/browser/components/ipprotection/assets/states/ipprotection-error.svg
+deleted file mode 100644
+index 9f7ae06244..0000000000
+diff --git a/browser/components/ipprotection/assets/states/ipprotection-excluded.svg b/browser/components/ipprotection/assets/states/ipprotection-excluded.svg
+deleted file mode 100644
+index dc5eeee54f..0000000000
+diff --git a/browser/components/ipprotection/assets/states/ipprotection-info.svg b/browser/components/ipprotection/assets/states/ipprotection-info.svg
+deleted file mode 100644
+index e87406d300..0000000000
+diff --git a/browser/components/ipprotection/assets/states/ipprotection-loading.svg b/browser/components/ipprotection/assets/states/ipprotection-loading.svg
+deleted file mode 100644
+index 84f8d15a94..0000000000
+diff --git a/browser/components/ipprotection/assets/states/ipprotection-off.svg b/browser/components/ipprotection/assets/states/ipprotection-off.svg
+deleted file mode 100644
+index 87ac31c730..0000000000
+diff --git a/browser/components/ipprotection/assets/states/ipprotection-on.svg b/browser/components/ipprotection/assets/states/ipprotection-on.svg
+deleted file mode 100644
+index 4b34794016..0000000000
+diff --git a/browser/components/ipprotection/assets/states/ipprotection-paused.svg b/browser/components/ipprotection/assets/states/ipprotection-paused.svg
+deleted file mode 100644
+index e1212a4701..0000000000
+diff --git a/browser/components/ipprotection/assets/vpn-settings-get-started.svg b/browser/components/ipprotection/assets/vpn-settings-get-started.svg
+deleted file mode 100644
+index 24aea89acd..0000000000
+diff --git a/browser/components/ipprotection/content/bandwidth-usage.css b/browser/components/ipprotection/content/bandwidth-usage.css
+deleted file mode 100644
+index 9a4b4417e3..0000000000
+diff --git a/browser/components/ipprotection/content/bandwidth-usage.mjs b/browser/components/ipprotection/content/bandwidth-usage.mjs
+deleted file mode 100644
+index df74b10ada..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-constants.mjs b/browser/components/ipprotection/content/ipprotection-constants.mjs
+deleted file mode 100644
+index e641361705..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-content.css b/browser/components/ipprotection/content/ipprotection-content.css
+deleted file mode 100644
+index ade81ccd36..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-content.mjs b/browser/components/ipprotection/content/ipprotection-content.mjs
+deleted file mode 100644
+index f0e814194a..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-customelements.js b/browser/components/ipprotection/content/ipprotection-customelements.js
+deleted file mode 100644
+index 124b35b9d7..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-locations.mjs b/browser/components/ipprotection/content/ipprotection-locations.mjs
+deleted file mode 100644
+index b01b147ef9..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-message-bar.mjs b/browser/components/ipprotection/content/ipprotection-message-bar.mjs
+deleted file mode 100644
+index c5f1b090c6..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-status-box.css b/browser/components/ipprotection/content/ipprotection-status-box.css
+deleted file mode 100644
+index 509b09662e..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-status-box.mjs b/browser/components/ipprotection/content/ipprotection-status-box.mjs
+deleted file mode 100644
+index 0af1e10fab..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-status-card.css b/browser/components/ipprotection/content/ipprotection-status-card.css
+deleted file mode 100644
+index 3bcff17cd8..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-status-card.mjs b/browser/components/ipprotection/content/ipprotection-status-card.mjs
+deleted file mode 100644
+index 227edc669c..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-unauthenticated.mjs b/browser/components/ipprotection/content/ipprotection-unauthenticated.mjs
+deleted file mode 100644
+index c9db4b35c1..0000000000
+diff --git a/browser/components/ipprotection/content/ipprotection-utils.mjs b/browser/components/ipprotection/content/ipprotection-utils.mjs
+deleted file mode 100644
+index f99c6fc9b2..0000000000
+diff --git a/browser/components/ipprotection/content/locations-list.mjs b/browser/components/ipprotection/content/locations-list.mjs
+deleted file mode 100644
+index 13c38814e6..0000000000
+diff --git a/browser/components/ipprotection/content/locations-subview.css b/browser/components/ipprotection/content/locations-subview.css
+deleted file mode 100644
+index 262c97b292..0000000000
+diff --git a/browser/components/ipprotection/jar.mn b/browser/components/ipprotection/jar.mn
+deleted file mode 100644
+index 2d216b4dec..0000000000
+diff --git a/browser/components/ipprotection/metrics.yaml b/browser/components/ipprotection/metrics.yaml
+deleted file mode 100644
+index cefcf4b108..0000000000
+diff --git a/browser/components/ipprotection/moz.build b/browser/components/ipprotection/moz.build
+deleted file mode 100644
+index d02696043a..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser.toml b/browser/components/ipprotection/tests/browser/browser.toml
+deleted file mode 100644
+index c82ed0dec9..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_IPPChannelFilter.js b/browser/components/ipprotection/tests/browser/browser_IPPChannelFilter.js
+deleted file mode 100644
+index e3b287d776..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_IPPProxyManager.js b/browser/components/ipprotection/tests/browser/browser_IPPProxyManager.js
+deleted file mode 100644
+index a7efa5c44b..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_IPPUsageHelper.js b/browser/components/ipprotection/tests/browser/browser_IPPUsageHelper.js
+deleted file mode 100644
+index fa82aa8d18..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_IPProtectionService.js b/browser/components/ipprotection/tests/browser/browser_IPProtectionService.js
+deleted file mode 100644
+index b100f1f0cd..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_guardian_client.js b/browser/components/ipprotection/tests/browser/browser_guardian_client.js
+deleted file mode 100644
+index 82dbac6fa8..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_alert_manager.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_alert_manager.js
+deleted file mode 100644
+index 4ef8828355..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_bandwidth_precision.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_bandwidth_precision.js
+deleted file mode 100644
+index 77c9b8929e..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_confirmation_hints_site_exclusion.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_confirmation_hints_site_exclusion.js
+deleted file mode 100644
+index 21f7c98466..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_content.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_content.js
+deleted file mode 100644
+index 5666333f9d..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_content_site_exclusion.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_content_site_exclusion.js
+deleted file mode 100644
+index 6412ae5483..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_content_unauthenticated.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_content_unauthenticated.js
+deleted file mode 100644
+index c277730317..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_header.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_header.js
+deleted file mode 100644
+index 04ffc3b654..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_infobar.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_infobar.js
+deleted file mode 100644
+index c09ab14072..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_keyboard_navigation.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_keyboard_navigation.js
+deleted file mode 100644
+index 6ad9f95451..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_location_selector_telemetry.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_location_selector_telemetry.js
+deleted file mode 100644
+index e0d0781859..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_locations_keyboard_navigation.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_locations_keyboard_navigation.js
+deleted file mode 100644
+index 46275046c4..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_locations_list.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_locations_list.js
+deleted file mode 100644
+index 3fb1753ca3..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_message_bar.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_message_bar.js
+deleted file mode 100644
+index b28b3a732c..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_network_error.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_network_error.js
+deleted file mode 100644
+index 3aa7744eec..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_optout.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_optout.js
+deleted file mode 100644
+index 3d21d4f7e8..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_panel.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_panel.js
+deleted file mode 100644
+index 741d06a0f8..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_proxy_errors.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_proxy_errors.js
+deleted file mode 100644
+index d521613bfd..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_status_box.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_status_box.js
+deleted file mode 100644
+index ee4f3c6b70..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_status_card.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_status_card.js
+deleted file mode 100644
+index cd43c00b55..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_telemetry.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_telemetry.js
+deleted file mode 100644
+index 0341f254d2..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_toolbar.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_toolbar.js
+deleted file mode 100644
+index e02fadd4f4..0000000000
+-- 
+2.43.0
+

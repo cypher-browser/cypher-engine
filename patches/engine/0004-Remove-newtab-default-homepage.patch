@@ -1,0 +1,852 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sarah Jamie Lewis <sarah@openprivacy.ca>
+Date: Fri, 31 Jul 2026 09:52:43 -0700
+Subject: [PATCH] Remove newtab default homepage
+
+Co-authored-by: cliffmccarthy <codeberg.git@cliffmccarthy.net>
+Co-authored-by: gellge <gellge@proton.me>
+---
+ .prettierignore                               |  10 -
+ browser/actors/AboutNewTabChild.sys.mjs       |   2 -
+ .../browser/browser_policy_firefoxhome.js     |  40 ----
+ .../newtab/AboutHomeStartupCache.sys.mjs      |   7 +-
+ .../newtab/AboutNewTabRedirector.sys.mjs      |   4 -
+ .../test/browser/abouthomecache/head.js       |   6 -
+ browser/extensions/moz.build                  |   1 -
+ browser/modules/AboutNewTab.sys.mjs           | 188 +-----------------
+ python/mach/mach/command_util.py              |   1 -
+ taskcluster/kinds/source-test/node.yml        |  68 -------
+ taskcluster/kinds/toolchain/misc.yml          |  16 --
+ taskcluster/test/params/mc-nightly-all.yml    |   9 -
+ tools/@types/generated/lib.gecko.modules.d.ts |  52 -----
+ tools/@types/generated/tspaths.json           | 168 ----------------
+ 14 files changed, 2 insertions(+), 570 deletions(-)
+
+diff --git a/.prettierignore b/.prettierignore
+index 5aac000c6a..db6bf6808d 100644
+--- a/.prettierignore
++++ b/.prettierignore
+@@ -1257,8 +1257,6 @@ toolkit/components/uniffi-bindgen-gecko-js/tests/generated/*
+ # These files are generated in some way.
+ browser/components/aboutwelcome/**/*.css
+ browser/components/asrouter/**/*.css
+-browser/extensions/newtab/**/*.css
+-browser/extensions/newtab/data/content/bundled-renderer-index.js
+ 
+ # Note that the debugger has its own stylelint setup, but that currently
+ # produces errors. Bug 1831302 tracks making this better
+@@ -1581,14 +1579,6 @@ browser/components/asrouter/tests/InflightAssetsMessageProvider.sys.mjs
+ browser/components/asrouter/tests/NimbusRolloutMessageProvider.sys.mjs
+ browser/components/backup/tests/marionette/compat-files/backups
+ browser/components/storybook/storybook-static/
+-browser/extensions/newtab/data/content/activity-stream.bundle.js
+-browser/extensions/newtab/data/content/vendor.bundle.js
+-browser/extensions/newtab/test/vendor/react-dom-test-utils.js
+-browser/extensions/newtab/logs/
+-browser/extensions/newtab/node_modules/
+-browser/extensions/newtab/prerendered/
+-browser/extensions/newtab/webext-glue/locales/locales-report.json
+-browser/extensions/newtab/webext-glue/locales/supported-locales.json
+ browser/locales/l10n-changesets.json
+ browser/locales/l10n-onchange-changesets.json
+ devtools/client/aboutdebugging/test/jest/node_modules/
+diff --git a/browser/actors/AboutNewTabChild.sys.mjs b/browser/actors/AboutNewTabChild.sys.mjs
+index c917c6eac2..5048757797 100644
+--- a/browser/actors/AboutNewTabChild.sys.mjs
++++ b/browser/actors/AboutNewTabChild.sys.mjs
+@@ -113,8 +113,6 @@ export class AboutNewTabChild extends RemotePageChild {
+           "chrome://global/content/vendor/react-transition-group.js",
+           "chrome://global/content/vendor/redux.js",
+           "chrome://global/content/vendor/react-redux.js",
+-          "resource://newtab/data/content/activity-stream.bundle.js",
+-          "resource://newtab/data/content/newtab-render.js",
+         ];
+ 
+         for (let script of scripts) {
+diff --git a/browser/components/enterprisepolicies/tests/browser/browser_policy_firefoxhome.js b/browser/components/enterprisepolicies/tests/browser/browser_policy_firefoxhome.js
+index 5a19ab76d8..c5d29f6ed1 100644
+--- a/browser/components/enterprisepolicies/tests/browser/browser_policy_firefoxhome.js
++++ b/browser/components/enterprisepolicies/tests/browser/browser_policy_firefoxhome.js
+@@ -9,10 +9,6 @@ const { DiscoveryStreamFeed } = ChromeUtils.importESModule(
+   // eslint-disable-next-line mozilla/no-newtab-refs-outside-newtab
+   "resource://newtab/lib/DiscoveryStreamFeed.sys.mjs"
+ );
+-const { PREFS_CONFIG } = ChromeUtils.importESModule(
+-  // eslint-disable-next-line mozilla/no-newtab-refs-outside-newtab
+-  "resource://newtab/lib/ActivityStream.sys.mjs"
+-);
+ const { sinon } = ChromeUtils.importESModule(
+   "resource://testing-common/Sinon.sys.mjs"
+ );
+@@ -24,42 +20,6 @@ add_setup(async function () {
+     false
+   );
+ 
+-  // @nova-cleanup(remove-conditional): Default to this block; in Nova, Highlights
+-  // is rendered inside DiscoveryStreamBase which requires DS to be configured.
+-  if (novaEnabled) {
+-    let sandbox = sinon.createSandbox();
+-    sandbox
+-      .stub(DiscoveryStreamFeed.prototype, "generateFeedUrl")
+-      .returns(
+-        "https://example.com/browser/browser/extensions/newtab/test/browser/topstories.json"
+-      );
+-
+-    await SpecialPowers.pushPrefEnv({
+-      set: [
+-        [
+-          "browser.newtabpage.activity-stream.discoverystream.config",
+-          PREFS_CONFIG.get("discoverystream.config").getValue({
+-            geo: "US",
+-            locale: "en-US",
+-          }),
+-        ],
+-        [
+-          "browser.newtabpage.activity-stream.discoverystream.endpoints",
+-          "https://example.com",
+-        ],
+-      ],
+-    });
+-
+-    registerCleanupFunction(() => {
+-      sandbox.restore();
+-    });
+-  }
+-
+-  await SpecialPowers.pushPrefEnv({
+-    set: [
+-      ["browser.newtabpage.activity-stream.feeds.section.highlights", true],
+-    ],
+-  });
+ });
+ 
+ add_task(async function test_firefox_home_without_policy() {
+diff --git a/browser/components/newtab/AboutHomeStartupCache.sys.mjs b/browser/components/newtab/AboutHomeStartupCache.sys.mjs
+index 51608caa69..53ae6b1374 100644
+--- a/browser/components/newtab/AboutHomeStartupCache.sys.mjs
++++ b/browser/components/newtab/AboutHomeStartupCache.sys.mjs
+@@ -403,12 +403,7 @@ export var AboutHomeStartupCache = {
+       return { pageInputStream: null, scriptInputStream: null };
+     }
+ 
+-    let state = lazy.AboutNewTab.activityStream.store.getState();
+-    return new Promise(resolve => {
+-      this._cacheDeferred = resolve;
+-      this.log.trace("Parent is requesting cache streams.");
+-      this._procManager.sendAsyncMessage(this.CACHE_REQUEST_MESSAGE, { state });
+-    });
++    return { pageInputStream: null, scriptInputStream: null };
+   },
+ 
+   /**
+diff --git a/browser/components/newtab/AboutNewTabRedirector.sys.mjs b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
+index 33ebe5111a..c23fe24e53 100644
+--- a/browser/components/newtab/AboutNewTabRedirector.sys.mjs
++++ b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
+@@ -425,10 +425,6 @@ class BaseAboutNewTabRedirector {
+    * the newtab page has no effect on the result of this function.
+    */
+   get defaultURL() {
+-    if (this.remoteRendererEnabled) {
+-      return "resource://newtab/data/content/remote-renderer-host.html";
+-    }
+-
+     // Generate the desired activity stream resource depending on state, e.g.,
+     // "resource://newtab/prerendered/activity-stream.html"
+     // "resource://newtab/prerendered/activity-stream-debug.html"
+diff --git a/browser/components/newtab/test/browser/abouthomecache/head.js b/browser/components/newtab/test/browser/abouthomecache/head.js
+index e5f95835c8..545a5844c6 100644
+--- a/browser/components/newtab/test/browser/abouthomecache/head.js
++++ b/browser/components/newtab/test/browser/abouthomecache/head.js
+@@ -9,12 +9,6 @@ let { AboutHomeStartupCache } = ChromeUtils.importESModule(
+ const { sinon } = ChromeUtils.importESModule(
+   "resource://testing-common/Sinon.sys.mjs"
+ );
+-const { DiscoveryStreamFeed } = ChromeUtils.importESModule(
+-  "resource://newtab/lib/DiscoveryStreamFeed.sys.mjs"
+-);
+-const { PREFS_CONFIG } = ChromeUtils.importESModule(
+-  "resource://newtab/lib/ActivityStream.sys.mjs"
+-);
+ 
+ /**
+  * Utility function that loads about:home in the current window in a new tab, and waits
+diff --git a/browser/extensions/moz.build b/browser/extensions/moz.build
+index 3558fd70d3..a6fb0f31fe 100644
+--- a/browser/extensions/moz.build
++++ b/browser/extensions/moz.build
+@@ -7,7 +7,6 @@ DIRS += [
+     "ipp-activator",
+     "pictureinpicture",
+     "search-detection",
+-    "newtab",
+ ]
+ 
+ JAR_MANIFESTS += ["jar.mn"]
+diff --git a/browser/modules/AboutNewTab.sys.mjs b/browser/modules/AboutNewTab.sys.mjs
+index 4d6b04e72b..58aaac1b55 100644
+--- a/browser/modules/AboutNewTab.sys.mjs
++++ b/browser/modules/AboutNewTab.sys.mjs
+@@ -10,7 +10,6 @@ const lazy = {};
+ ChromeUtils.defineESModuleGetters(lazy, {
+   AboutNewTabResourceMapping:
+     "resource:///modules/AboutNewTabResourceMapping.sys.mjs",
+-  ActivityStream: "resource://newtab/lib/ActivityStream.sys.mjs",
+   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
+   ObjectUtils: "resource://gre/modules/ObjectUtils.sys.mjs",
+   ProfileAge: "resource://gre/modules/ProfileAge.sys.mjs",
+@@ -18,11 +17,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
+     "resource://gre/modules/TelemetryReportingPolicy.sys.mjs",
+ });
+ 
+-const ABOUT_URL = "about:newtab";
+-const PREF_ACTIVITY_STREAM_DEBUG = "browser.newtabpage.activity-stream.debug";
+-// AboutHomeStartupCache needs us in "quit-application", so stay alive longer.
+-// TODO: We could better have a shared async shutdown blocker?
+-const TOPIC_APP_QUIT = "profile-before-change";
++const ABOUT_URL = "about:blank";
+ const TRAINHOP_NIMBUS_FEATURE = "newtabTrainhop";
+ 
+ export const AboutNewTab = {
+@@ -36,12 +31,6 @@ export const AboutNewTab = {
+ 
+   willNotifyUser: false,
+ 
+-  _activityStreamEnabled: false,
+-  activityStream: null,
+-  activityStreamDebug: false,
+-  activityStreamPromise: null,
+-  _activityStreamResolver: null,
+-
+   _cachedTopSites: null,
+ 
+   _newTabURL: ABOUT_URL,
+@@ -55,21 +44,6 @@ export const AboutNewTab = {
+       return;
+     }
+     let { promise, resolve } = Promise.withResolvers();
+-    this.activityStreamPromise = promise;
+-    this._activityStreamResolver = resolve;
+-
+-    Services.obs.addObserver(this, TOPIC_APP_QUIT);
+-    if (!AppConstants.RELEASE_OR_BETA) {
+-      XPCOMUtils.defineLazyPreferenceGetter(
+-        this,
+-        "activityStreamDebug",
+-        PREF_ACTIVITY_STREAM_DEBUG,
+-        false,
+-        () => {
+-          this.notifyChange();
+-        }
+-      );
+-    }
+ 
+     XPCOMUtils.defineLazyPreferenceGetter(
+       this,
+@@ -85,24 +59,7 @@ export const AboutNewTab = {
+     // on startup.
+     lazy.AboutNewTabResourceMapping.init();
+ 
+-    // ActivityStream.init() also sets this default,
+-    // but it is gated behind TOU acceptance, which is too late for
+-    // about:welcome's first-screen impression.
+-    // Setting it here lets AboutWelcomeTelemetry and ASRouter
+-    // telemetry submit pings before TOU is accepted while Glean gates the
+-    // upload on datareporting.healthreport.uploadEnabled.
+-    const AStelemetryPref = "browser.newtabpage.activity-stream.telemetry";
+-    if (
+-      Services.prefs.getPrefType(AStelemetryPref) ===
+-      Services.prefs.PREF_INVALID
+-    ) {
+-      Services.prefs
+-        .getDefaultBranch("")
+-        .setBoolPref(AStelemetryPref, AppConstants.MOZILLA_OFFICIAL);
+-    }
+ 
+-    // More initialization happens here
+-    this.toggleActivityStream(true);
+     this.initialized = true;
+ 
+     Services.obs.addObserver(
+@@ -111,35 +68,6 @@ export const AboutNewTab = {
+     );
+   },
+ 
+-  /**
+-   * React to changes to the activity stream being enabled or not.
+-   *
+-   * This will only act if there is a change of state and if not overridden.
+-   *
+-   * @returns {boolean} Returns if there has been a state change
+-   *
+-   * @param {boolean}   stateEnabled    activity stream enabled state to set to
+-   * @param {boolean}   forceState      force state change
+-   */
+-  toggleActivityStream(stateEnabled, forceState = false) {
+-    if (
+-      !forceState &&
+-      (this._newTabURLOverridden ||
+-        stateEnabled === this._activityStreamEnabled)
+-    ) {
+-      // exit there is no change of state
+-      return false;
+-    }
+-    if (stateEnabled) {
+-      this._activityStreamEnabled = true;
+-    } else {
+-      this._activityStreamEnabled = false;
+-    }
+-
+-    this._newTabURL = ABOUT_URL;
+-    return true;
+-  },
+-
+   get newTabURL() {
+     return this._newTabURL;
+   },
+@@ -219,127 +147,13 @@ export const AboutNewTab = {
+       trainhopFeatureReady,
+       addonInitted,
+     ]);
+-    const createdInstant = createdTimestamp
+-      ? Temporal.Instant.fromEpochMilliseconds(createdTimestamp)
+-      : null;
+-
+     lazy.AboutNewTabResourceMapping.scheduleUpdateTrainhopAddonState();
+-
+-    try {
+-      this.activityStream = new lazy.ActivityStream(createdInstant);
+-      Glean.newtab.activityStreamCtorSuccess.set(true);
+-      this._activityStreamResolver();
+-    } catch (error) {
+-      // Send Activity Stream loading failure telemetry
+-      // This probe will help to monitor if ActivityStream failure has crossed
+-      // a threshold and send alert. See Bug 1965278
+-      Glean.newtab.activityStreamCtorSuccess.set(false);
+-      console.error(error);
+-      throw error;
+-    }
+-
+-    try {
+-      this.activityStream.init();
+-      this._subscribeToActivityStream();
+-    } catch (e) {
+-      console.error(e);
+-    }
+-  },
+-
+-  _subscribeToActivityStream() {
+-    const store = this.activityStream.store;
+-    let unsubscribe = store.subscribe(() => {
+-      // If the top sites changed, broadcast "newtab-top-sites-changed". We
+-      // ignore changes to the `screenshot` property in each site because
+-      // screenshots are generated at times that are hard to predict and it ends
+-      // up interfering with tests that rely on "newtab-top-sites-changed".
+-      // Observers likely don't care about screenshots anyway.
+-      let topSites = store.getState().TopSites.rows.map(site => {
+-        site = { ...site };
+-        delete site.screenshot;
+-        return site;
+-      });
+-      if (!lazy.ObjectUtils.deepEqual(topSites, this._cachedTopSites)) {
+-        this._cachedTopSites = topSites;
+-        Services.obs.notifyObservers(null, "newtab-top-sites-changed");
+-      }
+-    });
+-    this._unsubscribeFromActivityStream = () => {
+-      try {
+-        unsubscribe();
+-      } catch (e) {
+-        console.error(e);
+-      }
+-    };
+   },
+ 
+-  /**
+-   * uninit - Uninitializes Activity Stream if it exists.
+-   */
+-  uninit() {
+-    if (this.activityStream) {
+-      this._unsubscribeFromActivityStream?.();
+-      this.activityStream.uninit();
+-      this.activityStream = null;
+-    }
+-    try {
+-      Services.obs.removeObserver(this, TOPIC_APP_QUIT);
+-      Services.obs.removeObserver(
+-        this,
+-        lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE
+-      );
+-    } catch (e) {
+-      // If init failed before registering these observers, removeObserver may throw.
+-      // Safe to ignore during shutdown.
+-    }
+-
+-    this.initialized = false;
+-  },
+-
+-  getTopSites() {
+-    return this.activityStream
+-      ? this.activityStream.store.getState().TopSites.rows
+-      : [];
+-  },
+-
+-  _alreadyRecordedTopsitesPainted: false,
+   _nonDefaultStartup: false,
+ 
+   noteNonDefaultStartup() {
+     this._nonDefaultStartup = true;
+   },
+ 
+-  maybeRecordTopsitesPainted(timestamp) {
+-    if (this._alreadyRecordedTopsitesPainted || this._nonDefaultStartup) {
+-      return;
+-    }
+-
+-    let startupInfo = Services.startup.getStartupInfo();
+-    let processStartTs = startupInfo.process.getTime();
+-    let delta = Math.round(timestamp - processStartTs);
+-    Glean.timestamps.aboutHomeTopsitesFirstPaint.set(delta);
+-    ChromeUtils.addProfilerMarker("aboutHomeTopsitesFirstPaint");
+-    this._alreadyRecordedTopsitesPainted = true;
+-  },
+-
+-  // nsIObserver implementation
+-
+-  observe(subject, topic) {
+-    switch (topic) {
+-      case TOPIC_APP_QUIT: {
+-        this.uninit();
+-        break;
+-      }
+-      case lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE: {
+-        Services.obs.removeObserver(
+-          this,
+-          lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE
+-        );
+-
+-        // Avoid running synchronously during this event that's used for timing
+-        Services.tm.dispatchToMainThread(() => this.onBrowserReady());
+-        break;
+-      }
+-    }
+-  },
+ };
+diff --git a/python/mach/mach/command_util.py b/python/mach/mach/command_util.py
+index 54138dbf9c..bc602a34cd 100644
+--- a/python/mach/mach/command_util.py
++++ b/python/mach/mach/command_util.py
+@@ -173,7 +173,6 @@ MACH_COMMANDS = {
+     ),
+     "mozharness": MachCommandReference("testing/mozharness/mach_commands.py"),
+     "mozregression": MachCommandReference("tools/mach_commands.py"),
+-    "newtab": MachCommandReference("browser/extensions/newtab/mach_commands.py"),
+     "node": MachCommandReference("tools/mach_commands.py"),
+     "npm": MachCommandReference("tools/mach_commands.py"),
+     "npx": MachCommandReference("tools/mach_commands.py"),
+diff --git a/taskcluster/kinds/source-test/node.yml b/taskcluster/kinds/source-test/node.yml
+index 21d9b878a9..e098c6b644 100644
+--- a/taskcluster/kinds/source-test/node.yml
++++ b/taskcluster/kinds/source-test/node.yml
+@@ -17,74 +17,6 @@ task-defaults:
+         cwd: '{checkout}'
+         use-caches: [checkout, npm]
+ 
+-newtab-unit-tests:
+-    description: newtab unit tests
+-    treeherder:
+-        symbol: node(newtab)
+-    require-build:
+-        by-project:
+-            autoland:
+-                linux2404-64/opt: build-linux64/opt
+-            try:
+-                linux2404-64/opt: build-linux64/opt
+-            default:
+-                linux2404-64/opt: build-linux64-shippable/opt
+-    fetches:
+-        build:
+-            - target.tar.xz
+-        toolchain:
+-            - linux64-node
+-            - node-modules
+-            - newtab-node-modules
+-    run:
+-        command: >
+-            cd /builds/worker/checkouts/gecko &&
+-            cp -r $MOZ_FETCHES_DIR/node_modules node_modules &&
+-            cd /builds/worker/checkouts/gecko/browser/extensions/newtab &&
+-            cp -r $MOZ_FETCHES_DIR/newtab/node_modules node_modules &&
+-            FIREFOX_BIN=$MOZ_FETCHES_DIR/firefox/firefox PATH=$PATH:$MOZ_FETCHES_DIR/node/bin node bin/try-runner.js
+-    when:
+-        files-changed:
+-            - "browser/extensions/newtab/**"
+-
+-newtab-unit-tests-ccov:
+-    description: newtab unit tests code coverage
+-    attributes:
+-        ccov: true
+-    treeherder:
+-        symbol: node(newtab-ccov)
+-    worker:
+-        artifacts:
+-            - name: public/code-coverage-grcov.zip
+-              path: /builds/worker/checkouts/gecko/browser/extensions/newtab/logs/coverage/code-coverage-grcov.zip
+-              type: file
+-    require-build:
+-        by-project:
+-            try:
+-                linux2404-64/opt: build-linux64/opt
+-            default:
+-                linux2404-64/opt: build-linux64-shippable/opt
+-    fetches:
+-        build:
+-            - target.tar.xz
+-        toolchain:
+-            - linux64-node
+-            - node-modules
+-            - newtab-node-modules
+-    run:
+-        command: >
+-            cd /builds/worker/checkouts/gecko &&
+-            cp -r $MOZ_FETCHES_DIR/node_modules node_modules &&
+-            cd /builds/worker/checkouts/gecko/browser/extensions/newtab &&
+-            cp -r $MOZ_FETCHES_DIR/newtab/node_modules node_modules &&
+-            FIREFOX_BIN=$MOZ_FETCHES_DIR/firefox/firefox PATH=$PATH:$MOZ_FETCHES_DIR/node/bin node bin/try-runner.js
+-    # This should only run on mozilla-central, as the bot will only parse mozilla-central
+-    # coverage anyways.
+-    run-on-projects: ["mozilla-central"]
+-    # Note the lack of a "when" rule here. This is to avoid seeing fluctuating
+-    # coverage on searchfox depending on whether the latest
+-    # push contained patches touching these files or not.
+-
+ messagingsystem-unit-tests:
+     description: messagingsystem unit tests
+     treeherder:
+diff --git a/taskcluster/kinds/toolchain/misc.yml b/taskcluster/kinds/toolchain/misc.yml
+index 0972664a89..89ec480234 100644
+--- a/taskcluster/kinds/toolchain/misc.yml
++++ b/taskcluster/kinds/toolchain/misc.yml
+@@ -516,22 +516,6 @@ terser:
+         toolchain:
+             - linux64-node
+ 
+-newtab-node-modules:
+-    description: "npm install newtab node_modules"
+-    treeherder:
+-        symbol: TL(newtab-node)
+-    run:
+-        script: generic-node-modules.sh
+-        arguments: ['newtab', 'browser/extensions/newtab/']
+-        sparse-profile: null
+-        resources:
+-            - 'browser/extensions/newtab/package.json'
+-            - 'browser/extensions/newtab/package-lock.json'
+-        toolchain-artifact: public/build/newtab-node-modules.tar.zst
+-    fetches:
+-        toolchain:
+-            - linux64-node
+-
+ node-modules:
+     description: "npm install top-level node_modules"
+     treeherder:
+diff --git a/taskcluster/test/params/mc-nightly-all.yml b/taskcluster/test/params/mc-nightly-all.yml
+index dbdd4614f4..927b931a31 100644
+--- a/taskcluster/test/params/mc-nightly-all.yml
++++ b/taskcluster/test/params/mc-nightly-all.yml
+@@ -6192,15 +6192,6 @@ files_changed:
+   - browser/components/urlbar/tests/browser/searchbar/browser_searchbar_context.js
+   - browser/components/urlbar/tests/browser/searchbar/head.js
+   - browser/components/urlbar/tests/unit/test_providerRecentSearches.js
+-  - browser/extensions/newtab/lib/ActivityStream.sys.mjs
+-  - browser/extensions/newtab/lib/SmartShortcutsFeed.sys.mjs
+-  - browser/extensions/newtab/lib/SmartShortcutsRanker/RankShortcuts.mjs
+-  - browser/extensions/newtab/lib/TopSitesFeed.sys.mjs
+-  - browser/extensions/newtab/test/browser/browser_SmartShortcuts.js
+-  - browser/extensions/newtab/test/browser/browser_topsites_sponsored.js
+-  - browser/extensions/newtab/test/xpcshell/test_ShortcutRanker.js
+-  - browser/extensions/newtab/test/xpcshell/test_SmartShortcutsFeed.js
+-  - browser/extensions/newtab/test/xpcshell/test_TopSitesFeed.js
+   - browser/locales/en-US/browser/browser.ftl
+   - browser/locales/l10n-changesets.json
+   - browser/modules/ReducedProtectionNotification.sys.mjs
+diff --git a/tools/@types/generated/lib.gecko.modules.d.ts b/tools/@types/generated/lib.gecko.modules.d.ts
+index afa72a0db1..df2576ec3a 100644
+--- a/tools/@types/generated/lib.gecko.modules.d.ts
++++ b/tools/@types/generated/lib.gecko.modules.d.ts
+@@ -471,7 +471,6 @@ export interface Modules {
+   "moz-src:///toolkit/modules/WebAuthnPromptHelper.sys.mjs": typeof import("moz-src:///toolkit/modules/WebAuthnPromptHelper.sys.mjs"),
+   "moz-src:///toolkit/profile/ProfilesDatastoreService.sys.mjs": typeof import("moz-src:///toolkit/profile/ProfilesDatastoreService.sys.mjs"),
+   "resource:///actors/AboutLoginsParent.sys.mjs": typeof import("resource:///actors/AboutLoginsParent.sys.mjs"),
+-  "resource:///actors/AboutNewTabParent.sys.mjs": typeof import("resource:///actors/AboutNewTabParent.sys.mjs"),
+   "resource:///actors/AboutPrivateBrowsingParent.sys.mjs": typeof import("resource:///actors/AboutPrivateBrowsingParent.sys.mjs"),
+   "resource:///actors/AboutProtectionsParent.sys.mjs": typeof import("resource:///actors/AboutProtectionsParent.sys.mjs"),
+   "resource:///actors/AboutReaderParent.sys.mjs": typeof import("resource:///actors/AboutReaderParent.sys.mjs"),
+@@ -530,7 +529,6 @@ export interface Modules {
+   "resource:///modules/LinksCache.sys.mjs": typeof import("resource:///modules/LinksCache.sys.mjs"),
+   "resource:///modules/LoginBreaches.sys.mjs": typeof import("resource:///modules/LoginBreaches.sys.mjs"),
+   "resource:///modules/MSMigrationUtils.sys.mjs": typeof import("resource:///modules/MSMigrationUtils.sys.mjs"),
+-  "resource:///modules/MerinoClient.sys.mjs": typeof import("resource:///modules/MerinoClient.sys.mjs"),
+   "resource:///modules/MigrationUtils.sys.mjs": typeof import("resource:///modules/MigrationUtils.sys.mjs"),
+   "resource:///modules/MigratorBase.sys.mjs": typeof import("resource:///modules/MigratorBase.sys.mjs"),
+   "resource:///modules/OpenTabs.sys.mjs": typeof import("resource:///modules/OpenTabs.sys.mjs"),
+@@ -1143,56 +1141,6 @@ export interface Modules {
+   "resource://messaging-system/targeting/Targeting.sys.mjs": typeof import("resource://messaging-system/targeting/Targeting.sys.mjs"),
+   "resource://mozscreenshots/Screenshot.sys.mjs": typeof import("resource://mozscreenshots/Screenshot.sys.mjs"),
+   "resource://mozscreenshots/TestRunner.sys.mjs": typeof import("resource://mozscreenshots/TestRunner.sys.mjs"),
+-  "resource://newtab/common/Actions.mjs": typeof import("resource://newtab/common/Actions.mjs"),
+-  "resource://newtab/common/Reducers.sys.mjs": typeof import("resource://newtab/common/Reducers.sys.mjs"),
+-  "resource://newtab/lib/AboutPreferences.sys.mjs": typeof import("resource://newtab/lib/AboutPreferences.sys.mjs"),
+-  "resource://newtab/lib/ActivityStream.sys.mjs": typeof import("resource://newtab/lib/ActivityStream.sys.mjs"),
+-  "resource://newtab/lib/ActivityStreamMessageChannel.sys.mjs": typeof import("resource://newtab/lib/ActivityStreamMessageChannel.sys.mjs"),
+-  "resource://newtab/lib/ActivityStreamPrefs.sys.mjs": typeof import("resource://newtab/lib/ActivityStreamPrefs.sys.mjs"),
+-  "resource://newtab/lib/AdsFeed.sys.mjs": typeof import("resource://newtab/lib/AdsFeed.sys.mjs"),
+-  "resource://newtab/lib/DefaultSites.sys.mjs": typeof import("resource://newtab/lib/DefaultSites.sys.mjs"),
+-  "resource://newtab/lib/DiscoveryStreamFeed.sys.mjs": typeof import("resource://newtab/lib/DiscoveryStreamFeed.sys.mjs"),
+-  "resource://newtab/lib/DownloadsManager.sys.mjs": typeof import("resource://newtab/lib/DownloadsManager.sys.mjs"),
+-  "resource://newtab/lib/ExternalComponentsFeed.sys.mjs": typeof import("resource://newtab/lib/ExternalComponentsFeed.sys.mjs"),
+-  "resource://newtab/lib/FaviconFeed.sys.mjs": typeof import("resource://newtab/lib/FaviconFeed.sys.mjs"),
+-  "resource://newtab/lib/HighlightsFeed.sys.mjs": typeof import("resource://newtab/lib/HighlightsFeed.sys.mjs"),
+-  "resource://newtab/lib/InferredModel/FeatureModel.sys.mjs": typeof import("resource://newtab/lib/InferredModel/FeatureModel.sys.mjs"),
+-  "resource://newtab/lib/InferredModel/GreedyContentRanker.mjs": typeof import("resource://newtab/lib/InferredModel/GreedyContentRanker.mjs"),
+-  "resource://newtab/lib/InferredModel/InferredConstants.sys.mjs": typeof import("resource://newtab/lib/InferredModel/InferredConstants.sys.mjs"),
+-  "resource://newtab/lib/InferredPersonalizationFeed.sys.mjs": typeof import("resource://newtab/lib/InferredPersonalizationFeed.sys.mjs"),
+-  "resource://newtab/lib/NewTabActorRegistry.sys.mjs": typeof import("resource://newtab/lib/NewTabActorRegistry.sys.mjs"),
+-  "resource://newtab/lib/NewTabAttributionFeed.sys.mjs": typeof import("resource://newtab/lib/NewTabAttributionFeed.sys.mjs"),
+-  "resource://newtab/lib/NewTabAttributionService.sys.mjs": typeof import("resource://newtab/lib/NewTabAttributionService.sys.mjs"),
+-  "resource://newtab/lib/NewTabContentPing.sys.mjs": typeof import("resource://newtab/lib/NewTabContentPing.sys.mjs"),
+-  "resource://newtab/lib/NewTabGleanUtils.sys.mjs": typeof import("resource://newtab/lib/NewTabGleanUtils.sys.mjs"),
+-  "resource://newtab/lib/NewTabInit.sys.mjs": typeof import("resource://newtab/lib/NewTabInit.sys.mjs"),
+-  "resource://newtab/lib/NewTabMessaging.sys.mjs": typeof import("resource://newtab/lib/NewTabMessaging.sys.mjs"),
+-  "resource://newtab/lib/PersistentCache.sys.mjs": typeof import("resource://newtab/lib/PersistentCache.sys.mjs"),
+-  "resource://newtab/lib/PlacesFeed.sys.mjs": typeof import("resource://newtab/lib/PlacesFeed.sys.mjs"),
+-  "resource://newtab/lib/PrefsFeed.sys.mjs": typeof import("resource://newtab/lib/PrefsFeed.sys.mjs"),
+-  "resource://newtab/lib/RemoteRenderer.sys.mjs": typeof import("resource://newtab/lib/RemoteRenderer.sys.mjs"),
+-  "resource://newtab/lib/Screenshots.sys.mjs": typeof import("resource://newtab/lib/Screenshots.sys.mjs"),
+-  "resource://newtab/lib/SectionsLayoutFeed.sys.mjs": typeof import("resource://newtab/lib/SectionsLayoutFeed.sys.mjs"),
+-  "resource://newtab/lib/SectionsManager.sys.mjs": typeof import("resource://newtab/lib/SectionsManager.sys.mjs"),
+-  "resource://newtab/lib/SmartShortcutsFeed.sys.mjs": typeof import("resource://newtab/lib/SmartShortcutsFeed.sys.mjs"),
+-  "resource://newtab/lib/SmartShortcutsRanker/RankShortcuts.mjs": typeof import("resource://newtab/lib/SmartShortcutsRanker/RankShortcuts.mjs"),
+-  "resource://newtab/lib/SmartShortcutsRanker/RankShortcutsWorkerClass.mjs": typeof import("resource://newtab/lib/SmartShortcutsRanker/RankShortcutsWorkerClass.mjs"),
+-  "resource://newtab/lib/SmartShortcutsRanker/ThomSample.mjs": typeof import("resource://newtab/lib/SmartShortcutsRanker/ThomSample.mjs"),
+-  "resource://newtab/lib/StartupCacheInit.sys.mjs": typeof import("resource://newtab/lib/StartupCacheInit.sys.mjs"),
+-  "resource://newtab/lib/Store.sys.mjs": typeof import("resource://newtab/lib/Store.sys.mjs"),
+-  "resource://newtab/lib/SystemTickFeed.sys.mjs": typeof import("resource://newtab/lib/SystemTickFeed.sys.mjs"),
+-  "resource://newtab/lib/TelemetryFeed.sys.mjs": typeof import("resource://newtab/lib/TelemetryFeed.sys.mjs"),
+-  "resource://newtab/lib/TemporaryMerinoClientShim.sys.mjs": typeof import("resource://newtab/lib/TemporaryMerinoClientShim.sys.mjs"),
+-  "resource://newtab/lib/TopSitesFeed.sys.mjs": typeof import("resource://newtab/lib/TopSitesFeed.sys.mjs"),
+-  "resource://newtab/lib/TopStoriesFeed.sys.mjs": typeof import("resource://newtab/lib/TopStoriesFeed.sys.mjs"),
+-  "resource://newtab/lib/UTEventReporting.sys.mjs": typeof import("resource://newtab/lib/UTEventReporting.sys.mjs"),
+-  "resource://newtab/lib/Wallpapers/WallpaperFeed.sys.mjs": typeof import("resource://newtab/lib/Wallpapers/WallpaperFeed.sys.mjs"),
+-  "resource://newtab/lib/Wallpapers/WallpaperThemeUtils.mjs": typeof import("resource://newtab/lib/Wallpapers/WallpaperThemeUtils.mjs"),
+-  "resource://newtab/lib/WeatherFeed.sys.mjs": typeof import("resource://newtab/lib/WeatherFeed.sys.mjs"),
+-  "resource://newtab/lib/Widgets/ListsFeed.sys.mjs": typeof import("resource://newtab/lib/Widgets/ListsFeed.sys.mjs"),
+-  "resource://newtab/lib/Widgets/SportsFeed.sys.mjs": typeof import("resource://newtab/lib/Widgets/SportsFeed.sys.mjs"),
+-  "resource://newtab/lib/Widgets/TimerFeed.sys.mjs": typeof import("resource://newtab/lib/Widgets/TimerFeed.sys.mjs"),
+-  "resource://newtab/lib/actors/NewTabAttributionParent.sys.mjs": typeof import("resource://newtab/lib/actors/NewTabAttributionParent.sys.mjs"),
+   "resource://nimbus/ExperimentAPI.sys.mjs": typeof import("resource://nimbus/ExperimentAPI.sys.mjs"),
+   "resource://nimbus/FeatureManifest.sys.mjs": typeof import("resource://nimbus/FeatureManifest.sys.mjs"),
+   "resource://nimbus/FirefoxLabs.sys.mjs": typeof import("resource://nimbus/FirefoxLabs.sys.mjs"),
+diff --git a/tools/@types/generated/tspaths.json b/tools/@types/generated/tspaths.json
+index 93f42c89da..e626dff4fe 100644
+--- a/tools/@types/generated/tspaths.json
++++ b/tools/@types/generated/tspaths.json
+@@ -661,9 +661,6 @@
+       "chrome://global/content/translations/translations-engine.sys.mjs": [
+         "../../../toolkit/components/translations/content/translations-engine.sys.mjs"
+       ],
+-      "chrome://global/content/vendor/Redux.sys.mjs": [
+-        "../../../toolkit/content/vendor/react/Redux.sys.mjs"
+-      ],
+       "chrome://mochikit/content/ShutdownLeakPathFinder.sys.mjs": [
+         "../../../testing/mochitest/ShutdownLeakPathFinder.sys.mjs"
+       ],
+@@ -1270,9 +1267,6 @@
+       "resource:///actors/AboutLoginsParent.sys.mjs": [
+         "../../../browser/components/aboutlogins/AboutLoginsParent.sys.mjs"
+       ],
+-      "resource:///actors/AboutNewTabParent.sys.mjs": [
+-        "../../../browser/actors/AboutNewTabParent.sys.mjs"
+-      ],
+       "resource:///actors/AboutPrivateBrowsingParent.sys.mjs": [
+         "../../../browser/actors/AboutPrivateBrowsingParent.sys.mjs"
+       ],
+@@ -1444,9 +1438,6 @@
+       "resource:///modules/MSMigrationUtils.sys.mjs": [
+         "../../../browser/components/migration/MSMigrationUtils.sys.mjs"
+       ],
+-      "resource:///modules/MerinoClient.sys.mjs": [
+-        "../../../browser/components/urlbar/MerinoClient.sys.mjs"
+-      ],
+       "resource:///modules/MigrationUtils.sys.mjs": [
+         "../../../browser/components/migration/MigrationUtils.sys.mjs"
+       ],
+@@ -6892,165 +6883,6 @@
+       "resource://mozscreenshots/TestRunner.sys.mjs": [
+         "../../../browser/tools/mozscreenshots/mozscreenshots/extension/TestRunner.sys.mjs"
+       ],
+-      "resource://newtab/common/Actions.mjs": [
+-        "../../../browser/extensions/newtab/common/Actions.mjs"
+-      ],
+-      "resource://newtab/common/Reducers.sys.mjs": [
+-        "../../../browser/extensions/newtab/common/Reducers.sys.mjs"
+-      ],
+-      "resource://newtab/common/WidgetsRegistry.mjs": [
+-        "../../../browser/extensions/newtab/common/WidgetsRegistry.mjs"
+-      ],
+-      "resource://newtab/lib/AboutPreferences.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/AboutPreferences.sys.mjs"
+-      ],
+-      "resource://newtab/lib/ActivityStream.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/ActivityStream.sys.mjs"
+-      ],
+-      "resource://newtab/lib/ActivityStreamMessageChannel.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/ActivityStreamMessageChannel.sys.mjs"
+-      ],
+-      "resource://newtab/lib/ActivityStreamPrefs.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/ActivityStreamPrefs.sys.mjs"
+-      ],
+-      "resource://newtab/lib/AdsFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/AdsFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/DefaultSites.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/DefaultSites.sys.mjs"
+-      ],
+-      "resource://newtab/lib/DiscoveryStreamFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/DiscoveryStreamFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/DownloadsManager.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/DownloadsManager.sys.mjs"
+-      ],
+-      "resource://newtab/lib/ExternalComponentsFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/ExternalComponentsFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/FaviconFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/FaviconFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/FrecencyBoostProvider/FrecencyBoostProvider.mjs": [
+-        "../../../browser/extensions/newtab/lib/FrecencyBoostProvider/FrecencyBoostProvider.mjs"
+-      ],
+-      "resource://newtab/lib/HighlightsFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/HighlightsFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/InferredModel/FeatureModel.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/InferredModel/FeatureModel.sys.mjs"
+-      ],
+-      "resource://newtab/lib/InferredModel/GreedyContentRanker.mjs": [
+-        "../../../browser/extensions/newtab/lib/InferredModel/GreedyContentRanker.mjs"
+-      ],
+-      "resource://newtab/lib/InferredModel/InferredConstants.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/InferredModel/InferredConstants.sys.mjs"
+-      ],
+-      "resource://newtab/lib/InferredPersonalizationFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/InferredPersonalizationFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/NewTabActorRegistry.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/NewTabActorRegistry.sys.mjs"
+-      ],
+-      "resource://newtab/lib/NewTabAttributionFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/NewTabAttributionFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/NewTabAttributionService.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/NewTabAttributionService.sys.mjs"
+-      ],
+-      "resource://newtab/lib/NewTabContentPing.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/NewTabContentPing.sys.mjs"
+-      ],
+-      "resource://newtab/lib/NewTabGleanUtils.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/NewTabGleanUtils.sys.mjs"
+-      ],
+-      "resource://newtab/lib/NewTabInit.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/NewTabInit.sys.mjs"
+-      ],
+-      "resource://newtab/lib/NewTabMessaging.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/NewTabMessaging.sys.mjs"
+-      ],
+-      "resource://newtab/lib/PersistentCache.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/PersistentCache.sys.mjs"
+-      ],
+-      "resource://newtab/lib/PlacesFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/PlacesFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/PrefsFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/PrefsFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/RemoteRenderer.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/RemoteRenderer.sys.mjs"
+-      ],
+-      "resource://newtab/lib/Screenshots.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/Screenshots.sys.mjs"
+-      ],
+-      "resource://newtab/lib/SectionsLayoutFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/SectionsLayoutFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/SectionsManager.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/SectionsManager.sys.mjs"
+-      ],
+-      "resource://newtab/lib/SiteClassifier.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/SiteClassifier.sys.mjs"
+-      ],
+-      "resource://newtab/lib/SmartShortcutsFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/SmartShortcutsFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/SmartShortcutsRanker/RankShortcuts.mjs": [
+-        "../../../browser/extensions/newtab/lib/SmartShortcutsRanker/RankShortcuts.mjs"
+-      ],
+-      "resource://newtab/lib/SmartShortcutsRanker/RankShortcutsWorkerClass.mjs": [
+-        "../../../browser/extensions/newtab/lib/SmartShortcutsRanker/RankShortcutsWorkerClass.mjs"
+-      ],
+-      "resource://newtab/lib/SmartShortcutsRanker/ThomSample.mjs": [
+-        "../../../browser/extensions/newtab/lib/SmartShortcutsRanker/ThomSample.mjs"
+-      ],
+-      "resource://newtab/lib/StartupCacheInit.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/StartupCacheInit.sys.mjs"
+-      ],
+-      "resource://newtab/lib/Store.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/Store.sys.mjs"
+-      ],
+-      "resource://newtab/lib/SystemTickFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/SystemTickFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/TelemetryFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/TelemetryFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/TemporaryMerinoClientShim.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/TemporaryMerinoClientShim.sys.mjs"
+-      ],
+-      "resource://newtab/lib/TopSitesFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/TopSitesFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/TopStoriesFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/TopStoriesFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/UTEventReporting.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/UTEventReporting.sys.mjs"
+-      ],
+-      "resource://newtab/lib/Wallpapers/WallpaperFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/Wallpapers/WallpaperFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/Wallpapers/WallpaperThemeUtils.mjs": [
+-        "../../../browser/extensions/newtab/lib/Wallpapers/WallpaperThemeUtils.mjs"
+-      ],
+-      "resource://newtab/lib/WeatherFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/WeatherFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/Widgets/ListsFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/Widgets/ListsFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/Widgets/SportsFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/Widgets/SportsFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/Widgets/TimerFeed.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/Widgets/TimerFeed.sys.mjs"
+-      ],
+-      "resource://newtab/lib/actors/NewTabAttributionParent.sys.mjs": [
+-        "../../../browser/extensions/newtab/lib/actors/NewTabAttributionParent.sys.mjs"
+-      ],
+       "resource://nimbus/ExperimentAPI.sys.mjs": [
+         "../../../toolkit/components/nimbus/ExperimentAPI.sys.mjs"
+       ],
+-- 
+2.43.0
+

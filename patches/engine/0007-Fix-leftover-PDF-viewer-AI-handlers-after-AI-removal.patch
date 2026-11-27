@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 19:46:03 -0600
+Subject: [PATCH] Fix leftover PDF viewer AI handlers after AI removal
+
+---
+ toolkit/components/pdfjs/content/PdfjsParent.sys.mjs | 6 ------
+ 1 file changed, 6 deletions(-)
+
+diff --git a/toolkit/components/pdfjs/content/PdfjsParent.sys.mjs b/toolkit/components/pdfjs/content/PdfjsParent.sys.mjs
+index 02dd7bd57f..0a314016c2 100644
+--- a/toolkit/components/pdfjs/content/PdfjsParent.sys.mjs
++++ b/toolkit/components/pdfjs/content/PdfjsParent.sys.mjs
+@@ -162,14 +162,8 @@ export class PdfjsParent extends JSWindowActorParent {
+         return this._recordExposure();
+       case "PDFJS:Parent:reportTelemetry":
+         return this._reportTelemetry(aMsg);
+-      case "PDFJS:Parent:mlGuess":
+-        return this._mlGuess(aMsg);
+       case "PDFJS:Parent:setPreferences":
+         return this._setPreferences(aMsg);
+-      case "PDFJS:Parent:loadAIEngine":
+-        return this._loadAIEngine(aMsg);
+-      case "PDFJS:Parent:mlDelete":
+-        return this._mlDelete(aMsg);
+       case "PDFJS:Parent:updatedPreference":
+         return this._updatedPreference(aMsg);
+       case "PDFJS:Parent:handleSignature":
+-- 
+2.43.0
+

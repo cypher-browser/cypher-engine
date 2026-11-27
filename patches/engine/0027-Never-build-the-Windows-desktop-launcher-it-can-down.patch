@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:25:57 -0600
+Subject: [PATCH] Never build the Windows desktop launcher (it can download
+ Firefox)
+
+---
+ toolkit/moz.configure | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/toolkit/moz.configure b/toolkit/moz.configure
+index 79935f4e63..000779c61d 100644
+--- a/toolkit/moz.configure
++++ b/toolkit/moz.configure
+@@ -4449,7 +4449,8 @@ with only_when(target_is_windows):
+ 
+     @depends(target.abi)
+     def desktop_launcher_enabled(abi):
+-        return abi == "msvc"
++        # Cypher: the launcher can download Firefox; never build it.
++        return False
+ 
+     set_config("DESKTOP_LAUNCHER_ENABLED", True, when=desktop_launcher_enabled)
+     set_define("DESKTOP_LAUNCHER_ENABLED", True, when=desktop_launcher_enabled)
+-- 
+2.43.0
+

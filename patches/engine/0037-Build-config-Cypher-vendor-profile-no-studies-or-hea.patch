@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:53:24 -0600
+Subject: [PATCH] Build config: Cypher vendor/profile, no studies or health
+ report, DevTools server-only in real builds
+
+---
+ browser/moz.configure | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/browser/moz.configure b/browser/moz.configure
+index 3ea3d88b93..ffc1f17ed8 100644
+--- a/browser/moz.configure
++++ b/browser/moz.configure
+@@ -3,18 +3,26 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ imply_option("MOZ_PLACES", True)
+-imply_option("MOZ_SERVICES_HEALTHREPORT", True)
++imply_option("MOZ_SERVICES_HEALTHREPORT", False)  # Cypher: no health report
+ imply_option("MOZ_SERVICES_SYNC", True)
+ imply_option("MOZ_DEDICATED_PROFILES", True)
+ imply_option("MOZ_BLOCK_PROFILE_DOWNGRADE", True)
+-imply_option("MOZ_NORMANDY", True)
++imply_option("MOZ_NORMANDY", False)  # Cypher: no studies
+ imply_option("MOZ_PROFILE_MIGRATOR", True)
+ 
+ 
+-imply_option("MOZ_APP_VENDOR", "Mozilla")
++imply_option("MOZ_APP_VENDOR", "Cypher")
++imply_option("MOZ_APP_PROFILE", "Cypher")  # profile in %APPDATA%\\Cypher, separate from Firefox
+ imply_option("MOZ_APP_ID", "{ec8030f7-c20a-464f-9b0e-13a3a9e97384}")
+-# Include the DevTools client, not just the server (which is the default)
+-imply_option("MOZ_DEVTOOLS", "all")
++# Cypher: DevTools server only (no DevTools interface shipped). Artifact test
++# builds reuse Mozilla's prebuilt engine, which expects the full DevTools, so
++# they keep it.
++@depends("--enable-artifact-builds")
++def cypher_devtools(artifact_builds):
++    return "all" if artifact_builds else "server"
++
++
++imply_option("MOZ_DEVTOOLS", cypher_devtools)
+ imply_option("BROWSER_CHROME_URL", "chrome://browser/content/browser.xhtml")
+ 
+ 
+-- 
+2.43.0
+

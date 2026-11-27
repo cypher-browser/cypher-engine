@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:25:26 -0600
+Subject: [PATCH] Ship English hyphenation only
+
+---
+ intl/locales/moz.build | 47 +-----------------------------------------
+ 1 file changed, 1 insertion(+), 46 deletions(-)
+
+diff --git a/intl/locales/moz.build b/intl/locales/moz.build
+index 5688314462..fd8abc18bd 100644
+--- a/intl/locales/moz.build
++++ b/intl/locales/moz.build
+@@ -11,52 +11,7 @@ else:
+     hyphenation_ext = ".hyf"
+ 
+ locales = [
+-    "af",
+-    "bg",
+-    "bn",
+-    "ca",
+-    "cs",
+-    "cy",
+-    "da",
+-    "de-1901",
+-    "de-1996",
+-    "de-CH",
+-    # 'en-US',  # en-US is renamed -- see below.
+-    "eo",
+-    "es",
+-    "et",
+-    "fi",
+-    "fr",
+-    "gl",
+-    "gu",
+-    "hi",
+-    "hr",
+-    "hsb",
+-    "hu",
+-    "ia",
+-    "is",
+-    "it",
+-    "kn",
+-    "ku",
+-    "la",
+-    "lt",
+-    "ml",
+-    "mn",
+-    "nb",
+-    "nl",
+-    "nn",
+-    "or",
+-    "pa",
+-    "pl",
+-    "pt",
+-    "ru",
+-    "sh",
+-    "sl",
+-    "sv",
+-    "ta",
+-    "te",
+-    "tr",
+-    "uk",
++    # Cypher: English only; other languages are downloaded when needed.
+ ]
+ filename = "{locale}/hyphenation/hyph_{locale}" + hyphenation_ext
+ FINAL_TARGET_FILES.hyphenation += [filename.format(locale=locale) for locale in locales]
+-- 
+2.43.0
+

@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:22:46 -0600
+Subject: [PATCH] Disable Web Push: no backend is started and the WebSocket
+ cannot connect
+
+dom.push.serverURL now defaults to empty, getServiceForServerURI never
+returns a backend, and PushServiceWebSocket._makeWebSocket throws.
+
+---
+ dom/push/PushService.sys.mjs          | 12 +++--------
+ dom/push/PushServiceWebSocket.sys.mjs | 31 ++-------------------------
+ modules/libpref/init/all.js           |  2 +-
+ 3 files changed, 6 insertions(+), 39 deletions(-)
+
+diff --git a/dom/push/PushService.sys.mjs b/dom/push/PushService.sys.mjs
+index 182ec29d8f..aad0d67dc1 100644
+--- a/dom/push/PushService.sys.mjs
++++ b/dom/push/PushService.sys.mjs
+@@ -59,15 +59,9 @@ const STOPPING_SERVICE_EVENT = 2;
+ const UNINIT_EVENT = 3;
+ 
+ // Returns the backend for the given server URI.
+-function getServiceForServerURI(uri) {
+-  // Insecure server URLs are allowed for development and testing.
+-  let allowInsecure = prefs.getBoolPref(
+-    "testing.allowInsecureServerURL",
+-    false
+-  );
+-  if (uri.scheme == "wss" || (allowInsecure && uri.scheme == "ws")) {
+-    return lazy.PushServiceWebSocket;
+-  }
++function getServiceForServerURI() {
++  // Push is disabled in Cypher: no backend is ever started, so the service
++  // stays in PUSH_SERVICE_INIT and never opens a connection.
+   return null;
+ }
+ 
+diff --git a/dom/push/PushServiceWebSocket.sys.mjs b/dom/push/PushServiceWebSocket.sys.mjs
+index 24bdb23ff8..60602877b8 100644
+--- a/dom/push/PushServiceWebSocket.sys.mjs
++++ b/dom/push/PushServiceWebSocket.sys.mjs
+@@ -467,35 +467,8 @@ export var PushServiceWebSocket = {
+     );
+   },
+ 
+-  _makeWebSocket(uri) {
+-    if (!prefs.getBoolPref("connection.enabled")) {
+-      lazy.console.warn(
+-        "makeWebSocket: connection.enabled is not set to true.",
+-        "Aborting."
+-      );
+-      return null;
+-    }
+-    if (Services.io.offline) {
+-      lazy.console.warn("makeWebSocket: Network is offline.");
+-      return null;
+-    }
+-    let contractId =
+-      uri.scheme == "ws"
+-        ? "@mozilla.org/network/protocol;1?name=ws"
+-        : "@mozilla.org/network/protocol;1?name=wss";
+-    let socket = Cc[contractId].createInstance(Ci.nsIWebSocketChannel);
+-
+-    socket.initLoadInfo(
+-      null, // aLoadingNode
+-      Services.scriptSecurityManager.getSystemPrincipal(),
+-      null, // aTriggeringPrincipal
+-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+-      Ci.nsIContentPolicy.TYPE_WEBSOCKET
+-    );
+-    // Allow deprecated HTTP request from SystemPrincipal
+-    socket.loadInfo.allowDeprecatedSystemRequests = true;
+-
+-    return socket;
++  _makeWebSocket() {
++    throw new Error("Push disabled in Cypher");
+   },
+ 
+   _beginWSSetup() {
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+index 37011adaad..d3075e9f58 100644
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -3191,7 +3191,7 @@ pref("pointer-lock-api.warning.timeout", 3000);
+ 
+ pref("dom.push.loglevel", "Error");
+ 
+-pref("dom.push.serverURL", "wss://push.services.mozilla.com/");
++pref("dom.push.serverURL", "");
+ pref("dom.push.userAgentID", "");
+ 
+ // The maximum number of push messages that a service worker can receive
+-- 
+2.43.0
+

@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 19:47:39 -0600
+Subject: [PATCH] Remove AI window, genai and translations folders
+
+---
+ .../browser-quickactions/browser_translate.js | 336 ------------------
+ 1 file changed, 336 deletions(-)
+ delete mode 100644 browser/components/urlbar/tests/browser-quickactions/browser_translate.js
+
+diff --git a/browser/components/urlbar/tests/browser-quickactions/browser_translate.js b/browser/components/urlbar/tests/browser-quickactions/browser_translate.js
+deleted file mode 100644
+index 90ee26107b..0000000000
+-- 
+2.43.0
+

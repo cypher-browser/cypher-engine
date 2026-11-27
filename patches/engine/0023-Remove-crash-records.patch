@@ -1,0 +1,230 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 20:56:06 -0600
+Subject: [PATCH] Remove crash records
+
+Crash reporting is disabled in Cypher builds, so CrashManager/CrashService
+were already not packaged. Delete the implementation, tests and docs and keep
+do-nothing stubs for the two modules still imported from outside
+(CrashManager.sys.mjs, RemoteSettingsCrashPull.sys.mjs) at their original
+resource://gre/modules/ URLs, plus nsICrashService.idl and metrics.yaml.
+
+---
+ .../crashes/CrashManager.in.sys.mjs           | 1765 -----------------
+ .../crashes/CrashManagerTest.sys.mjs          |  186 --
+ .../components/crashes/CrashService.sys.mjs   |  249 ---
+ .../crashes/RemoteSettingsCrashPull.sys.mjs   |  135 --
+ toolkit/components/crashes/components.conf    |   20 -
+ .../components/crashes/docs/crash-events.rst  |  191 --
+ .../crashes/docs/crash-ping-lifecycle.rst     |  129 --
+ toolkit/components/crashes/docs/index.rst     |   45 -
+ .../components/crashes/gen_CrashManager.py    |   55 -
+ toolkit/components/crashes/moz.build          |   38 +-
+ .../crashes/stubs/CrashManager.sys.mjs        |   27 +
+ .../stubs/RemoteSettingsCrashPull.sys.mjs     |   23 +
+ .../crashes/tests/browser/browser.toml        |    9 -
+ ...er_RemoteSettingsCrashPull_notification.js |  658 ------
+ .../crashes/tests/xpcshell/crash.dmp          |  Bin 488066 -> 0 bytes
+ .../crashes/tests/xpcshell/crash.extra        |    1 -
+ .../tests/xpcshell/test_crash_manager.js      | 1015 ----------
+ .../tests/xpcshell/test_crash_service.js      |  224 ---
+ .../tests/xpcshell/test_crash_store.js        |  686 -------
+ .../test_remote_settings_crash_pull.js        |  509 -----
+ .../crashes/tests/xpcshell/xpcshell.toml      |   24 -
+ 21 files changed, 58 insertions(+), 5931 deletions(-)
+ delete mode 100644 toolkit/components/crashes/CrashManager.in.sys.mjs
+ delete mode 100644 toolkit/components/crashes/CrashManagerTest.sys.mjs
+ delete mode 100644 toolkit/components/crashes/CrashService.sys.mjs
+ delete mode 100644 toolkit/components/crashes/RemoteSettingsCrashPull.sys.mjs
+ delete mode 100644 toolkit/components/crashes/components.conf
+ delete mode 100644 toolkit/components/crashes/docs/crash-events.rst
+ delete mode 100644 toolkit/components/crashes/docs/crash-ping-lifecycle.rst
+ delete mode 100644 toolkit/components/crashes/docs/index.rst
+ delete mode 100644 toolkit/components/crashes/gen_CrashManager.py
+ create mode 100644 toolkit/components/crashes/stubs/CrashManager.sys.mjs
+ create mode 100644 toolkit/components/crashes/stubs/RemoteSettingsCrashPull.sys.mjs
+ delete mode 100644 toolkit/components/crashes/tests/browser/browser.toml
+ delete mode 100644 toolkit/components/crashes/tests/browser/browser_RemoteSettingsCrashPull_notification.js
+ delete mode 100755 toolkit/components/crashes/tests/xpcshell/crash.dmp
+ delete mode 100644 toolkit/components/crashes/tests/xpcshell/crash.extra
+ delete mode 100644 toolkit/components/crashes/tests/xpcshell/test_crash_manager.js
+ delete mode 100644 toolkit/components/crashes/tests/xpcshell/test_crash_service.js
+ delete mode 100644 toolkit/components/crashes/tests/xpcshell/test_crash_store.js
+ delete mode 100644 toolkit/components/crashes/tests/xpcshell/test_remote_settings_crash_pull.js
+ delete mode 100644 toolkit/components/crashes/tests/xpcshell/xpcshell.toml
+
+diff --git a/toolkit/components/crashes/CrashManager.in.sys.mjs b/toolkit/components/crashes/CrashManager.in.sys.mjs
+deleted file mode 100644
+index c1fe715877..0000000000
+diff --git a/toolkit/components/crashes/CrashManagerTest.sys.mjs b/toolkit/components/crashes/CrashManagerTest.sys.mjs
+deleted file mode 100644
+index f97b143769..0000000000
+diff --git a/toolkit/components/crashes/CrashService.sys.mjs b/toolkit/components/crashes/CrashService.sys.mjs
+deleted file mode 100644
+index 94ffe0f732..0000000000
+diff --git a/toolkit/components/crashes/RemoteSettingsCrashPull.sys.mjs b/toolkit/components/crashes/RemoteSettingsCrashPull.sys.mjs
+deleted file mode 100644
+index 94a8a021d2..0000000000
+diff --git a/toolkit/components/crashes/components.conf b/toolkit/components/crashes/components.conf
+deleted file mode 100644
+index 1918e16fd5..0000000000
+diff --git a/toolkit/components/crashes/docs/crash-events.rst b/toolkit/components/crashes/docs/crash-events.rst
+deleted file mode 100644
+index 20afdac482..0000000000
+diff --git a/toolkit/components/crashes/docs/crash-ping-lifecycle.rst b/toolkit/components/crashes/docs/crash-ping-lifecycle.rst
+deleted file mode 100644
+index 189e0d5b19..0000000000
+diff --git a/toolkit/components/crashes/docs/index.rst b/toolkit/components/crashes/docs/index.rst
+deleted file mode 100644
+index 4c95b0f1af..0000000000
+diff --git a/toolkit/components/crashes/gen_CrashManager.py b/toolkit/components/crashes/gen_CrashManager.py
+deleted file mode 100644
+index da2ac39ffa..0000000000
+diff --git a/toolkit/components/crashes/moz.build b/toolkit/components/crashes/moz.build
+index 5199e922ff..42ccdf712e 100644
+--- a/toolkit/components/crashes/moz.build
++++ b/toolkit/components/crashes/moz.build
+@@ -2,12 +2,10 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-SPHINX_TREES["crash-manager"] = "docs"
+-
+-with Files("docs/**"):
+-    SCHEDULES.exclusive = ["docs"]
+-
+-DEFINES["OBJDIR"] = OBJDIR
++# Cypher: crash records (CrashManager/CrashService) are removed; crash
++# reporting is disabled in Cypher builds. The two modules other code still
++# imports are do-nothing stubs, packaged at their original resource://gre/modules
++# URLs.
+ 
+ XPIDL_MODULE = "toolkit_crashservice"
+ 
+@@ -15,30 +13,10 @@ XPIDL_SOURCES += [
+     "nsICrashService.idl",
+ ]
+ 
+-if CONFIG["MOZ_CRASHREPORTER"]:
+-    GeneratedFile(
+-        "CrashManager.sys.mjs",
+-        script="gen_CrashManager.py",
+-        entry_point="main",
+-        inputs=["CrashManager.in.sys.mjs"],
+-    )
+-
+-    EXTRA_JS_MODULES += [
+-        "!CrashManager.sys.mjs",
+-        "CrashService.sys.mjs",
+-        "RemoteSettingsCrashPull.sys.mjs",
+-    ]
+-
+-    XPCOM_MANIFESTS += [
+-        "components.conf",
+-    ]
+-
+-    TESTING_JS_MODULES += [
+-        "CrashManagerTest.sys.mjs",
+-    ]
+-
+-    XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+-    BROWSER_CHROME_MANIFESTS += ["tests/browser/browser.toml"]
++EXTRA_JS_MODULES += [
++    "stubs/CrashManager.sys.mjs",
++    "stubs/RemoteSettingsCrashPull.sys.mjs",
++]
+ 
+ with Files("**"):
+     BUG_COMPONENT = ("Toolkit", "Crash Reporting")
+diff --git a/toolkit/components/crashes/stubs/CrashManager.sys.mjs b/toolkit/components/crashes/stubs/CrashManager.sys.mjs
+new file mode 100644
+index 0000000000..e06e181206
+--- /dev/null
++++ b/toolkit/components/crashes/stubs/CrashManager.sys.mjs
+@@ -0,0 +1,27 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const dateToDays = NULL_OBJECT;
++export const CrashManager = NULL_OBJECT;
++export const CrashStore = NULL_OBJECT;
++export const getCrashManager = NULL_OBJECT;
++export const getCrashManagerNoCreate = NULL_OBJECT;
+diff --git a/toolkit/components/crashes/stubs/RemoteSettingsCrashPull.sys.mjs b/toolkit/components/crashes/stubs/RemoteSettingsCrashPull.sys.mjs
+new file mode 100644
+index 0000000000..870d279b64
+--- /dev/null
++++ b/toolkit/components/crashes/stubs/RemoteSettingsCrashPull.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const RemoteSettingsCrashPull = NULL_OBJECT;
+diff --git a/toolkit/components/crashes/tests/browser/browser.toml b/toolkit/components/crashes/tests/browser/browser.toml
+deleted file mode 100644
+index 40e6b936a3..0000000000
+diff --git a/toolkit/components/crashes/tests/browser/browser_RemoteSettingsCrashPull_notification.js b/toolkit/components/crashes/tests/browser/browser_RemoteSettingsCrashPull_notification.js
+deleted file mode 100644
+index b206cb0997..0000000000
+diff --git a/toolkit/components/crashes/tests/xpcshell/crash.dmp b/toolkit/components/crashes/tests/xpcshell/crash.dmp
+deleted file mode 100755
+index d94538de8342d55616616e929c1f5a5c9cd0a3ca..0000000000000000000000000000000000000000
+diff --git a/toolkit/components/crashes/tests/xpcshell/crash.extra b/toolkit/components/crashes/tests/xpcshell/crash.extra
+deleted file mode 100644
+index 79178ae83d..0000000000
+diff --git a/toolkit/components/crashes/tests/xpcshell/test_crash_manager.js b/toolkit/components/crashes/tests/xpcshell/test_crash_manager.js
+deleted file mode 100644
+index 45e882df11..0000000000
+diff --git a/toolkit/components/crashes/tests/xpcshell/test_crash_service.js b/toolkit/components/crashes/tests/xpcshell/test_crash_service.js
+deleted file mode 100644
+index 6caed19f3c..0000000000
+diff --git a/toolkit/components/crashes/tests/xpcshell/test_crash_store.js b/toolkit/components/crashes/tests/xpcshell/test_crash_store.js
+deleted file mode 100644
+index 3690c13922..0000000000
+diff --git a/toolkit/components/crashes/tests/xpcshell/test_remote_settings_crash_pull.js b/toolkit/components/crashes/tests/xpcshell/test_remote_settings_crash_pull.js
+deleted file mode 100644
+index e7cf59e08a..0000000000
+diff --git a/toolkit/components/crashes/tests/xpcshell/xpcshell.toml b/toolkit/components/crashes/tests/xpcshell/xpcshell.toml
+deleted file mode 100644
+index e3eaff57c4..0000000000
+-- 
+2.43.0
+

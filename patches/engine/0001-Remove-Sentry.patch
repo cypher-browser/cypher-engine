@@ -1,0 +1,1147 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: cliffmccarthy <codeberg.git@cliffmccarthy.net>
+Date: Sun, 9 Aug 2026 13:46:08 -0500
+Subject: [PATCH] Remove Sentry
+
+- This appears non-essential and matches various "ai" patterns.
+---
+ python/mach/mach/main.py                      |    8 +-
+ python/mach/mach/sentry.py                    |  212 --
+ python/sites/mach.txt                         |    1 -
+ third_party/python/pyproject.toml             |    1 -
+ third_party/python/requirements.txt           |    6 -
+ .../sentry_sdk-2.30.0.dist-info/METADATA      |  255 ---
+ .../sentry_sdk-2.30.0.dist-info/RECORD        |  152 --
+ .../sentry_sdk-2.30.0.dist-info/WHEEL         |    6 -
+ .../entry_points.txt                          |    2 -
+ .../licenses/LICENSE                          |   21 -
+ .../sentry_sdk-2.30.0.dist-info/top_level.txt |    1 -
+ .../python/sentry_sdk/sentry_sdk/__init__.py  |   59 -
+ .../python/sentry_sdk/sentry_sdk/_compat.py   |   98 -
+ .../sentry_sdk/_init_implementation.py        |   84 -
+ .../sentry_sdk/sentry_sdk/_log_batcher.py     |  161 --
+ .../sentry_sdk/sentry_sdk/_lru_cache.py       |   47 -
+ .../python/sentry_sdk/sentry_sdk/_queue.py    |  289 ---
+ .../python/sentry_sdk/sentry_sdk/_types.py    |  333 ---
+ .../python/sentry_sdk/sentry_sdk/_werkzeug.py |   98 -
+ .../sentry_sdk/sentry_sdk/ai/__init__.py      |    0
+ .../sentry_sdk/sentry_sdk/ai/monitoring.py    |  116 -
+ .../python/sentry_sdk/sentry_sdk/ai/utils.py  |   32 -
+ .../python/sentry_sdk/sentry_sdk/api.py       |  452 ----
+ .../sentry_sdk/sentry_sdk/attachments.py      |   75 -
+ .../python/sentry_sdk/sentry_sdk/client.py    | 1077 ---------
+ .../python/sentry_sdk/sentry_sdk/consts.py    | 1029 ---------
+ .../sentry_sdk/sentry_sdk/crons/__init__.py   |   10 -
+ .../python/sentry_sdk/sentry_sdk/crons/api.py |   57 -
+ .../sentry_sdk/sentry_sdk/crons/consts.py     |    4 -
+ .../sentry_sdk/sentry_sdk/crons/decorator.py  |  135 --
+ .../python/sentry_sdk/sentry_sdk/debug.py     |   41 -
+ .../python/sentry_sdk/sentry_sdk/envelope.py  |  355 ---
+ .../sentry_sdk/sentry_sdk/feature_flags.py    |   72 -
+ .../python/sentry_sdk/sentry_sdk/hub.py       |  739 -------
+ .../sentry_sdk/integrations/__init__.py       |  294 ---
+ .../sentry_sdk/integrations/_asgi_common.py   |  108 -
+ .../sentry_sdk/integrations/_wsgi_common.py   |  271 ---
+ .../sentry_sdk/integrations/aiohttp.py        |  357 ---
+ .../sentry_sdk/integrations/anthropic.py      |  286 ---
+ .../sentry_sdk/integrations/argv.py           |   31 -
+ .../sentry_sdk/integrations/ariadne.py        |  161 --
+ .../sentry_sdk/sentry_sdk/integrations/arq.py |  247 ---
+ .../sentry_sdk/integrations/asgi.py           |  338 ---
+ .../sentry_sdk/integrations/asyncio.py        |  127 --
+ .../sentry_sdk/integrations/asyncpg.py        |  208 --
+ .../sentry_sdk/integrations/atexit.py         |   57 -
+ .../sentry_sdk/integrations/aws_lambda.py     |  499 -----
+ .../sentry_sdk/integrations/beam.py           |  176 --
+ .../sentry_sdk/integrations/boto3.py          |  137 --
+ .../sentry_sdk/integrations/bottle.py         |  221 --
+ .../integrations/celery/__init__.py           |  528 -----
+ .../sentry_sdk/integrations/celery/beat.py    |  293 ---
+ .../sentry_sdk/integrations/celery/utils.py   |   43 -
+ .../sentry_sdk/integrations/chalice.py        |  134 --
+ .../integrations/clickhouse_driver.py         |  157 --
+ .../integrations/cloud_resource_context.py    |  280 ---
+ .../sentry_sdk/integrations/cohere.py         |  270 ---
+ .../sentry_sdk/integrations/dedupe.py         |   51 -
+ .../integrations/django/__init__.py           |  747 -------
+ .../sentry_sdk/integrations/django/asgi.py    |  245 ---
+ .../sentry_sdk/integrations/django/caching.py |  191 --
+ .../integrations/django/middleware.py         |  187 --
+ .../integrations/django/signals_handlers.py   |   91 -
+ .../integrations/django/templates.py          |  188 --
+ .../integrations/django/transactions.py       |  159 --
+ .../sentry_sdk/integrations/django/views.py   |   96 -
+ .../sentry_sdk/integrations/dramatiq.py       |  168 --
+ .../sentry_sdk/integrations/excepthook.py     |   83 -
+ .../sentry_sdk/integrations/executing.py      |   67 -
+ .../sentry_sdk/integrations/falcon.py         |  272 ---
+ .../sentry_sdk/integrations/fastapi.py        |  147 --
+ .../sentry_sdk/integrations/flask.py          |  275 ---
+ .../sentry_sdk/sentry_sdk/integrations/gcp.py |  234 --
+ .../sentry_sdk/integrations/gnu_backtrace.py  |  107 -
+ .../sentry_sdk/sentry_sdk/integrations/gql.py |  145 --
+ .../sentry_sdk/integrations/graphene.py       |  151 --
+ .../sentry_sdk/integrations/grpc/__init__.py  |  168 --
+ .../integrations/grpc/aio/__init__.py         |    7 -
+ .../integrations/grpc/aio/client.py           |   94 -
+ .../integrations/grpc/aio/server.py           |  100 -
+ .../sentry_sdk/integrations/grpc/client.py    |   92 -
+ .../sentry_sdk/integrations/grpc/consts.py    |    1 -
+ .../sentry_sdk/integrations/grpc/server.py    |   66 -
+ .../sentry_sdk/integrations/httpx.py          |  167 --
+ .../sentry_sdk/integrations/huey.py           |  174 --
+ .../integrations/huggingface_hub.py           |  175 --
+ .../sentry_sdk/integrations/langchain.py      |  465 ----
+ .../sentry_sdk/integrations/launchdarkly.py   |   62 -
+ .../sentry_sdk/integrations/litestar.py       |  306 ---
+ .../sentry_sdk/integrations/logging.py        |  402 ----
+ .../sentry_sdk/integrations/loguru.py         |  204 --
+ .../sentry_sdk/integrations/modules.py        |   29 -
+ .../sentry_sdk/integrations/openai.py         |  429 ----
+ .../sentry_sdk/integrations/openfeature.py    |   37 -
+ .../integrations/opentelemetry/__init__.py    |    7 -
+ .../integrations/opentelemetry/consts.py      |    5 -
+ .../integrations/opentelemetry/integration.py |   58 -
+ .../integrations/opentelemetry/propagator.py  |  117 -
+ .../opentelemetry/span_processor.py           |  391 ----
+ .../sentry_sdk/integrations/pure_eval.py      |  139 --
+ .../sentry_sdk/integrations/pymongo.py        |  214 --
+ .../sentry_sdk/integrations/pyramid.py        |  229 --
+ .../sentry_sdk/integrations/quart.py          |  237 --
+ .../sentry_sdk/sentry_sdk/integrations/ray.py |  141 --
+ .../sentry_sdk/integrations/redis/__init__.py |   38 -
+ .../integrations/redis/_async_common.py       |  116 -
+ .../integrations/redis/_sync_common.py        |  119 -
+ .../sentry_sdk/integrations/redis/consts.py   |   19 -
+ .../integrations/redis/modules/__init__.py    |    0
+ .../integrations/redis/modules/caches.py      |  121 --
+ .../integrations/redis/modules/queries.py     |   68 -
+ .../sentry_sdk/integrations/redis/rb.py       |   32 -
+ .../sentry_sdk/integrations/redis/redis.py    |   69 -
+ .../integrations/redis/redis_cluster.py       |  107 -
+ .../redis/redis_py_cluster_legacy.py          |   50 -
+ .../sentry_sdk/integrations/redis/utils.py    |  148 --
+ .../sentry_sdk/sentry_sdk/integrations/rq.py  |  161 --
+ .../sentry_sdk/integrations/rust_tracing.py   |  284 ---
+ .../sentry_sdk/integrations/sanic.py          |  368 ----
+ .../sentry_sdk/integrations/serverless.py     |   76 -
+ .../sentry_sdk/integrations/socket.py         |   96 -
+ .../sentry_sdk/integrations/spark/__init__.py |    4 -
+ .../integrations/spark/spark_driver.py        |  315 ---
+ .../integrations/spark/spark_worker.py        |  116 -
+ .../sentry_sdk/integrations/sqlalchemy.py     |  146 --
+ .../sentry_sdk/integrations/starlette.py      |  743 -------
+ .../sentry_sdk/integrations/starlite.py       |  292 ---
+ .../sentry_sdk/integrations/statsig.py        |   37 -
+ .../sentry_sdk/integrations/stdlib.py         |  265 ---
+ .../sentry_sdk/integrations/strawberry.py     |  393 ----
+ .../sentry_sdk/integrations/sys_exit.py       |   70 -
+ .../sentry_sdk/integrations/threading.py      |  150 --
+ .../sentry_sdk/integrations/tornado.py        |  220 --
+ .../sentry_sdk/integrations/trytond.py        |   50 -
+ .../sentry_sdk/integrations/typer.py          |   60 -
+ .../sentry_sdk/integrations/unleash.py        |   33 -
+ .../sentry_sdk/integrations/wsgi.py           |  310 ---
+ .../python/sentry_sdk/sentry_sdk/logger.py    |   83 -
+ .../python/sentry_sdk/sentry_sdk/metrics.py   |  965 --------
+ .../python/sentry_sdk/sentry_sdk/monitor.py   |  124 --
+ .../sentry_sdk/profiler/__init__.py           |   49 -
+ .../profiler/continuous_profiler.py           |  704 ------
+ .../profiler/transaction_profiler.py          |  837 -------
+ .../sentry_sdk/sentry_sdk/profiler/utils.py   |  199 --
+ .../python/sentry_sdk/sentry_sdk/py.typed     |    0
+ .../python/sentry_sdk/sentry_sdk/scope.py     | 1807 ---------------
+ .../python/sentry_sdk/sentry_sdk/scrubber.py  |  177 --
+ .../sentry_sdk/sentry_sdk/serializer.py       |  388 ----
+ .../python/sentry_sdk/sentry_sdk/session.py   |  175 --
+ .../python/sentry_sdk/sentry_sdk/sessions.py  |  278 ---
+ .../python/sentry_sdk/sentry_sdk/spotlight.py |  242 ---
+ .../python/sentry_sdk/sentry_sdk/tracing.py   | 1388 ------------
+ .../sentry_sdk/sentry_sdk/tracing_utils.py    |  907 --------
+ .../python/sentry_sdk/sentry_sdk/transport.py |  923 --------
+ .../python/sentry_sdk/sentry_sdk/types.py     |   49 -
+ .../python/sentry_sdk/sentry_sdk/utils.py     | 1935 -----------------
+ .../python/sentry_sdk/sentry_sdk/worker.py    |  141 --
+ third_party/python/uv.lock                    |   15 -
+ tools/moztreedocs/mach_commands.py            |    2 -
+ 159 files changed, 1 insertion(+), 35834 deletions(-)
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/METADATA
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/RECORD
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/WHEEL
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/entry_points.txt
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/licenses/LICENSE
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/top_level.txt
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/_compat.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/_init_implementation.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/_log_batcher.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/_lru_cache.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/_queue.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/_types.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/_werkzeug.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/ai/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/ai/monitoring.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/ai/utils.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/api.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/attachments.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/client.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/consts.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/crons/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/crons/api.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/crons/consts.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/crons/decorator.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/debug.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/envelope.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/feature_flags.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/hub.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/_asgi_common.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/_wsgi_common.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/aiohttp.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/anthropic.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/argv.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/ariadne.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/arq.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/asgi.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/asyncio.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/asyncpg.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/atexit.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/aws_lambda.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/beam.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/boto3.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/bottle.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/celery/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/celery/beat.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/celery/utils.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/chalice.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/clickhouse_driver.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/cloud_resource_context.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/cohere.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/dedupe.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/django/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/django/asgi.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/django/caching.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/django/middleware.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/django/signals_handlers.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/django/templates.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/django/transactions.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/django/views.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/dramatiq.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/excepthook.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/executing.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/falcon.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/fastapi.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/flask.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/gcp.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/gnu_backtrace.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/gql.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/graphene.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/aio/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/aio/client.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/aio/server.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/client.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/consts.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/server.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/httpx.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/huey.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/huggingface_hub.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/langchain.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/launchdarkly.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/litestar.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/logging.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/loguru.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/modules.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/openai.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/openfeature.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/consts.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/integration.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/propagator.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/span_processor.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/pure_eval.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/pymongo.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/pyramid.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/quart.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/ray.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/_async_common.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/_sync_common.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/consts.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/modules/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/modules/caches.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/modules/queries.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/rb.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/redis.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/redis_cluster.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/redis_py_cluster_legacy.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/redis/utils.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/rq.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/rust_tracing.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/sanic.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/serverless.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/socket.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/spark/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/spark/spark_driver.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/spark/spark_worker.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/sqlalchemy.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/starlette.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/starlite.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/statsig.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/stdlib.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/strawberry.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/sys_exit.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/threading.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/tornado.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/trytond.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/typer.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/unleash.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/integrations/wsgi.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/logger.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/metrics.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/monitor.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/profiler/__init__.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/profiler/continuous_profiler.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/profiler/transaction_profiler.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/profiler/utils.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/py.typed
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/scope.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/scrubber.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/serializer.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/session.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/sessions.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/spotlight.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/tracing.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/tracing_utils.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/transport.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/types.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/utils.py
+ delete mode 100644 third_party/python/sentry_sdk/sentry_sdk/worker.py
+
+diff --git a/python/mach/mach/main.py b/python/mach/mach/main.py
+index 42ce4dc08c..d737cbde02 100644
+--- a/python/mach/mach/main.py
++++ b/python/mach/mach/main.py
+@@ -296,13 +296,7 @@ To see more help for a specific command, run:
+             sys.stderr = orig_stderr
+ 
+     def _run(self, argv):
+-        if self.populate_context_handler:
+-            topsrcdir = Path(self.populate_context_handler("topdir"))
+-            from .sentry import register_sentry
+-
+-            sentry = register_sentry(argv, self.settings, topsrcdir)
+-        else:
+-            sentry = NoopErrorReporter()
++        sentry = NoopErrorReporter()
+ 
+         context = CommandContext(
+             cwd=self.cwd,
+diff --git a/python/mach/mach/sentry.py b/python/mach/mach/sentry.py
+index b87f0b3670..f4bdd79ff2 100644
+--- a/python/mach/mach/sentry.py
++++ b/python/mach/mach/sentry.py
+@@ -3,13 +3,6 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ import abc
+-import sys
+-from pathlib import Path
+-
+-# https://sentry.io/organizations/mozilla/projects/mach/
+-_SENTRY_DSN = (
+-    "https://5cfe351fb3a24e8d82c751252b48722b@o1069899.ingest.sentry.io/6250014"
+-)
+ 
+ 
+ class ErrorReporter:
+@@ -18,15 +11,6 @@ class ErrorReporter:
+         """Report the exception to remote error-tracking software."""
+ 
+ 
+-class SentryErrorReporter(ErrorReporter):
+-    """Reports errors using Sentry."""
+-
+-    def report_exception(self, exception):
+-        import sentry_sdk
+-
+-        return sentry_sdk.capture_exception(exception)
+-
+-
+ class NoopErrorReporter(ErrorReporter):
+     """Drops errors instead of reporting them.
+ 
+@@ -36,199 +20,3 @@ class NoopErrorReporter(ErrorReporter):
+ 
+     def report_exception(self, exception):
+         return None
+-
+-
+-def register_sentry(argv, settings, topsrcdir: Path):
+-    from threading import Thread
+-
+-    import sentry_sdk
+-
+-    from mach.telemetry import is_telemetry_enabled
+-
+-    if not is_telemetry_enabled(settings):
+-        return NoopErrorReporter()
+-
+-    global _is_unmodified_mach_core_thread
+-    _is_unmodified_mach_core_thread = Thread(
+-        target=_is_unmodified_mach_core,
+-        args=[topsrcdir],
+-        daemon=True,
+-    )
+-    _is_unmodified_mach_core_thread.start()
+-
+-    sentry_sdk.init(
+-        _SENTRY_DSN,
+-        before_send=lambda event, _: _process_event(event, topsrcdir),
+-        auto_enabling_integrations=False,
+-    )
+-    sentry_sdk.add_breadcrumb(message="./mach {}".format(" ".join(argv)))
+-    return SentryErrorReporter()
+-
+-
+-def _process_event(sentry_event, topsrcdir: Path):
+-    # Returning nothing causes the event to be dropped:
+-    # https://docs.sentry.io/platforms/python/configuration/filtering/#using-beforesend
+-    repo = _get_repository_object(topsrcdir)
+-    if repo is None:
+-        # We don't know the repo state, so we don't know if mach files are
+-        # unmodified.
+-        return
+-
+-    if repo.name in ("git", "jj") and not repo.is_cinnabar_repo():
+-        base_ref = repo.base_ref_as_commit()
+-    else:
+-        base_ref = repo.base_ref_as_hg()
+-
+-    if not base_ref:
+-        # If we don't know which revision this exception is attached to, then it's
+-        # not worth sending
+-        return
+-
+-    _is_unmodified_mach_core_thread.join()
+-    if not _is_unmodified_mach_core_result:
+-        return
+-
+-    for map_fn in (_settle_mach_module_id, _patch_absolute_paths, _delete_server_name):
+-        sentry_event = map_fn(sentry_event, topsrcdir)
+-
+-    sentry_event["release"] = f"hg-rev-{base_ref}"
+-    return sentry_event
+-
+-
+-def _settle_mach_module_id(sentry_event, _):
+-    # Sentry groups issues according to the stack frames and their associated
+-    # "module" properties. However, one of the modules is being reported
+-    # like "mach.commands.26a828ef5164403eaff4305ab4cb0fab" (with a generated id).
+-    # This function replaces that generated id with the static string "<generated>"
+-    # so that grouping behaves as expected
+-
+-    import re
+-
+-    stacktrace_frames = sentry_event["exception"]["values"][0]["stacktrace"]["frames"]
+-    for frame in stacktrace_frames:
+-        module = frame.get("module")
+-        if not module:
+-            continue
+-
+-        module = re.sub(
+-            "mach\\.commands\\.[a-f0-9]{32}", "mach.commands.<generated>", module
+-        )
+-        frame["module"] = module
+-    return sentry_event
+-
+-
+-def _patch_absolute_paths(sentry_event, topsrcdir: Path):
+-    # As discussed here (https://bugzilla.mozilla.org/show_bug.cgi?id=1636251#c28),
+-    # we remove usernames from file names with a best-effort basis. The most likely
+-    # place for usernames to manifest in Sentry information is within absolute paths,
+-    # such as: "/home/mitch/dev/firefox/mach"
+-    # We replace the state_dir, obj_dir, src_dir with "<...>" placeholders.
+-    # Note that we also do a blanket find-and-replace of the user's name with "<user>",
+-    # which may have ill effects if the user's name is, by happenstance, a substring
+-    # of some other value within the Sentry event.
+-    def recursive_patch(value, needle, replacement):
+-        if isinstance(value, list):
+-            return [recursive_patch(v, needle, replacement) for v in value]
+-        elif isinstance(value, dict):
+-            for key in list(value.keys()):
+-                next_value = value.pop(key)
+-                key = needle.sub(replacement, key)
+-                value[key] = recursive_patch(next_value, needle, replacement)
+-            return value
+-        elif isinstance(value, str):
+-            return needle.sub(replacement, value)
+-        else:
+-            return value
+-
+-    import re
+-
+-    from mach.util import get_state_dir
+-
+-    for target_path, replacement in (
+-        (get_state_dir(), "<statedir>"),
+-        (str(topsrcdir), "<topsrcdir>"),
+-        (str(Path.home()), "~"),
+-    ):
+-        # Sentry converts "vars" to their "representations". When paths are in local
+-        # variables on Windows, "C:\Users\MozillaUser\Desktop" becomes
+-        # "'C:\\Users\\MozillaUser\\Desktop'". To still catch this case, we "repr"
+-        # the home directory and scrub the beginning and end quotes, then
+-        # find-and-replace on that.
+-        repr_path = repr(target_path)[1:-1]
+-
+-        for target in (target_path, repr_path):
+-            # Paths in the Sentry event aren't consistent:
+-            # * On *nix, they're mostly forward slashes.
+-            # * On *nix, not all absolute paths start with a leading forward slash.
+-            # * On Windows, they're mostly backslashes.
+-            # * On Windows, `.extra."sys.argv"` uses forward slashes.
+-            # * The Python variables in-scope captured by the Sentry report may be
+-            #   inconsistent, even for a single path. For example, on
+-            #   Windows, Mach calculates the state_dir as "C:\Users\<user>/.mozbuild".
+-
+-            # Handle the case where not all absolute paths start with a leading
+-            # forward slash: make the initial slash optional in the search string.
+-            if target.startswith("/"):
+-                target = "/?" + target[1:]
+-
+-            # Handle all possible slash variants: our search string should match
+-            # both forward slashes and backslashes. This is done by dynamically
+-            # replacing each "/" and "\" with the regex "[\/\\]" (match both).
+-            slash_regex = re.compile(r"[\/\\]")
+-            # The regex module parses string backslash escapes before compiling the
+-            # regex, so we need to add more backslashes:
+-            # "[\\/\\\\]" => [\/\\] => match "/" and "\"
+-            target = slash_regex.sub(r"[\\/\\\\]", target)
+-
+-            # Compile the regex and patch the event.
+-            needle_regex = re.compile(target, re.IGNORECASE)
+-            sentry_event = recursive_patch(sentry_event, needle_regex, replacement)
+-    return sentry_event
+-
+-
+-def _delete_server_name(sentry_event, _):
+-    sentry_event.pop("server_name")
+-    return sentry_event
+-
+-
+-def _get_repository_object(topsrcdir: Path):
+-    from mozversioncontrol import InvalidRepoPath, MissingVCSTool, get_repository_object
+-
+-    try:
+-        return get_repository_object(str(topsrcdir))
+-    except (InvalidRepoPath, MissingVCSTool) as e:
+-        print(f"Warning: {e}", file=sys.stderr)
+-        return None
+-
+-
+-def _is_unmodified_mach_core(topsrcdir: Path):
+-    """True if mach is unmodified compared to the public tree.
+-
+-    To avoid submitting Sentry events for errors caused by user's
+-    local changes, we attempt to detect if mach (or code affecting mach)
+-    has been modified in the user's local state:
+-    * In a revision off of a "ancestor to central" revision, or:
+-    * In the working, uncommitted state.
+-
+-    If "$topsrcdir/mach" and "*.py" haven't been touched, then we can be
+-    pretty confident that the Mach behaviour that caused the exception
+-    also exists in the public tree.
+-    """
+-    from mozversioncontrol import MissingUpstreamRepo
+-
+-    global _is_unmodified_mach_core_result
+-
+-    repo = _get_repository_object(topsrcdir)
+-    try:
+-        files = set(repo.get_outgoing_files()) | set(repo.get_changed_files())
+-        _is_unmodified_mach_core_result = not any([
+-            file for file in files if file == "mach" or file.endswith(".py")
+-        ])
+-    except MissingUpstreamRepo:
+-        # If we don't know the upstream state, we don't know if the mach files
+-        # have been unmodified.
+-        _is_unmodified_mach_core_result = False
+-
+-
+-_is_unmodified_mach_core_result = None
+-_is_unmodified_mach_core_thread = None
+diff --git a/python/sites/mach.txt b/python/sites/mach.txt
+index 8f4aa95dbd..e20a38294c 100644
+--- a/python/sites/mach.txt
++++ b/python/sites/mach.txt
+@@ -97,7 +97,6 @@ vendored:third_party/python/pyproject_hooks
+ vendored:third_party/python/pyrsistent
+ vendored:third_party/python/python-hglib
+ vendored:third_party/python/requests
+-vendored:third_party/python/sentry_sdk
+ vendored:third_party/python/setuptools
+ vendored:third_party/python/six
+ vendored:third_party/python/toml
+diff --git a/third_party/python/pyproject.toml b/third_party/python/pyproject.toml
+index ff8b9d9192..cc49b5691a 100644
+--- a/third_party/python/pyproject.toml
++++ b/third_party/python/pyproject.toml
+@@ -53,7 +53,6 @@ dependencies = [
+     "responses~=0.10",
+     "rich>=15.0.0",
+     "rsa~=4.9",
+-    "sentry-sdk~=2.0",
+     # 75.3.1 is the last version of setuptools to support Python 3.8 - Needed by Ubuntu1804 in CI
+     "setuptools==75.3.1",
+     "six~=1.16",
+diff --git a/third_party/python/requirements.txt b/third_party/python/requirements.txt
+index bbce0dc880..687c66477d 100644
+--- a/third_party/python/requirements.txt
++++ b/third_party/python/requirements.txt
+@@ -214,7 +214,6 @@ certifi==2026.10.19 \
+     # via
+     #   mozilla-third-party-python-vendor-dir
+     #   requests
+-    #   sentry-sdk
+ charset-normalizer==3.4.2 \
+     --hash=sha256:005fa3432484527f9732ebd315da8da8001593e2cf46a3d817669f062c3d9ed4 \
+     --hash=sha256:0c29de6a1a95f24b9a1aa7aefd27d2487263f00dfd55a77719b530788f75cff7 \
+@@ -1042,10 +1041,6 @@ rsa==4.9.1 \
+     --hash=sha256:68635866661c6836b8d39430f97a996acbd61bfa49406748ea243539fe239762 \
+     --hash=sha256:e7bdbfdb5497da4c07dfd35530e1a902659db6ff241e39d9953cad06ebd0ae75
+     # via mozilla-third-party-python-vendor-dir
+-sentry-sdk==2.30.0 \
+-    --hash=sha256:436369b02afef7430efb10300a344fb61a11fe6db41c2b11f41ee037d2dd7f45 \
+-    --hash=sha256:59391db1550662f746ea09b483806a631c3ae38d6340804a1a4c0605044f6877
+-    # via mozilla-third-party-python-vendor-dir
+ setuptools==75.3.1 \
+     --hash=sha256:539788138433f5b4e55c7f51ee266ceaaa0e6fdc6137ad9922788168114ee341 \
+     --hash=sha256:ccd77cda9d3bc3d3e99036d221b91d15f86e53195139d643b5b5299d42463cd3
+@@ -1144,7 +1139,6 @@ urllib3==2.5.0 \
+     #   mozilla-third-party-python-vendor-dir
+     #   requests
+     #   responses
+-    #   sentry-sdk
+ voluptuous==0.15.2 \
+     --hash=sha256:016348bc7788a9af9520b1764ebd4de0df41fe2138ebe9e06fa036bf86a65566 \
+     --hash=sha256:6ffcab32c4d3230b4d2af3a577c87e1908a714a11f6f95570456b1849b0279aa
+diff --git a/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/METADATA b/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/METADATA
+deleted file mode 100644
+index 4f6490d19b..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/RECORD b/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/RECORD
+deleted file mode 100644
+index 85c11e570f..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/WHEEL b/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/WHEEL
+deleted file mode 100644
+index 5f133dbb5c..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/entry_points.txt b/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/entry_points.txt
+deleted file mode 100644
+index 4b128a843c..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/licenses/LICENSE b/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/licenses/LICENSE
+deleted file mode 100644
+index 016323bd8d..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/top_level.txt b/third_party/python/sentry_sdk/sentry_sdk-2.30.0.dist-info/top_level.txt
+deleted file mode 100644
+index 5051901ecb..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/__init__.py
+deleted file mode 100644
+index 9fd7253fc2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/_compat.py b/third_party/python/sentry_sdk/sentry_sdk/_compat.py
+deleted file mode 100644
+index a811cf2120..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/_init_implementation.py b/third_party/python/sentry_sdk/sentry_sdk/_init_implementation.py
+deleted file mode 100644
+index eb02b3d11e..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/_log_batcher.py b/third_party/python/sentry_sdk/sentry_sdk/_log_batcher.py
+deleted file mode 100644
+index 87bebdb226..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/_lru_cache.py b/third_party/python/sentry_sdk/sentry_sdk/_lru_cache.py
+deleted file mode 100644
+index cbadd9723b..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/_queue.py b/third_party/python/sentry_sdk/sentry_sdk/_queue.py
+deleted file mode 100644
+index a21c86ec0a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/_types.py b/third_party/python/sentry_sdk/sentry_sdk/_types.py
+deleted file mode 100644
+index 8336617a8d..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/_werkzeug.py b/third_party/python/sentry_sdk/sentry_sdk/_werkzeug.py
+deleted file mode 100644
+index 0fa3d611f1..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/ai/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/ai/__init__.py
+deleted file mode 100644
+index e69de29bb2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/ai/monitoring.py b/third_party/python/sentry_sdk/sentry_sdk/ai/monitoring.py
+deleted file mode 100644
+index ed33acd0f1..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/ai/utils.py b/third_party/python/sentry_sdk/sentry_sdk/ai/utils.py
+deleted file mode 100644
+index ed3494f679..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/api.py b/third_party/python/sentry_sdk/sentry_sdk/api.py
+deleted file mode 100644
+index e56109cbd0..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/attachments.py b/third_party/python/sentry_sdk/sentry_sdk/attachments.py
+deleted file mode 100644
+index e5404f8658..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/client.py b/third_party/python/sentry_sdk/sentry_sdk/client.py
+deleted file mode 100644
+index 979ea92906..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/consts.py b/third_party/python/sentry_sdk/sentry_sdk/consts.py
+deleted file mode 100644
+index 34ae5bdfd8..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/crons/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/crons/__init__.py
+deleted file mode 100644
+index 6f748aaecb..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/crons/api.py b/third_party/python/sentry_sdk/sentry_sdk/crons/api.py
+deleted file mode 100644
+index 20e95685a7..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/crons/consts.py b/third_party/python/sentry_sdk/sentry_sdk/crons/consts.py
+deleted file mode 100644
+index be686b4539..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/crons/decorator.py b/third_party/python/sentry_sdk/sentry_sdk/crons/decorator.py
+deleted file mode 100644
+index 9af00e61c0..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/debug.py b/third_party/python/sentry_sdk/sentry_sdk/debug.py
+deleted file mode 100644
+index e4c686a3e8..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/envelope.py b/third_party/python/sentry_sdk/sentry_sdk/envelope.py
+deleted file mode 100644
+index 5f7220bf21..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/feature_flags.py b/third_party/python/sentry_sdk/sentry_sdk/feature_flags.py
+deleted file mode 100644
+index eb53acae5d..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/hub.py b/third_party/python/sentry_sdk/sentry_sdk/hub.py
+deleted file mode 100644
+index 7fda9202df..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/__init__.py
+deleted file mode 100644
+index 118289950c..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/_asgi_common.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/_asgi_common.py
+deleted file mode 100644
+index c16bbbcfe8..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/_wsgi_common.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/_wsgi_common.py
+deleted file mode 100644
+index 48bc432887..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/aiohttp.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/aiohttp.py
+deleted file mode 100644
+index ad3202bf2c..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/anthropic.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/anthropic.py
+deleted file mode 100644
+index 76a3bb9f13..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/argv.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/argv.py
+deleted file mode 100644
+index 315feefb4a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/ariadne.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/ariadne.py
+deleted file mode 100644
+index 1a95bc0145..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/arq.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/arq.py
+deleted file mode 100644
+index b0b3d3f03e..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/asgi.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/asgi.py
+deleted file mode 100644
+index fc8ee29b1a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/asyncio.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/asyncio.py
+deleted file mode 100644
+index ae580ca038..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/asyncpg.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/asyncpg.py
+deleted file mode 100644
+index b6b53f4668..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/atexit.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/atexit.py
+deleted file mode 100644
+index dfc6d08e1a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/aws_lambda.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/aws_lambda.py
+deleted file mode 100644
+index 4990fd6e6a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/beam.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/beam.py
+deleted file mode 100644
+index a2e4553f5a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/boto3.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/boto3.py
+deleted file mode 100644
+index 0207341f1b..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/bottle.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/bottle.py
+deleted file mode 100644
+index 8a9fc41208..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/celery/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/celery/__init__.py
+deleted file mode 100644
+index d8d89217ca..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/celery/beat.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/celery/beat.py
+deleted file mode 100644
+index 4b7e45e6f0..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/celery/utils.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/celery/utils.py
+deleted file mode 100644
+index a1961b15bc..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/chalice.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/chalice.py
+deleted file mode 100644
+index 947e41ebf7..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/clickhouse_driver.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/clickhouse_driver.py
+deleted file mode 100644
+index 2561bfad04..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/cloud_resource_context.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/cloud_resource_context.py
+deleted file mode 100644
+index ca5ae47e6b..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/cohere.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/cohere.py
+deleted file mode 100644
+index 433b285bf0..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/dedupe.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/dedupe.py
+deleted file mode 100644
+index a115e35292..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/django/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/django/__init__.py
+deleted file mode 100644
+index ff67b3e39b..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/django/asgi.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/django/asgi.py
+deleted file mode 100644
+index 63a3f0b8f2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/django/caching.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/django/caching.py
+deleted file mode 100644
+index 7985611761..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/django/middleware.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/django/middleware.py
+deleted file mode 100644
+index 245276566e..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/django/signals_handlers.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/django/signals_handlers.py
+deleted file mode 100644
+index cb0f8b9d2e..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/django/templates.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/django/templates.py
+deleted file mode 100644
+index 10e8a924b7..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/django/transactions.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/django/transactions.py
+deleted file mode 100644
+index 5a7d69f3c9..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/django/views.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/django/views.py
+deleted file mode 100644
+index 0a9861a6a6..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/dramatiq.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/dramatiq.py
+deleted file mode 100644
+index a756b4c669..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/excepthook.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/excepthook.py
+deleted file mode 100644
+index 61c7e460bf..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/executing.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/executing.py
+deleted file mode 100644
+index 6e68b8c0c7..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/falcon.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/falcon.py
+deleted file mode 100644
+index ddedcb10de..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/fastapi.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/fastapi.py
+deleted file mode 100644
+index 76c6adee0f..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/flask.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/flask.py
+deleted file mode 100644
+index f45ec6db20..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/gcp.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/gcp.py
+deleted file mode 100644
+index c637b7414a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/gnu_backtrace.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/gnu_backtrace.py
+deleted file mode 100644
+index dc3dc80fe0..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/gql.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/gql.py
+deleted file mode 100644
+index 5f4436f5b2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/graphene.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/graphene.py
+deleted file mode 100644
+index 00a8d155d4..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/__init__.py
+deleted file mode 100644
+index 4e15f95ae5..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/aio/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/aio/__init__.py
+deleted file mode 100644
+index 5b9e3b9949..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/aio/client.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/aio/client.py
+deleted file mode 100644
+index ff3c213176..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/aio/server.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/aio/server.py
+deleted file mode 100644
+index 381c63103e..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/client.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/client.py
+deleted file mode 100644
+index a5b4f9f52e..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/consts.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/consts.py
+deleted file mode 100644
+index 9fdb975caf..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/server.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/grpc/server.py
+deleted file mode 100644
+index 0d2792d1b7..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/httpx.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/httpx.py
+deleted file mode 100644
+index 2ddd44489f..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/huey.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/huey.py
+deleted file mode 100644
+index f0aff4c0dd..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/huggingface_hub.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/huggingface_hub.py
+deleted file mode 100644
+index dfac77e996..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/langchain.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/langchain.py
+deleted file mode 100644
+index 431fc46bec..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/launchdarkly.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/launchdarkly.py
+deleted file mode 100644
+index d3c423e7be..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/litestar.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/litestar.py
+deleted file mode 100644
+index 5f0b32b04e..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/logging.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/logging.py
+deleted file mode 100644
+index 62b1e09d64..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/loguru.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/loguru.py
+deleted file mode 100644
+index df3ecf161a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/modules.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/modules.py
+deleted file mode 100644
+index ce3ee78665..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/openai.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/openai.py
+deleted file mode 100644
+index e95753f6e1..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/openfeature.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/openfeature.py
+deleted file mode 100644
+index e2b33d83f2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/__init__.py
+deleted file mode 100644
+index 3c4c1a683d..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/consts.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/consts.py
+deleted file mode 100644
+index ec493449d3..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/integration.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/integration.py
+deleted file mode 100644
+index 43e0396c16..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/propagator.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/propagator.py
+deleted file mode 100644
+index b84d582d6e..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/span_processor.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/opentelemetry/span_processor.py
+deleted file mode 100644
+index e00562a509..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/pure_eval.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/pure_eval.py
+deleted file mode 100644
+index c1c3d63871..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/pymongo.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/pymongo.py
+deleted file mode 100644
+index f65ad73687..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/pyramid.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/pyramid.py
+deleted file mode 100644
+index d1475ada65..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/quart.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/quart.py
+deleted file mode 100644
+index 51306bb4cd..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/ray.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/ray.py
+deleted file mode 100644
+index 0842b92265..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/__init__.py
+deleted file mode 100644
+index f443138295..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/_async_common.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/_async_common.py
+deleted file mode 100644
+index b96986fba3..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/_sync_common.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/_sync_common.py
+deleted file mode 100644
+index 72f3eb7778..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/consts.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/consts.py
+deleted file mode 100644
+index 737e829735..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/modules/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/modules/__init__.py
+deleted file mode 100644
+index e69de29bb2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/modules/caches.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/modules/caches.py
+deleted file mode 100644
+index c6fc19f5b2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/modules/queries.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/modules/queries.py
+deleted file mode 100644
+index e0d85a4ef7..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/rb.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/rb.py
+deleted file mode 100644
+index 1b3e2e530c..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/redis.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/redis.py
+deleted file mode 100644
+index c92958a32d..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/redis_cluster.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/redis_cluster.py
+deleted file mode 100644
+index 52936d1512..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/redis_py_cluster_legacy.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/redis_py_cluster_legacy.py
+deleted file mode 100644
+index ad1c23633f..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/utils.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/redis/utils.py
+deleted file mode 100644
+index cf230f6648..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/rq.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/rq.py
+deleted file mode 100644
+index 6d7fcf723b..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/rust_tracing.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/rust_tracing.py
+deleted file mode 100644
+index e4c211814f..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/sanic.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/sanic.py
+deleted file mode 100644
+index bd8f1f329b..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/serverless.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/serverless.py
+deleted file mode 100644
+index 760c07ffad..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/socket.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/socket.py
+deleted file mode 100644
+index babf61aa7a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/spark/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/spark/__init__.py
+deleted file mode 100644
+index 10d94163c5..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/spark/spark_driver.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/spark/spark_driver.py
+deleted file mode 100644
+index fac985357f..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/spark/spark_worker.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/spark/spark_worker.py
+deleted file mode 100644
+index 5340a0b350..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/sqlalchemy.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/sqlalchemy.py
+deleted file mode 100644
+index 068d373053..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/starlette.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/starlette.py
+deleted file mode 100644
+index d0f0bf2045..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/starlite.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/starlite.py
+deleted file mode 100644
+index 24707a18b1..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/statsig.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/statsig.py
+deleted file mode 100644
+index 1d84eb8aa2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/stdlib.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/stdlib.py
+deleted file mode 100644
+index d388c5bca6..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/strawberry.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/strawberry.py
+deleted file mode 100644
+index ae7d273079..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/sys_exit.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/sys_exit.py
+deleted file mode 100644
+index 2341e11359..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/threading.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/threading.py
+deleted file mode 100644
+index 9c99a8e896..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/tornado.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/tornado.py
+deleted file mode 100644
+index 83fe5e94e8..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/trytond.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/trytond.py
+deleted file mode 100644
+index 2c44c593a4..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/typer.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/typer.py
+deleted file mode 100644
+index 8879d6d0d0..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/unleash.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/unleash.py
+deleted file mode 100644
+index 6daa0a411f..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/integrations/wsgi.py b/third_party/python/sentry_sdk/sentry_sdk/integrations/wsgi.py
+deleted file mode 100644
+index e628e50e69..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/logger.py b/third_party/python/sentry_sdk/sentry_sdk/logger.py
+deleted file mode 100644
+index c18cf91ff2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/metrics.py b/third_party/python/sentry_sdk/sentry_sdk/metrics.py
+deleted file mode 100644
+index 4bdbc62253..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/monitor.py b/third_party/python/sentry_sdk/sentry_sdk/monitor.py
+deleted file mode 100644
+index 68d9017bf9..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/profiler/__init__.py b/third_party/python/sentry_sdk/sentry_sdk/profiler/__init__.py
+deleted file mode 100644
+index 0bc63e3a6d..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/profiler/continuous_profiler.py b/third_party/python/sentry_sdk/sentry_sdk/profiler/continuous_profiler.py
+deleted file mode 100644
+index 77ba60dbda..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/profiler/transaction_profiler.py b/third_party/python/sentry_sdk/sentry_sdk/profiler/transaction_profiler.py
+deleted file mode 100644
+index 3743b7c905..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/profiler/utils.py b/third_party/python/sentry_sdk/sentry_sdk/profiler/utils.py
+deleted file mode 100644
+index 3554cddb5d..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/py.typed b/third_party/python/sentry_sdk/sentry_sdk/py.typed
+deleted file mode 100644
+index e69de29bb2..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/scope.py b/third_party/python/sentry_sdk/sentry_sdk/scope.py
+deleted file mode 100644
+index f346569255..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/scrubber.py b/third_party/python/sentry_sdk/sentry_sdk/scrubber.py
+deleted file mode 100644
+index b0576c7e95..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/serializer.py b/third_party/python/sentry_sdk/sentry_sdk/serializer.py
+deleted file mode 100644
+index bc8e38c631..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/session.py b/third_party/python/sentry_sdk/sentry_sdk/session.py
+deleted file mode 100644
+index c1d422c115..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/sessions.py b/third_party/python/sentry_sdk/sentry_sdk/sessions.py
+deleted file mode 100644
+index eaeb915e7b..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/spotlight.py b/third_party/python/sentry_sdk/sentry_sdk/spotlight.py
+deleted file mode 100644
+index 4ac427b9c1..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/tracing.py b/third_party/python/sentry_sdk/sentry_sdk/tracing.py
+deleted file mode 100644
+index fc40221b9f..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/tracing_utils.py b/third_party/python/sentry_sdk/sentry_sdk/tracing_utils.py
+deleted file mode 100644
+index 552f4fd59a..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/transport.py b/third_party/python/sentry_sdk/sentry_sdk/transport.py
+deleted file mode 100644
+index f9a5262903..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/types.py b/third_party/python/sentry_sdk/sentry_sdk/types.py
+deleted file mode 100644
+index 1a65247584..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/utils.py b/third_party/python/sentry_sdk/sentry_sdk/utils.py
+deleted file mode 100644
+index 595bbe0cf3..0000000000
+diff --git a/third_party/python/sentry_sdk/sentry_sdk/worker.py b/third_party/python/sentry_sdk/sentry_sdk/worker.py
+deleted file mode 100644
+index b04ea582bc..0000000000
+diff --git a/third_party/python/uv.lock b/third_party/python/uv.lock
+index c3ea549706..6f1eb9ffd2 100644
+--- a/third_party/python/uv.lock
++++ b/third_party/python/uv.lock
+@@ -905,7 +905,6 @@ dependencies = [
+     { name = "responses" },
+     { name = "rich" },
+     { name = "rsa" },
+-    { name = "sentry-sdk" },
+     { name = "setuptools" },
+     { name = "six" },
+     { name = "slugid" },
+@@ -967,7 +966,6 @@ requires-dist = [
+     { name = "responses", specifier = "~=0.10" },
+     { name = "rich", specifier = ">=15.0.0" },
+     { name = "rsa", specifier = "~=4.9" },
+-    { name = "sentry-sdk", specifier = "~=2.0" },
+     { name = "setuptools", specifier = "==75.3.1" },
+     { name = "six", specifier = "~=1.16" },
+     { name = "slugid", specifier = "~=2.0" },
+@@ -1572,19 +1570,6 @@ wheels = [
+     { url = "https://files.pythonhosted.org/packages/64/8d/0133e4eb4beed9e425d9a98ed6e081a55d195481b7632472be1af08d2f6b/rsa-4.9.1-py3-none-any.whl", hash = "sha256:68635866661c6836b8d39430f97a996acbd61bfa49406748ea243539fe239762", size = 34696, upload-time = "2025-04-16T09:51:17.142Z" },
+ ]
+ 
+-[[package]]
+-name = "sentry-sdk"
+-version = "2.30.0"
+-source = { registry = "https://pypi.org/simple" }
+-dependencies = [
+-    { name = "certifi" },
+-    { name = "urllib3" },
+-]
+-sdist = { url = "https://files.pythonhosted.org/packages/04/4c/af31e0201b48469786ddeb1bf6fd3dfa3a291cc613a0fe6a60163a7535f9/sentry_sdk-2.30.0.tar.gz", hash = "sha256:436369b02afef7430efb10300a344fb61a11fe6db41c2b11f41ee037d2dd7f45", size = 326767, upload-time = "2025-06-12T10:34:34.733Z" }
+-wheels = [
+-    { url = "https://files.pythonhosted.org/packages/5a/99/31ac6faaae33ea698086692638f58d14f121162a8db0039e68e94135e7f1/sentry_sdk-2.30.0-py2.py3-none-any.whl", hash = "sha256:59391db1550662f746ea09b483806a631c3ae38d6340804a1a4c0605044f6877", size = 343149, upload-time = "2025-06-12T10:34:32.896Z" },
+-]
+-
+ [[package]]
+ name = "setuptools"
+ version = "75.3.1"
+diff --git a/tools/moztreedocs/mach_commands.py b/tools/moztreedocs/mach_commands.py
+index 2429edab95..32960f62ea 100644
+--- a/tools/moztreedocs/mach_commands.py
++++ b/tools/moztreedocs/mach_commands.py
+@@ -16,7 +16,6 @@ from functools import partial
+ from pprint import pprint
+ 
+ import mozpack.path as mozpath
+-import sentry_sdk
+ import yaml
+ from mach.decorators import Command, CommandArgument, SubCommand
+ from mach.registrar import Registrar
+@@ -287,7 +286,6 @@ def _run_sphinx(docdir, savedir, config=None, fmt="html", jobs=None, verbose=Non
+     # When running sphinx with sentry, it adds significant overhead
+     # and makes the build generation very very very slow
+     # So, disable it to generate the doc faster
+-    sentry_sdk.init(None)
+     warn_fd, warn_path = tempfile.mkstemp()
+     os.close(warn_fd)
+     try:
+-- 
+2.43.0
+

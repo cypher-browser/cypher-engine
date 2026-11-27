@@ -1,0 +1,998 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 19:54:37 -0600
+Subject: [PATCH] Finish removing Mozilla VPN (ipprotection) for newer ESR code
+
+---
+ .../browser/browser_ipprotection_utils.js     |  146 --
+ .../ipprotection/tests/browser/head.js        |  663 ------
+ .../ipprotection/tests/xpcshell/head.js       |    9 -
+ .../test_IPPOnboardingMessageHelper.js        |   98 -
+ .../tests/xpcshell/test_IPProtectionPanel.js  |  706 ------
+ .../test_IPProtectionToolbarButton.js         |  161 --
+ .../ipprotection/tests/xpcshell/xpcshell.toml |   16 -
+ browser/components/moz.build                  |    1 -
+ .../components/preferences/config/privacy.mjs |  335 ---
+ browser/components/preferences/preferences.js |    1 -
+ .../components/preferences/preferences.xhtml  |    2 -
+ .../components/preferences/privacy.inc.xhtml  |    1 -
+ browser/components/preferences/privacy.js     |    4 -
+ browser/extensions/ipp-activator/README.md    |  230 --
+ .../extension/api/parent/ext-ipp.js           |  357 ----
+ .../extension/api/schemas/ipp.json            |  198 --
+ .../extensions/ipp-activator/extension/bg.js  |  449 ----
+ .../extension/breakages/tab.json              | 1883 -----------------
+ .../ipp-activator/extension/conditions/and.js |   25 -
+ .../extension/conditions/base.js              |   74 -
+ .../extension/conditions/cookie.js            |   69 -
+ .../extension/conditions/date.js              |   40 -
+ .../extension/conditions/factory.js           |   49 -
+ .../ipp-activator/extension/conditions/not.js |   23 -
+ .../ipp-activator/extension/conditions/or.js  |   25 -
+ .../extension/conditions/region.js            |   42 -
+ .../extension/conditions/test.js              |   16 -
+ .../ipp-activator/extension/conditions/url.js |   60 -
+ .../ipp-activator/extension/conditions/vpn.js |   41 -
+ .../ipp-activator/extension/manifest.json     |   41 -
+ browser/extensions/ipp-activator/jar.mn       |    6 -
+ browser/extensions/ipp-activator/moz.build    |   13 -
+ .../ipp-activator/tests/browser/browser.toml  |   21 -
+ .../tests/browser/browser_breakages_l10n.js   |   33 -
+ .../browser/browser_conditions_combinators.js |  101 -
+ .../browser/browser_conditions_cookie.js      |  101 -
+ .../tests/browser/browser_conditions_date.js  |   60 -
+ .../browser/browser_conditions_region.js      |   42 -
+ .../tests/browser/browser_conditions_url.js   |   68 -
+ .../tests/browser/browser_conditions_vpn.js   |   72 -
+ .../tests/browser/browser_flow.js             |  104 -
+ .../tests/browser/browser_telemetry.js        |  104 -
+ .../ipp-activator/tests/browser/head.js       |   91 -
+ .../ipp-activator/xpi-build/moz.build         |   18 -
+ browser/extensions/moz.build                  |    1 -
+ .../locales/en-US/browser/ipProtection.ftl    |  323 ---
+ toolkit/components/glean/metrics_index.py     |    2 -
+ .../ipprotection/GuardianTypes.sys.mjs        |  359 ----
+ .../ipprotection/IPPAuthProvider.sys.mjs      |   90 -
+ .../ipprotection/IPPAutoRestore.sys.mjs       |  153 --
+ .../ipprotection/IPPAutoStart.sys.mjs         |  123 --
+ .../ipprotection/IPPChannelFilter.sys.mjs     |  609 ------
+ .../IPPEarlyStartupFilter.sys.mjs             |   88 -
+ .../ipprotection/IPPExceptionsManager.sys.mjs |  190 --
+ .../ipprotection/IPPLifecycleHelper.sys.mjs   |  108 -
+ .../IPPNetworkErrorObserver.sys.mjs           |  133 --
+ .../ipprotection/IPPNetworkUtils.sys.mjs      |   60 -
+ .../ipprotection/IPPNimbusHelper.sys.mjs      |   57 -
+ .../ipprotection/IPPProxyManager.sys.mjs      |  888 --------
+ .../IPPSessionPrefManager.sys.mjs             |  107 -
+ .../ipprotection/IPPStartupCache.sys.mjs      |  257 ---
+ .../IPProtectionActivator.sys.mjs             |   64 -
+ .../IPProtectionServerlist.sys.mjs            |  473 -----
+ .../ipprotection/IPProtectionService.sys.mjs  |  225 --
+ .../ipprotection/docs/Components.rst          |  314 ---
+ .../ipprotection/docs/Constants.rst           |   66 -
+ .../ipprotection/docs/Preferences.rst         |  151 --
+ .../ipprotection/docs/StateMachine.rst        |   75 -
+ .../components/ipprotection/docs/index.rst    |   30 -
+ .../enterprise/IPPAlwaysOn.sys.mjs            |  252 ---
+ .../IPPEnterpriseAuthProvider.sys.mjs         |  186 --
+ .../ipprotection/fxa/GuardianClient.sys.mjs   |  420 ----
+ .../fxa/IPPAndroidAuthProvider.sys.mjs        |   60 -
+ .../fxa/IPPAndroidSignInWatcher.sys.mjs       |   79 -
+ .../fxa/IPPFxaActivateAuthProvider.sys.mjs    |   85 -
+ .../fxa/IPPFxaAuthProvider.sys.mjs            |  309 ---
+ .../fxa/IPPFxaBaseAuthProvider.sys.mjs        |  176 --
+ .../ipprotection/fxa/IPPSignInWatcher.sys.mjs |   75 -
+ .../gpi/IPPGpiAuthProvider.sys.mjs            |  406 ----
+ toolkit/components/ipprotection/metrics.yaml  |  143 --
+ toolkit/components/ipprotection/moz.build     |   55 -
+ .../tests/IPPDummyAuthProvider.sys.mjs        |  247 ---
+ .../ipprotection/tests/xpcshell/head.js       |  167 --
+ .../tests/xpcshell/head_enterprise.js         |   68 -
+ .../tests/xpcshell/test_GuardianClient.js     | 1110 ----------
+ .../tests/xpcshell/test_IPPAlwaysOn.js        |  400 ----
+ .../tests/xpcshell/test_IPPAutoRestore.js     |  144 --
+ .../tests/xpcshell/test_IPPChannelFilter.js   | 1062 ----------
+ .../test_IPPEnterpriseAuthProvider.js         |  137 --
+ .../xpcshell/test_IPPExceptionsManager.js     |  172 --
+ .../tests/xpcshell/test_IPPFxaAuthProvider.js |  422 ----
+ .../tests/xpcshell/test_IPPGpiAuthProvider.js |  695 ------
+ .../tests/xpcshell/test_IPPLifecycleHelper.js |  233 --
+ .../xpcshell/test_IPPSessionPrefManager.js    |  100 -
+ .../tests/xpcshell/test_IPPStartupCache.js    |  445 ----
+ .../xpcshell/test_IPProtectionServerlist.js   |  402 ----
+ .../xpcshell/test_IPProtectionService.js      |  174 --
+ .../tests/xpcshell/test_IPProtectionStates.js |  185 --
+ .../tests/xpcshell/test_IPProxyManager.js     | 1872 ----------------
+ .../ipprotection/tests/xpcshell/xpcshell.toml |   42 -
+ .../lib/SpecialMessageActions.sys.mjs         |    6 -
+ toolkit/components/moz.build                  |    3 -
+ 102 files changed, 21877 deletions(-)
+ delete mode 100644 browser/components/ipprotection/tests/browser/browser_ipprotection_utils.js
+ delete mode 100644 browser/components/ipprotection/tests/browser/head.js
+ delete mode 100644 browser/components/ipprotection/tests/xpcshell/head.js
+ delete mode 100644 browser/components/ipprotection/tests/xpcshell/test_IPPOnboardingMessageHelper.js
+ delete mode 100644 browser/components/ipprotection/tests/xpcshell/test_IPProtectionPanel.js
+ delete mode 100644 browser/components/ipprotection/tests/xpcshell/test_IPProtectionToolbarButton.js
+ delete mode 100644 browser/components/ipprotection/tests/xpcshell/xpcshell.toml
+ delete mode 100644 browser/extensions/ipp-activator/README.md
+ delete mode 100644 browser/extensions/ipp-activator/extension/api/parent/ext-ipp.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/api/schemas/ipp.json
+ delete mode 100644 browser/extensions/ipp-activator/extension/bg.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/breakages/tab.json
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/and.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/base.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/cookie.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/date.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/factory.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/not.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/or.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/region.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/test.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/url.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/conditions/vpn.js
+ delete mode 100644 browser/extensions/ipp-activator/extension/manifest.json
+ delete mode 100644 browser/extensions/ipp-activator/jar.mn
+ delete mode 100644 browser/extensions/ipp-activator/moz.build
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser.toml
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser_breakages_l10n.js
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser_conditions_combinators.js
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser_conditions_cookie.js
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser_conditions_date.js
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser_conditions_region.js
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser_conditions_url.js
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser_conditions_vpn.js
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser_flow.js
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/browser_telemetry.js
+ delete mode 100644 browser/extensions/ipp-activator/tests/browser/head.js
+ delete mode 100644 browser/extensions/ipp-activator/xpi-build/moz.build
+ delete mode 100644 browser/locales/en-US/browser/ipProtection.ftl
+ delete mode 100644 toolkit/components/ipprotection/GuardianTypes.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPAuthProvider.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPAutoRestore.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPAutoStart.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPChannelFilter.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPEarlyStartupFilter.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPExceptionsManager.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPLifecycleHelper.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPNetworkErrorObserver.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPNetworkUtils.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPNimbusHelper.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPProxyManager.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPSessionPrefManager.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPPStartupCache.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPProtectionActivator.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPProtectionServerlist.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/IPProtectionService.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/docs/Components.rst
+ delete mode 100644 toolkit/components/ipprotection/docs/Constants.rst
+ delete mode 100644 toolkit/components/ipprotection/docs/Preferences.rst
+ delete mode 100644 toolkit/components/ipprotection/docs/StateMachine.rst
+ delete mode 100644 toolkit/components/ipprotection/docs/index.rst
+ delete mode 100644 toolkit/components/ipprotection/enterprise/IPPAlwaysOn.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/enterprise/IPPEnterpriseAuthProvider.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/fxa/GuardianClient.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/fxa/IPPAndroidAuthProvider.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/fxa/IPPAndroidSignInWatcher.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/fxa/IPPFxaActivateAuthProvider.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/fxa/IPPFxaAuthProvider.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/fxa/IPPFxaBaseAuthProvider.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/fxa/IPPSignInWatcher.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/gpi/IPPGpiAuthProvider.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/metrics.yaml
+ delete mode 100644 toolkit/components/ipprotection/moz.build
+ delete mode 100644 toolkit/components/ipprotection/tests/IPPDummyAuthProvider.sys.mjs
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/head.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/head_enterprise.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_GuardianClient.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPAlwaysOn.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPAutoRestore.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPChannelFilter.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPEnterpriseAuthProvider.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPExceptionsManager.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPFxaAuthProvider.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPGpiAuthProvider.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPLifecycleHelper.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPSessionPrefManager.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPPStartupCache.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPProtectionServerlist.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPProtectionService.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPProtectionStates.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/test_IPProxyManager.js
+ delete mode 100644 toolkit/components/ipprotection/tests/xpcshell/xpcshell.toml
+
+diff --git a/browser/components/ipprotection/tests/browser/browser_ipprotection_utils.js b/browser/components/ipprotection/tests/browser/browser_ipprotection_utils.js
+deleted file mode 100644
+index 41e93985c0..0000000000
+diff --git a/browser/components/ipprotection/tests/browser/head.js b/browser/components/ipprotection/tests/browser/head.js
+deleted file mode 100644
+index ba225630e9..0000000000
+diff --git a/browser/components/ipprotection/tests/xpcshell/head.js b/browser/components/ipprotection/tests/xpcshell/head.js
+deleted file mode 100644
+index 34dcb7d7c9..0000000000
+diff --git a/browser/components/ipprotection/tests/xpcshell/test_IPPOnboardingMessageHelper.js b/browser/components/ipprotection/tests/xpcshell/test_IPPOnboardingMessageHelper.js
+deleted file mode 100644
+index 43122bf485..0000000000
+diff --git a/browser/components/ipprotection/tests/xpcshell/test_IPProtectionPanel.js b/browser/components/ipprotection/tests/xpcshell/test_IPProtectionPanel.js
+deleted file mode 100644
+index f04c7232a9..0000000000
+diff --git a/browser/components/ipprotection/tests/xpcshell/test_IPProtectionToolbarButton.js b/browser/components/ipprotection/tests/xpcshell/test_IPProtectionToolbarButton.js
+deleted file mode 100644
+index fb110c79bf..0000000000
+diff --git a/browser/components/ipprotection/tests/xpcshell/xpcshell.toml b/browser/components/ipprotection/tests/xpcshell/xpcshell.toml
+deleted file mode 100644
+index 22074af6e2..0000000000
+diff --git a/browser/components/moz.build b/browser/components/moz.build
+index d010997652..af5aa325c6 100644
+--- a/browser/components/moz.build
++++ b/browser/components/moz.build
+@@ -41,7 +41,6 @@ DIRS += [
+     "enterprisepolicies",
+     "extensions",
+     "firefoxview",
+-    "ipprotection",
+     "messagepreview",
+     "migration",
+     "mozcachedohttp",
+diff --git a/browser/components/preferences/config/privacy.mjs b/browser/components/preferences/config/privacy.mjs
+index 8d041275da..7e6149ed20 100644
+--- a/browser/components/preferences/config/privacy.mjs
++++ b/browser/components/preferences/config/privacy.mjs
+@@ -28,9 +28,6 @@ const lazy = XPCOMUtils.declareLazy({
+   Management: "resource://gre/modules/Extension.sys.mjs",
+   Sanitizer: "resource:///modules/Sanitizer.sys.mjs",
+   SiteDataManager: "resource:///modules/SiteDataManager.sys.mjs",
+-  IPProtection:
+-    "moz-src:///browser/components/ipprotection/IPProtection.sys.mjs",
+-  BANDWIDTH: "chrome://browser/content/ipprotection/ipprotection-constants.mjs",
+   TrackingDBService: {
+     service: "@mozilla.org/tracking-db-service;1",
+     iid: Ci.nsITrackingDBService,
+@@ -398,15 +395,6 @@ Preferences.addAll([
+   },
+ 
+   // Firefox VPN
+-  { id: "browser.ipProtection.enabled", type: "bool" },
+-  { id: "browser.ipProtection.entitlementCache", type: "string" },
+-  { id: "browser.ipProtection.features.siteExceptions", type: "bool" },
+-  { id: "browser.ipProtection.features.autoStart", type: "bool" },
+-  { id: "browser.ipProtection.autoStartEnabled", type: "bool" },
+-  { id: "browser.ipProtection.autoStartPrivateEnabled", type: "bool" },
+-  { id: "browser.ipProtection.bandwidth.enabled", type: "bool" },
+-  { id: "browser.ipProtection.usageCache", type: "string" },
+-  { id: "browser.ipProtection.upgradeNotAvailable", type: "bool" },
+ 
+   // Media
+   { id: "media.autoplay.default", type: "int" },
+@@ -1452,78 +1440,6 @@ SettingGroupManager.registerGroups({
+       },
+     ],
+   },
+-  ipprotection: {
+-    subcategory: "vpn",
+-    l10nId: "ip-protection-description-1",
+-    headingLevel: 2,
+-    supportPage: "built-in-vpn",
+-    items: [
+-      {
+-        id: "ipProtectionNotOptedInSection",
+-        l10nId: "ip-protection-not-opted-in-4",
+-        control: "moz-promo",
+-        controlAttrs: {
+-          imagesrc:
+-            "chrome://browser/content/ipprotection/assets/vpn-settings-get-started.svg",
+-          imagealignment: "end",
+-        },
+-        items: [
+-          {
+-            id: "getStartedButton",
+-            l10nId: "ip-protection-not-opted-in-button",
+-            control: "moz-button",
+-            slot: "actions",
+-            controlAttrs: {
+-              type: "primary",
+-            },
+-          },
+-        ],
+-      },
+-      {
+-        id: "ipProtectionExceptions",
+-        control: "moz-fieldset",
+-        controlAttrs: {
+-          ".headingLevel": 3,
+-        },
+-        items: [
+-          {
+-            id: "ipProtectionExceptionAllListButton",
+-            control: "moz-box-button",
+-          },
+-        ],
+-      },
+-      {
+-        id: "ipProtectionAutoStart",
+-        l10nId: "ip-protection-autostart",
+-        control: "moz-fieldset",
+-        items: [
+-          {
+-            id: "ipProtectionAutoStartCheckbox",
+-            l10nId: "ip-protection-autostart-checkbox",
+-            control: "moz-checkbox",
+-          },
+-          {
+-            id: "ipProtectionAutoStartPrivateCheckbox",
+-            l10nId: "ip-protection-autostart-private-checkbox",
+-            control: "moz-checkbox",
+-          },
+-        ],
+-      },
+-      {
+-        id: "ipProtectionBandwidthSection",
+-        control: "moz-box-item",
+-        items: [{ id: "ipProtectionBandwidth", control: "bandwidth-usage" }],
+-      },
+-      {
+-        id: "ipProtectionLinks",
+-        control: "moz-box-link",
+-        l10nId: "ip-protection-vpn-upgrade-link",
+-        controlAttrs: {
+-          href: "https://www.mozilla.org/products/vpn/?utm_medium=fx-desktop&utm_campaign=fx-vpn&utm_source=settings",
+-        },
+-      },
+-    ],
+-  },
+   privacyPanel: {
+     iconSrc: "chrome://devtools/skin/images/globe.svg",
+     l10nId: "privacy-panel-settings-header",
+@@ -2012,259 +1928,8 @@ if (SECURITY_PRIVACY_STATUS_CARD_ENABLED) {
+   });
+ }
+ 
+-Preferences.addSetting({
+-  id: "ipProtectionVisible",
+-  pref: "browser.ipProtection.enabled",
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionNotOptedIn",
+-  pref: "browser.ipProtection.entitlementCache",
+-  get: prefVal => !prefVal,
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionSubscribedToVpn",
+-  pref: "browser.ipProtection.entitlementCache",
+-  get: cacheObj => {
+-    try {
+-      // subscribed property should be a boolean, so assume not subscribed
+-      // if the property is somehow an invalid type (eg. string).
+-      return JSON.parse(cacheObj)?.subscribed === true;
+-    } catch {
+-      // Assume not subscribed if cache is missing or malformed.
+-      return false;
+-    }
+-  },
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionUpgradeNotAvailable",
+-  pref: "browser.ipProtection.upgradeNotAvailable",
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionNotOptedInSection",
+-  deps: ["ipProtectionVisible", "ipProtectionNotOptedIn"],
+-  visible: ({ ipProtectionVisible, ipProtectionNotOptedIn }) =>
+-    ipProtectionVisible.value && ipProtectionNotOptedIn.value,
+-});
+-Preferences.addSetting({
+-  id: "getStartedButton",
+-  deps: ["ipProtectionVisible", "ipProtectionNotOptedIn"],
+-  visible: ({ ipProtectionVisible, ipProtectionNotOptedIn }) =>
+-    ipProtectionVisible.value && ipProtectionNotOptedIn.value,
+-  onUserClick() {
+-    lazy.IPProtection.getPanel(window.browsingContext.topChromeWindow)?.enroll({
+-      entrypoint: "vpn_integration_settings",
+-      utm_source: "settings",
+-    });
+-  },
+-});
+-
+-Preferences.addSetting({
+-  id: "ipProtectionSiteExceptionsFeatureEnabled",
+-  pref: "browser.ipProtection.features.siteExceptions",
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionExceptions",
+-  deps: [
+-    "ipProtectionVisible",
+-    "ipProtectionSiteExceptionsFeatureEnabled",
+-    "ipProtectionNotOptedIn",
+-  ],
+-  visible: ({
+-    ipProtectionVisible,
+-    ipProtectionSiteExceptionsFeatureEnabled,
+-    ipProtectionNotOptedIn,
+-  }) =>
+-    ipProtectionVisible.value &&
+-    ipProtectionSiteExceptionsFeatureEnabled.value &&
+-    !ipProtectionNotOptedIn.value,
+-});
+-
+-Preferences.addSetting({
+-  id: "ipProtectionExceptionAllListButton",
+-  deps: [
+-    "ipProtectionVisible",
+-    "ipProtectionSiteExceptionsFeatureEnabled",
+-    "ipProtectionNotOptedIn",
+-  ],
+-  setup(emitChange) {
+-    let permObserver = {
+-      observe(subject, topic, _data) {
+-        if (subject && topic === "perm-changed") {
+-          let permission = subject.QueryInterface(Ci.nsIPermission);
+-          if (permission.type === "ipp-vpn") {
+-            emitChange();
+-          }
+-        }
+-      },
+-    };
+-    Services.obs.addObserver(permObserver, "perm-changed");
+-    return () => {
+-      Services.obs.removeObserver(permObserver, "perm-changed");
+-    };
+-  },
+-  visible: ({
+-    ipProtectionVisible,
+-    ipProtectionSiteExceptionsFeatureEnabled,
+-    ipProtectionNotOptedIn,
+-  }) =>
+-    ipProtectionVisible.value &&
+-    ipProtectionSiteExceptionsFeatureEnabled.value &&
+-    !ipProtectionNotOptedIn.value,
+-  onUserClick() {
+-    let params = {
+-      addVisible: true,
+-      hideStatusColumn: true,
+-      prefilledHost: "",
+-      permissionType: "ipp-vpn",
+-      capabilityFilter: Ci.nsIPermissionManager.DENY_ACTION,
+-    };
+ 
+-    gSubDialog.open(
+-      "chrome://browser/content/preferences/dialogs/permissions.xhtml",
+-      { features: "resizable=yes" },
+-      params
+-    );
+-  },
+-  getControlConfig(config) {
+-    let l10nId = "ip-protection-site-exceptions-all-sites-button";
+ 
+-    let savedExceptions = Services.perms.getAllByTypes(["ipp-vpn"]);
+-    let numberOfExclusions = savedExceptions.filter(
+-      perm => perm.capability === Ci.nsIPermissionManager.DENY_ACTION
+-    ).length;
+-
+-    let l10nArgs = {
+-      count: numberOfExclusions,
+-    };
+-
+-    return {
+-      ...config,
+-      l10nId,
+-      l10nArgs,
+-    };
+-  },
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionAutoStartFeatureEnabled",
+-  pref: "browser.ipProtection.features.autoStart",
+-  get: prefVal => prefVal,
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionAutoStart",
+-  deps: [
+-    "ipProtectionVisible",
+-    "ipProtectionAutoStartFeatureEnabled",
+-    "ipProtectionNotOptedIn",
+-  ],
+-  visible: ({
+-    ipProtectionVisible,
+-    ipProtectionAutoStartFeatureEnabled,
+-    ipProtectionNotOptedIn,
+-  }) =>
+-    ipProtectionVisible.value &&
+-    ipProtectionAutoStartFeatureEnabled.value &&
+-    !ipProtectionNotOptedIn.value,
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionAutoStartCheckbox",
+-  pref: "browser.ipProtection.autoStartEnabled",
+-  deps: [
+-    "ipProtectionVisible",
+-    "ipProtectionAutoStart",
+-    "ipProtectionNotOptedIn",
+-  ],
+-  visible: ({ ipProtectionVisible, ipProtectionNotOptedIn }) =>
+-    ipProtectionVisible.value && !ipProtectionNotOptedIn.value,
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionAutoStartPrivateCheckbox",
+-  pref: "browser.ipProtection.autoStartPrivateEnabled",
+-  deps: [
+-    "ipProtectionVisible",
+-    "ipProtectionAutoStart",
+-    "ipProtectionNotOptedIn",
+-  ],
+-  visible: ({ ipProtectionVisible, ipProtectionNotOptedIn }) =>
+-    ipProtectionVisible.value && !ipProtectionNotOptedIn.value,
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionBandwidthVisible",
+-  deps: ["ipProtectionVisible"],
+-  pref: "browser.ipProtection.bandwidth.enabled",
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionBandwidthSection",
+-  deps: [
+-    "ipProtectionVisible",
+-    "ipProtectionBandwidthVisible",
+-    "ipProtectionNotOptedIn",
+-  ],
+-  visible: ({
+-    ipProtectionVisible,
+-    ipProtectionBandwidthVisible,
+-    ipProtectionNotOptedIn,
+-  }) =>
+-    ipProtectionVisible.value &&
+-    ipProtectionBandwidthVisible.value &&
+-    !ipProtectionNotOptedIn.value,
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionBandwidth",
+-  deps: [
+-    "ipProtectionVisible",
+-    "ipProtectionBandwidthVisible",
+-    "ipProtectionBandwidthSection",
+-    "ipProtectionNotOptedIn",
+-  ],
+-  visible: ({
+-    ipProtectionVisible,
+-    ipProtectionBandwidthVisible,
+-    ipProtectionNotOptedIn,
+-  }) =>
+-    ipProtectionVisible.value &&
+-    ipProtectionBandwidthVisible.value &&
+-    !ipProtectionNotOptedIn.value,
+-  pref: "browser.ipProtection.usageCache",
+-  getControlConfig: config => {
+-    const usagePref = Services.prefs.getStringPref(
+-      "browser.ipProtection.usageCache",
+-      ""
+-    );
+-    let usage;
+-    if (usagePref) {
+-      usage = JSON.parse(usagePref);
+-    } else {
+-      usage = {
+-        max: lazy.BANDWIDTH.MAX_IN_GB * lazy.BANDWIDTH.BYTES_IN_GB,
+-        remaining: lazy.BANDWIDTH.MAX_IN_GB * lazy.BANDWIDTH.BYTES_IN_GB,
+-      };
+-    }
+-
+-    return {
+-      ...config,
+-      controlAttrs: usage,
+-    };
+-  },
+-});
+-Preferences.addSetting({
+-  id: "ipProtectionLinks",
+-  deps: [
+-    "ipProtectionVisible",
+-    "ipProtectionNotOptedIn",
+-    "ipProtectionSubscribedToVpn",
+-    "ipProtectionUpgradeNotAvailable",
+-  ],
+-  visible: ({
+-    ipProtectionVisible,
+-    ipProtectionNotOptedIn,
+-    ipProtectionSubscribedToVpn,
+-    ipProtectionUpgradeNotAvailable,
+-  }) =>
+-    ipProtectionVisible.value &&
+-    !ipProtectionNotOptedIn.value &&
+-    !ipProtectionSubscribedToVpn.value &&
+-    !ipProtectionUpgradeNotAvailable.value,
+-});
+ 
+ Preferences.addSetting({
+   id: "gpcFunctionalityEnabled",
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+index 409f392507..70127aed0c 100644
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -365,7 +365,6 @@ const CONFIG_PANES = Object.freeze({
+       "securityPrivacyStatus",
+       "securityPrivacyWarnings",
+       "etpStatus",
+-      "ipprotection",
+       "cookiesAndSiteData2",
+       "history2",
+       "nonTechnicalPrivacy2",
+diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+index 7be9514f48..10dcaf22dc 100644
+--- a/browser/components/preferences/preferences.xhtml
++++ b/browser/components/preferences/preferences.xhtml
+@@ -50,7 +50,6 @@
+ 
+   <!-- Temporary until localization is done -->
+   <link rel="localization" href="preview/privacyPreferences.ftl"/>
+-  <link rel="localization" href="browser/ipProtection.ftl"/>
+ 
+   <!-- Links below are only used for search-l10n-ids into subdialogs -->
+   <link rel="localization" href="browser/aboutDialog.ftl"/>
+@@ -94,7 +93,6 @@
+   <script type="module" src="chrome://browser/content/preferences/widgets/sync-engines-list.mjs"></script>
+   <script type="module" src="chrome://browser/content/preferences/widgets/update-information.mjs"></script>
+   <script type="module" src="chrome://browser/content/preferences/widgets/update-state.mjs"></script>
+-  <script type="module" src="chrome://browser/content/ipprotection/bandwidth-usage.mjs"></script>
+ </head>
+ 
+ <html:body xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+diff --git a/browser/components/preferences/privacy.inc.xhtml b/browser/components/preferences/privacy.inc.xhtml
+index 78e2e934cf..3b2918cd65 100644
+--- a/browser/components/preferences/privacy.inc.xhtml
++++ b/browser/components/preferences/privacy.inc.xhtml
+@@ -398,7 +398,6 @@
+ <html:setting-group groupid="nonTechnicalPrivacy2" data-category="panePrivacy" hidden="true" data-srd-migrated=""/>
+ 
+ <!-- Firefox VPN - IP Protection -->
+-<html:setting-group groupid="ipprotection" data-category="panePrivacy" data-subcategory="vpn" hidden="true" data-srd-migrated=""></html:setting-group>
+ 
+ <html:setting-group groupid="cookiesAndSiteData" data-category="panePrivacy" hidden="true" data-srd-groupid="cookiesAndSiteData2"/>
+ <html:setting-group groupid="cookiesAndSiteData2" data-category="panePrivacy" hidden="true" data-srd-migrated="" />
+diff --git a/browser/components/preferences/privacy.js b/browser/components/preferences/privacy.js
+index a780854936..d9dc6866d2 100644
+--- a/browser/components/preferences/privacy.js
++++ b/browser/components/preferences/privacy.js
+@@ -75,9 +75,6 @@ ChromeUtils.defineESModuleGetters(this, {
+   Sanitizer: "resource:///modules/Sanitizer.sys.mjs",
+   SelectableProfileService:
+     "resource:///modules/profiles/SelectableProfileService.sys.mjs",
+-  IPProtection:
+-    "moz-src:///browser/components/ipprotection/IPProtection.sys.mjs",
+-  BANDWIDTH: "chrome://browser/content/ipprotection/ipprotection-constants.mjs",
+ });
+ 
+ const SANITIZE_ON_SHUTDOWN_MAPPINGS = {
+@@ -622,7 +619,6 @@ var gPrivacyPane = {
+     initSettingGroup("cookiesAndSiteData");
+     initSettingGroup("cookiesAndSiteData2");
+     initSettingGroup("certificates");
+-    initSettingGroup("ipprotection");
+     initSettingGroup("history");
+     initSettingGroup("history2");
+     initSettingGroup("permissions");
+diff --git a/browser/extensions/ipp-activator/README.md b/browser/extensions/ipp-activator/README.md
+deleted file mode 100644
+index d1565469f4..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/api/parent/ext-ipp.js b/browser/extensions/ipp-activator/extension/api/parent/ext-ipp.js
+deleted file mode 100644
+index 6d4e441919..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/api/schemas/ipp.json b/browser/extensions/ipp-activator/extension/api/schemas/ipp.json
+deleted file mode 100644
+index ee7fd5d1ee..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/bg.js b/browser/extensions/ipp-activator/extension/bg.js
+deleted file mode 100644
+index e7239701fc..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/breakages/tab.json b/browser/extensions/ipp-activator/extension/breakages/tab.json
+deleted file mode 100644
+index 5f914dc122..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/and.js b/browser/extensions/ipp-activator/extension/conditions/and.js
+deleted file mode 100644
+index e4c6711fd2..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/base.js b/browser/extensions/ipp-activator/extension/conditions/base.js
+deleted file mode 100644
+index 184f631fd6..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/cookie.js b/browser/extensions/ipp-activator/extension/conditions/cookie.js
+deleted file mode 100644
+index f0549d32c9..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/date.js b/browser/extensions/ipp-activator/extension/conditions/date.js
+deleted file mode 100644
+index bfffeacf93..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/factory.js b/browser/extensions/ipp-activator/extension/conditions/factory.js
+deleted file mode 100644
+index 6c42076206..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/not.js b/browser/extensions/ipp-activator/extension/conditions/not.js
+deleted file mode 100644
+index a8dca85f98..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/or.js b/browser/extensions/ipp-activator/extension/conditions/or.js
+deleted file mode 100644
+index ac38735a62..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/region.js b/browser/extensions/ipp-activator/extension/conditions/region.js
+deleted file mode 100644
+index 8f95c5b05c..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/test.js b/browser/extensions/ipp-activator/extension/conditions/test.js
+deleted file mode 100644
+index c6a180d96c..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/url.js b/browser/extensions/ipp-activator/extension/conditions/url.js
+deleted file mode 100644
+index df7669385c..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/conditions/vpn.js b/browser/extensions/ipp-activator/extension/conditions/vpn.js
+deleted file mode 100644
+index e6f4bd4e21..0000000000
+diff --git a/browser/extensions/ipp-activator/extension/manifest.json b/browser/extensions/ipp-activator/extension/manifest.json
+deleted file mode 100644
+index 71bef98143..0000000000
+diff --git a/browser/extensions/ipp-activator/jar.mn b/browser/extensions/ipp-activator/jar.mn
+deleted file mode 100644
+index 45905dbab0..0000000000
+diff --git a/browser/extensions/ipp-activator/moz.build b/browser/extensions/ipp-activator/moz.build
+deleted file mode 100644
+index ba28f47867..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser.toml b/browser/extensions/ipp-activator/tests/browser/browser.toml
+deleted file mode 100644
+index 9aa649028c..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser_breakages_l10n.js b/browser/extensions/ipp-activator/tests/browser/browser_breakages_l10n.js
+deleted file mode 100644
+index 9cf70e37db..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser_conditions_combinators.js b/browser/extensions/ipp-activator/tests/browser/browser_conditions_combinators.js
+deleted file mode 100644
+index deed9f7e3f..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser_conditions_cookie.js b/browser/extensions/ipp-activator/tests/browser/browser_conditions_cookie.js
+deleted file mode 100644
+index be540f308a..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser_conditions_date.js b/browser/extensions/ipp-activator/tests/browser/browser_conditions_date.js
+deleted file mode 100644
+index 9bd9f48bef..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser_conditions_region.js b/browser/extensions/ipp-activator/tests/browser/browser_conditions_region.js
+deleted file mode 100644
+index 1608b05a5b..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser_conditions_url.js b/browser/extensions/ipp-activator/tests/browser/browser_conditions_url.js
+deleted file mode 100644
+index 1448a6bdc2..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser_conditions_vpn.js b/browser/extensions/ipp-activator/tests/browser/browser_conditions_vpn.js
+deleted file mode 100644
+index 98d914d6f3..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser_flow.js b/browser/extensions/ipp-activator/tests/browser/browser_flow.js
+deleted file mode 100644
+index 4c8e8f3975..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/browser_telemetry.js b/browser/extensions/ipp-activator/tests/browser/browser_telemetry.js
+deleted file mode 100644
+index d9bdc16e77..0000000000
+diff --git a/browser/extensions/ipp-activator/tests/browser/head.js b/browser/extensions/ipp-activator/tests/browser/head.js
+deleted file mode 100644
+index 65fad009e2..0000000000
+diff --git a/browser/extensions/ipp-activator/xpi-build/moz.build b/browser/extensions/ipp-activator/xpi-build/moz.build
+deleted file mode 100644
+index 8b3a8b0bb7..0000000000
+diff --git a/browser/extensions/moz.build b/browser/extensions/moz.build
+index a6fb0f31fe..8959b32cfb 100644
+--- a/browser/extensions/moz.build
++++ b/browser/extensions/moz.build
+@@ -4,7 +4,6 @@
+ 
+ DIRS += [
+     "formautofill",
+-    "ipp-activator",
+     "pictureinpicture",
+     "search-detection",
+ ]
+diff --git a/browser/locales/en-US/browser/ipProtection.ftl b/browser/locales/en-US/browser/ipProtection.ftl
+deleted file mode 100644
+index 205f7ab34a..0000000000
+diff --git a/toolkit/components/glean/metrics_index.py b/toolkit/components/glean/metrics_index.py
+index 421f53a8fb..83c7d968c0 100644
+--- a/toolkit/components/glean/metrics_index.py
++++ b/toolkit/components/glean/metrics_index.py
+@@ -82,7 +82,6 @@ gecko_metrics = [
+     "toolkit/components/formautofill/metrics.yaml",
+     "toolkit/components/gecko-trace/generated-metrics.yaml",
+     "toolkit/components/glean/metrics.yaml",
+-    "toolkit/components/ipprotection/metrics.yaml",
+     "toolkit/components/mediasniffer/metrics.yaml",
+     "toolkit/components/messaging-system/metrics.yaml",
+     "toolkit/components/normandy/metrics.yaml",
+@@ -123,7 +122,6 @@ firefox_desktop_metrics = [
+     "browser/components/downloads/metrics.yaml",
+     "browser/components/extensions/metrics.yaml",
+     "browser/components/firefoxview/metrics.yaml",
+-    "browser/components/ipprotection/metrics.yaml",
+     "browser/components/metrics.yaml",
+     "browser/components/migration/metrics.yaml",
+     "browser/components/newtab/metrics.yaml",
+diff --git a/toolkit/components/ipprotection/GuardianTypes.sys.mjs b/toolkit/components/ipprotection/GuardianTypes.sys.mjs
+deleted file mode 100644
+index a0d61554c5..0000000000
+diff --git a/toolkit/components/ipprotection/IPPAuthProvider.sys.mjs b/toolkit/components/ipprotection/IPPAuthProvider.sys.mjs
+deleted file mode 100644
+index f067ba100d..0000000000
+diff --git a/toolkit/components/ipprotection/IPPAutoRestore.sys.mjs b/toolkit/components/ipprotection/IPPAutoRestore.sys.mjs
+deleted file mode 100644
+index 85814701bf..0000000000
+diff --git a/toolkit/components/ipprotection/IPPAutoStart.sys.mjs b/toolkit/components/ipprotection/IPPAutoStart.sys.mjs
+deleted file mode 100644
+index 520d337544..0000000000
+diff --git a/toolkit/components/ipprotection/IPPChannelFilter.sys.mjs b/toolkit/components/ipprotection/IPPChannelFilter.sys.mjs
+deleted file mode 100644
+index c8fd79bd7b..0000000000
+diff --git a/toolkit/components/ipprotection/IPPEarlyStartupFilter.sys.mjs b/toolkit/components/ipprotection/IPPEarlyStartupFilter.sys.mjs
+deleted file mode 100644
+index ab108ecfe4..0000000000
+diff --git a/toolkit/components/ipprotection/IPPExceptionsManager.sys.mjs b/toolkit/components/ipprotection/IPPExceptionsManager.sys.mjs
+deleted file mode 100644
+index 6b66b6c285..0000000000
+diff --git a/toolkit/components/ipprotection/IPPLifecycleHelper.sys.mjs b/toolkit/components/ipprotection/IPPLifecycleHelper.sys.mjs
+deleted file mode 100644
+index e30d4b7476..0000000000
+diff --git a/toolkit/components/ipprotection/IPPNetworkErrorObserver.sys.mjs b/toolkit/components/ipprotection/IPPNetworkErrorObserver.sys.mjs
+deleted file mode 100644
+index 06ef0a883c..0000000000
+diff --git a/toolkit/components/ipprotection/IPPNetworkUtils.sys.mjs b/toolkit/components/ipprotection/IPPNetworkUtils.sys.mjs
+deleted file mode 100644
+index 233f4db2da..0000000000
+diff --git a/toolkit/components/ipprotection/IPPNimbusHelper.sys.mjs b/toolkit/components/ipprotection/IPPNimbusHelper.sys.mjs
+deleted file mode 100644
+index 42257ec6c4..0000000000
+diff --git a/toolkit/components/ipprotection/IPPProxyManager.sys.mjs b/toolkit/components/ipprotection/IPPProxyManager.sys.mjs
+deleted file mode 100644
+index 10ea5fc052..0000000000
+diff --git a/toolkit/components/ipprotection/IPPSessionPrefManager.sys.mjs b/toolkit/components/ipprotection/IPPSessionPrefManager.sys.mjs
+deleted file mode 100644
+index b5a7994e41..0000000000
+diff --git a/toolkit/components/ipprotection/IPPStartupCache.sys.mjs b/toolkit/components/ipprotection/IPPStartupCache.sys.mjs
+deleted file mode 100644
+index 7cfd3b268f..0000000000
+diff --git a/toolkit/components/ipprotection/IPProtectionActivator.sys.mjs b/toolkit/components/ipprotection/IPProtectionActivator.sys.mjs
+deleted file mode 100644
+index 992cd79ba0..0000000000
+diff --git a/toolkit/components/ipprotection/IPProtectionServerlist.sys.mjs b/toolkit/components/ipprotection/IPProtectionServerlist.sys.mjs
+deleted file mode 100644
+index 6b3dfa5bbd..0000000000
+diff --git a/toolkit/components/ipprotection/IPProtectionService.sys.mjs b/toolkit/components/ipprotection/IPProtectionService.sys.mjs
+deleted file mode 100644
+index 5fde66f4a6..0000000000
+diff --git a/toolkit/components/ipprotection/docs/Components.rst b/toolkit/components/ipprotection/docs/Components.rst
+deleted file mode 100644
+index c4d1fe4e56..0000000000
+diff --git a/toolkit/components/ipprotection/docs/Constants.rst b/toolkit/components/ipprotection/docs/Constants.rst
+deleted file mode 100644
+index 59b1e7ed15..0000000000
+diff --git a/toolkit/components/ipprotection/docs/Preferences.rst b/toolkit/components/ipprotection/docs/Preferences.rst
+deleted file mode 100644
+index 992129cd16..0000000000
+diff --git a/toolkit/components/ipprotection/docs/StateMachine.rst b/toolkit/components/ipprotection/docs/StateMachine.rst
+deleted file mode 100644
+index 46e93e308b..0000000000
+diff --git a/toolkit/components/ipprotection/docs/index.rst b/toolkit/components/ipprotection/docs/index.rst
+deleted file mode 100644
+index 4ebf90ecf3..0000000000
+diff --git a/toolkit/components/ipprotection/enterprise/IPPAlwaysOn.sys.mjs b/toolkit/components/ipprotection/enterprise/IPPAlwaysOn.sys.mjs
+deleted file mode 100644
+index 8de4730b9f..0000000000
+diff --git a/toolkit/components/ipprotection/enterprise/IPPEnterpriseAuthProvider.sys.mjs b/toolkit/components/ipprotection/enterprise/IPPEnterpriseAuthProvider.sys.mjs
+deleted file mode 100644
+index 372a3e0725..0000000000
+diff --git a/toolkit/components/ipprotection/fxa/GuardianClient.sys.mjs b/toolkit/components/ipprotection/fxa/GuardianClient.sys.mjs
+deleted file mode 100644
+index 6472be1ff9..0000000000
+diff --git a/toolkit/components/ipprotection/fxa/IPPAndroidAuthProvider.sys.mjs b/toolkit/components/ipprotection/fxa/IPPAndroidAuthProvider.sys.mjs
+deleted file mode 100644
+index 699dd9f604..0000000000
+diff --git a/toolkit/components/ipprotection/fxa/IPPAndroidSignInWatcher.sys.mjs b/toolkit/components/ipprotection/fxa/IPPAndroidSignInWatcher.sys.mjs
+deleted file mode 100644
+index 3d3d04d2a5..0000000000
+diff --git a/toolkit/components/ipprotection/fxa/IPPFxaActivateAuthProvider.sys.mjs b/toolkit/components/ipprotection/fxa/IPPFxaActivateAuthProvider.sys.mjs
+deleted file mode 100644
+index f0d7ad15c4..0000000000
+diff --git a/toolkit/components/ipprotection/fxa/IPPFxaAuthProvider.sys.mjs b/toolkit/components/ipprotection/fxa/IPPFxaAuthProvider.sys.mjs
+deleted file mode 100644
+index 51b5aa1d70..0000000000
+diff --git a/toolkit/components/ipprotection/fxa/IPPFxaBaseAuthProvider.sys.mjs b/toolkit/components/ipprotection/fxa/IPPFxaBaseAuthProvider.sys.mjs
+deleted file mode 100644
+index 4a6feb4fa7..0000000000
+diff --git a/toolkit/components/ipprotection/fxa/IPPSignInWatcher.sys.mjs b/toolkit/components/ipprotection/fxa/IPPSignInWatcher.sys.mjs
+deleted file mode 100644
+index 7d0b8bdc24..0000000000
+diff --git a/toolkit/components/ipprotection/gpi/IPPGpiAuthProvider.sys.mjs b/toolkit/components/ipprotection/gpi/IPPGpiAuthProvider.sys.mjs
+deleted file mode 100644
+index 2dc2b1117f..0000000000
+diff --git a/toolkit/components/ipprotection/metrics.yaml b/toolkit/components/ipprotection/metrics.yaml
+deleted file mode 100644
+index 27219eb856..0000000000
+diff --git a/toolkit/components/ipprotection/moz.build b/toolkit/components/ipprotection/moz.build
+deleted file mode 100644
+index 290708980a..0000000000
+diff --git a/toolkit/components/ipprotection/tests/IPPDummyAuthProvider.sys.mjs b/toolkit/components/ipprotection/tests/IPPDummyAuthProvider.sys.mjs
+deleted file mode 100644
+index b36106a32a..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/head.js b/toolkit/components/ipprotection/tests/xpcshell/head.js
+deleted file mode 100644
+index 4594c93fbd..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/head_enterprise.js b/toolkit/components/ipprotection/tests/xpcshell/head_enterprise.js
+deleted file mode 100644
+index 1282d3136c..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_GuardianClient.js b/toolkit/components/ipprotection/tests/xpcshell/test_GuardianClient.js
+deleted file mode 100644
+index dcc39c8cdf..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPAlwaysOn.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPAlwaysOn.js
+deleted file mode 100644
+index c4fcc92d93..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPAutoRestore.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPAutoRestore.js
+deleted file mode 100644
+index 86b3781d84..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPChannelFilter.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPChannelFilter.js
+deleted file mode 100644
+index e3b6bbb160..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPEnterpriseAuthProvider.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPEnterpriseAuthProvider.js
+deleted file mode 100644
+index 0a76eb5d1b..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPExceptionsManager.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPExceptionsManager.js
+deleted file mode 100644
+index be6d6990f1..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPFxaAuthProvider.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPFxaAuthProvider.js
+deleted file mode 100644
+index 18bc5e1fcb..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPGpiAuthProvider.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPGpiAuthProvider.js
+deleted file mode 100644
+index 94471af833..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPLifecycleHelper.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPLifecycleHelper.js
+deleted file mode 100644
+index 9d13dfb857..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPSessionPrefManager.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPSessionPrefManager.js
+deleted file mode 100644
+index d42ec12773..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPPStartupCache.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPPStartupCache.js
+deleted file mode 100644
+index a9e5d198c0..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPProtectionServerlist.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPProtectionServerlist.js
+deleted file mode 100644
+index ac43fb6adc..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPProtectionService.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPProtectionService.js
+deleted file mode 100644
+index c3d2241ca6..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPProtectionStates.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPProtectionStates.js
+deleted file mode 100644
+index 5dbad20392..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/test_IPProxyManager.js b/toolkit/components/ipprotection/tests/xpcshell/test_IPProxyManager.js
+deleted file mode 100644
+index b8eae9a888..0000000000
+diff --git a/toolkit/components/ipprotection/tests/xpcshell/xpcshell.toml b/toolkit/components/ipprotection/tests/xpcshell/xpcshell.toml
+deleted file mode 100644
+index d657366c25..0000000000
+diff --git a/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs b/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs
+index 8c8edbd387..da88e3c19c 100644
+--- a/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs
++++ b/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs
+@@ -37,9 +37,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   ICON_CATALOG:
+     // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
+     "moz-src:///browser/components/shell/CustomIconManager.sys.mjs",
+-  IPProtection:
+-    // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
+-    "moz-src:///browser/components/ipprotection/IPProtection.sys.mjs",
+   MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
+   ON_SERVICE_ENABLED_NOTIFICATION:
+     "resource://gre/modules/FxAccountsCommon.sys.mjs",
+@@ -1032,9 +1029,6 @@ export const SpecialMessageActions = {
+         }
+         break;
+       }
+-      case "IPPROTECTION_ENROLL":
+-        await lazy.IPProtection.getPanel(window)?.enroll();
+-        break;
+       default:
+         throw new Error(
+           `Special message action with type ${action.type} is unsupported.`
+diff --git a/toolkit/components/moz.build b/toolkit/components/moz.build
+index df232fb51f..1b36cb6a37 100644
+--- a/toolkit/components/moz.build
++++ b/toolkit/components/moz.build
+@@ -139,9 +139,6 @@ if CONFIG["MOZ_WIDGET_TOOLKIT"] not in ("android", "windows"):
+ if CONFIG["MOZ_BUILD_APP"] == "browser":
+     DIRS += ["messaging-system", "normandy"]
+ 
+-if CONFIG["MOZ_BUILD_APP"] != "comm/mail":
+-    DIRS += ["ipprotection"]
+-
+ DIRS += ["nimbus"]
+ 
+ if CONFIG["MOZ_BACKGROUNDTASKS"]:
+-- 
+2.43.0
+

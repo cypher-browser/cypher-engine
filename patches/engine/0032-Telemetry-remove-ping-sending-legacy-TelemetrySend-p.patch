@@ -1,0 +1,824 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:23:30 -0600
+Subject: [PATCH] Telemetry: remove ping sending (legacy TelemetrySend,
+ pingsender, coverage ping, Glean upload)
+
+Legacy pings are dropped without any network request; exports and method
+names are kept. Glean (FOG) upload_enabled is forced to false, the uploader is
+a no-op returning an unrecoverable failure, and
+datareporting.healthreport.uploadEnabled no longer affects the decision.
+toolkit.telemetry.server and toolkit.coverage.endpoint.base default to empty.
+
+---
+ browser/app/profile/firefox.js                |   2 +-
+ modules/libpref/init/all.js                   |   2 +-
+ toolkit/components/glean/src/init/mod.rs      |  33 ++-
+ .../components/glean/src/init/upload_pref.rs  |   7 +-
+ .../glean/src/init/viaduct_uploader.rs        | 209 +-----------------
+ .../telemetry/app/TelemetrySend.sys.mjs       | 202 ++---------------
+ .../pings/BackgroundTask_pingsender.sys.mjs   |   2 +-
+ .../telemetry/pings/CoveragePing.sys.mjs      | 149 +------------
+ 8 files changed, 52 insertions(+), 554 deletions(-)
+
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+index 5254b3f112..d2c8d22987 100644
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -2823,7 +2823,7 @@ pref("app.normandy.onsync_skew_sec", 600);
+ 
+ // Coverage ping is disabled by default.
+ pref("toolkit.coverage.enabled", false);
+-pref("toolkit.coverage.endpoint.base", "https://coverage.mozilla.org");
++pref("toolkit.coverage.endpoint.base", "");
+ 
+ // Discovery prefs
+ pref("browser.discovery.enabled", true);
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+index f1aeb3c134..f98cdaf9af 100644
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -531,7 +531,7 @@ pref("toolkit.tabbox.switchByScrolling", false);
+ 
+ // Telemetry settings.
+ // Server to submit telemetry pings to.
+-pref("toolkit.telemetry.server", "https://incoming.telemetry.mozilla.org");
++pref("toolkit.telemetry.server", "");
+ // Telemetry server owner. Please change if you set toolkit.telemetry.server to a different server
+ pref("toolkit.telemetry.server_owner", "Mozilla");
+ // Determines whether full SQL strings are returned when they might contain sensitive info
+diff --git a/toolkit/components/glean/src/init/mod.rs b/toolkit/components/glean/src/init/mod.rs
+index 8ebf827d56..cc4e0d5fbe 100644
+--- a/toolkit/components/glean/src/init/mod.rs
++++ b/toolkit/components/glean/src/init/mod.rs
+@@ -41,14 +41,16 @@ pub extern "C" fn fog_init(
+     app_id_override: &nsACString,
+     disable_internal_pings: bool,
+ ) -> nsresult {
+-    let upload_enabled = static_prefs::pref!("datareporting.healthreport.uploadEnabled");
+-    let recording_enabled = static_prefs::pref!("telemetry.fog.test.localhost_port") < 0;
++    // Cypher: Glean upload is permanently disabled. Neither
++    // `datareporting.healthreport.uploadEnabled` nor the test recording pref
++    // can turn it on. The uploader is a no-op that never does network I/O.
++    let upload_enabled = false;
+     let uploader = Some(Box::new(ViaductUploader) as Box<dyn glean::net::PingUploader>);
+ 
+     fog_init_internal(
+         data_path_override,
+         app_id_override,
+-        upload_enabled || recording_enabled,
++        upload_enabled,
+         uploader,
+         // Flipping it around, because no value = defaults to false,
+         // so we take in `disable` but pass on `enable`.
+@@ -71,8 +73,8 @@ pub extern "C" fn fog_init(
+     app_id_override: &nsACString,
+     disable_internal_pings: bool,
+ ) -> nsresult {
+-    // On Android always enable Glean upload.
+-    let upload_enabled = true;
++    // Cypher: Glean upload is permanently disabled.
++    let upload_enabled = false;
+     // Don't set up an uploader.
+     let uploader = None;
+ 
+@@ -159,14 +161,10 @@ fn build_configuration(
+         app_id_override.to_utf8().to_string()
+     };
+ 
+-    let localhost_port = static_prefs::pref!("telemetry.fog.test.localhost_port");
+-    let server = if localhost_port > 0 {
+-        format!("http://localhost:{}", localhost_port)
+-    } else if application_id == "thunderbird.desktop" {
+-        String::from("https://incoming.thunderbird.net")
+-    } else {
+-        String::from("https://incoming.telemetry.mozilla.org")
+-    };
++    // Cypher: there is no telemetry server. Glean falls back to the Mozilla
++    // endpoint when none is given, so pass a name that can never resolve.
++    // (Nothing is uploaded anyway: upload is disabled and the uploader is a no-op.)
++    let server = String::from("http://localhost.invalid");
+ 
+     extern "C" {
+         fn FOG_MaxPingLimit() -> u32;
+@@ -351,9 +349,8 @@ fn fog_test_reset_internal(
+ ) -> Result<(), nsresult> {
+     let (mut conf, client_info) = build_configuration(data_path_override, app_id_override)?;
+ 
+-    let upload_enabled = static_prefs::pref!("datareporting.healthreport.uploadEnabled");
+-    let recording_enabled = static_prefs::pref!("telemetry.fog.test.localhost_port") < 0;
+-    conf.upload_enabled = upload_enabled || recording_enabled;
++    // Cypher: Glean upload is permanently disabled.
++    conf.upload_enabled = false;
+ 
+     // Don't accidentally send "main" pings during tests.
+     conf.use_core_mps = false;
+@@ -376,8 +373,8 @@ fn fog_test_reset_internal(
+ ) -> Result<(), nsresult> {
+     let (mut conf, client_info) = build_configuration(data_path_override, app_id_override)?;
+ 
+-    // On Android always enable Glean upload.
+-    conf.upload_enabled = true;
++    // Cypher: Glean upload is permanently disabled.
++    conf.upload_enabled = false;
+ 
+     // Don't accidentally send "main" pings during tests.
+     conf.use_core_mps = false;
+diff --git a/toolkit/components/glean/src/init/upload_pref.rs b/toolkit/components/glean/src/init/upload_pref.rs
+index b687bad193..aefb69af71 100644
+--- a/toolkit/components/glean/src/init/upload_pref.rs
++++ b/toolkit/components/glean/src/init/upload_pref.rs
+@@ -78,11 +78,10 @@ impl UploadPrefObserver {
+                 || pref_name == "telemetry.fog.test.localhost_port"
+         );
+ 
+-        let upload_enabled = static_prefs::pref!("datareporting.healthreport.uploadEnabled");
++        // Cypher: the value of the upload pref is irrelevant; upload stays disabled.
+         let recording_enabled = static_prefs::pref!("telemetry.fog.test.localhost_port") < 0;
+         log::info!(
+-            "New upload_enabled {}, recording_enabled {}",
+-            upload_enabled,
++            "Upload is permanently disabled, recording_enabled {}",
+             recording_enabled
+         );
+         if RECORDING_ENABLED.load(Ordering::SeqCst) && !recording_enabled {
+@@ -93,7 +92,7 @@ impl UploadPrefObserver {
+             glean::set_collection_enabled(false);
+         }
+         RECORDING_ENABLED.store(recording_enabled, Ordering::SeqCst);
+-        glean::set_collection_enabled(upload_enabled || recording_enabled);
++        glean::set_collection_enabled(false);
+         NS_OK
+     }
+ }
+diff --git a/toolkit/components/glean/src/init/viaduct_uploader.rs b/toolkit/components/glean/src/init/viaduct_uploader.rs
+index e07ff326e0..2844e3f1d6 100644
+--- a/toolkit/components/glean/src/init/viaduct_uploader.rs
++++ b/toolkit/components/glean/src/init/viaduct_uploader.rs
+@@ -2,209 +2,20 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ 
+-use glean::net::{CapablePingUploadRequest, PingUploadRequest, PingUploader, UploadResult};
+-use once_cell::sync::OnceCell;
+-use std::sync::Once;
+-use url::Url;
+-use viaduct::{Request, ViaductError::*};
++use glean::net::{CapablePingUploadRequest, PingUploader, UploadResult};
+ 
+-extern "C" {
+-    fn FOG_TooLateToSend() -> bool;
+-}
+-
+-/// An uploader that uses [Viaduct](https://github.com/mozilla/application-services/tree/main/components/viaduct).
++/// Cypher: the Glean uploader is permanently disabled.
++///
++/// The type and its name are kept so that the rest of FOG is unchanged, but it
++/// never opens a connection. Every request is answered with an unrecoverable
++/// failure so that Glean drops the ping instead of retrying it.
+ #[derive(Debug)]
+ pub(crate) struct ViaductUploader;
+ 
+ impl PingUploader for ViaductUploader {
+-    /// Uploads a ping to a server.
+-    ///
+-    /// # Arguments
+-    ///
+-    /// * `upload_request` - the ping and its metadata to upload.
+-    fn upload(&self, upload_request: CapablePingUploadRequest) -> UploadResult {
+-        let mut requires_ohttp = false;
+-        let upload_request = match upload_request.capable(|capabilities| {
+-            requires_ohttp = capabilities == ["ohttp"];
+-            capabilities.is_empty() || requires_ohttp
+-        }) {
+-            Some(req) => req,
+-            None => return UploadResult::incapable(),
+-        };
+-        log::trace!("FOG Ping Uploader uploading to {}", upload_request.url);
+-
+-        // SAFETY NOTE: Safe because it returns a primitive by value.
+-        if unsafe { FOG_TooLateToSend() } {
+-            log::trace!("Attempted to send ping too late into shutdown.");
+-            return UploadResult::done();
+-        }
+-
+-        let debug_tagged = upload_request
+-            .headers
+-            .iter()
+-            .any(|(name, _)| name == "X-Debug-ID");
+-        let localhost_port = static_prefs::pref!("telemetry.fog.test.localhost_port");
+-        if localhost_port < 0
+-            || (localhost_port == 0 && !debug_tagged && cfg!(feature = "disable_upload"))
+-        {
+-            log::info!("FOG Ping uploader faking success");
+-            return UploadResult::http_status(200);
+-        }
+-
+-        // Localhost-destined pings are sent without OHTTP,
+-        // even if configured to use OHTTP.
+-        let result =
+-            if localhost_port == 0 && requires_ohttp && should_ohttp_upload(&upload_request) {
+-                ohttp_upload(upload_request)
+-            } else {
+-                viaduct_upload(upload_request)
+-            };
+-
+-        log::trace!(
+-            "FOG Ping Uploader completed uploading (Result {:?})",
+-            result
+-        );
+-
+-        match result {
+-            Ok(result) => result,
+-            Err(ViaductUploaderError::Viaduct(ve)) => match ve {
+-                NonTlsUrl
+-                | UrlError(_)
+-                | BackendAlreadyInitialized
+-                | OhttpNotSupported
+-                | OhttpChannelNotConfigured(_) => UploadResult::unrecoverable_failure(),
+-                RequestHeaderError(_)
+-                | BackendError(_)
+-                | NetworkError(_)
+-                | BackendNotInitialized
+-                | SetBackendError
+-                | OhttpConfigFetchFailed(_)
+-                | OhttpRequestError(_)
+-                | OhttpResponseError(_) => UploadResult::recoverable_failure(),
+-            },
+-            Err(
+-                ViaductUploaderError::Bhttp(_)
+-                | ViaductUploaderError::Ohttp(_)
+-                | ViaductUploaderError::Fatal,
+-            ) => UploadResult::unrecoverable_failure(),
+-        }
+-    }
+-}
+-
+-fn viaduct_upload(upload_request: PingUploadRequest) -> Result<UploadResult, ViaductUploaderError> {
+-    let parsed_url = Url::parse(&upload_request.url)?;
+-
+-    log::info!("FOG viaduct uploader uploading to {:?}", parsed_url);
+-
+-    let mut req = Request::post(parsed_url.clone()).body(upload_request.body);
+-    for (header_key, header_value) in &upload_request.headers {
+-        req = req.header(header_key.to_owned(), header_value)?;
+-    }
+-
+-    log::trace!("FOG viaduct uploader sending ping to {:?}", parsed_url);
+-    let res = req.send()?;
+-    Ok(UploadResult::http_status(res.status as i32))
+-}
+-
+-fn should_ohttp_upload(upload_request: &PingUploadRequest) -> bool {
+-    !upload_request.body_has_info_sections
+-}
+-
+-fn ohttp_upload(upload_request: PingUploadRequest) -> Result<UploadResult, ViaductUploaderError> {
+-    static CELL: OnceCell<Vec<u8>> = once_cell::sync::OnceCell::new();
+-    let config = CELL.get_or_try_init(|| get_config())?;
+-
+-    let binary_request = bhttp_encode(upload_request)?;
+-
+-    static OHTTP_INIT: Once = Once::new();
+-    OHTTP_INIT.call_once(|| {
+-        ohttp::init();
+-    });
+-
+-    let ohttp_request = ohttp::ClientRequest::from_encoded_config(config)?;
+-    let (capsule, ohttp_response) = ohttp_request.encapsulate(&binary_request)?;
+-
+-    const OHTTP_RELAY_URL: &str = "https://mozilla-ohttp.fastly-edge.com/";
+-    let parsed_relay_url = Url::parse(OHTTP_RELAY_URL)?;
+-
+-    log::trace!("FOG ohttp uploader uploading to {}", parsed_relay_url);
+-
+-    const OHTTP_MESSAGE_CONTENT_TYPE: &str = "message/ohttp-req";
+-    let req = Request::post(parsed_relay_url)
+-        .header(
+-            viaduct::header_names::CONTENT_TYPE,
+-            OHTTP_MESSAGE_CONTENT_TYPE,
+-        )?
+-        .body(capsule);
+-    let res = req.send()?;
+-
+-    if res.status == 200 {
+-        // This just tells us the HTTP went well. Check OHTTP's status.
+-        let binary_response = ohttp_response.decapsulate(&res.body)?;
+-        let mut cursor = std::io::Cursor::new(binary_response);
+-        let bhttp_message = bhttp::Message::read_bhttp(&mut cursor)?;
+-        let res = bhttp_message
+-            .control()
+-            .status()
+-            .ok_or(ViaductUploaderError::Fatal)?;
+-        Ok(UploadResult::http_status(res.code() as i32))
+-    } else {
+-        Ok(UploadResult::http_status(res.status as i32))
+-    }
+-}
+-
+-fn get_config() -> Result<Vec<u8>, ViaductUploaderError> {
+-    const OHTTP_CONFIG_URL: &str =
+-        "https://prod.ohttp-gateway.prod.webservices.mozgcp.net/ohttp-configs";
+-    log::trace!("Getting OHTTP config from {}", OHTTP_CONFIG_URL);
+-    let parsed_config_url = Url::parse(OHTTP_CONFIG_URL)?;
+-    Ok(Request::get(parsed_config_url).send()?.body)
+-}
+-
+-/// Encode the ping upload request in binary HTTP.
+-/// (draft-ietf-httpbis-binary-message)
+-fn bhttp_encode(upload_request: PingUploadRequest) -> Result<Vec<u8>, ViaductUploaderError> {
+-    let parsed_url = Url::parse(&upload_request.url)?;
+-    let mut message = bhttp::Message::request(
+-        "POST".into(),
+-        parsed_url.scheme().into(),
+-        parsed_url
+-            .host_str()
+-            .ok_or(ViaductUploaderError::Fatal)?
+-            .into(),
+-        parsed_url.path().into(),
+-    );
+-
+-    for (k, v) in upload_request.headers {
+-        message.put_header(k, v);
+-    }
+-
+-    message.write_content(upload_request.body);
+-
+-    let mut encoded = vec![];
+-    message.write_bhttp(bhttp::Mode::KnownLength, &mut encoded)?;
+-
+-    Ok(encoded)
+-}
+-
+-/// Unioned error across upload backends.
+-#[derive(Debug, thiserror::Error)]
+-enum ViaductUploaderError {
+-    #[error("bhttp::Error {0}")]
+-    Bhttp(#[from] bhttp::Error),
+-
+-    #[error("ohttp::Error {0}")]
+-    Ohttp(#[from] ohttp::Error),
+-
+-    #[error("viaduct::ViaductError {0}")]
+-    Viaduct(#[from] viaduct::ViaductError),
+-
+-    #[error("Fatal upload error")]
+-    Fatal,
+-}
+-
+-impl From<url::ParseError> for ViaductUploaderError {
+-    fn from(e: url::ParseError) -> Self {
+-        ViaductUploaderError::Viaduct(viaduct::ViaductError::from(e))
++    /// Drops the ping. No network I/O is performed.
++    fn upload(&self, _upload_request: CapablePingUploadRequest) -> UploadResult {
++        log::trace!("FOG Ping Uploader: upload is permanently disabled, dropping ping.");
++        UploadResult::unrecoverable_failure()
+     }
+ }
+diff --git a/toolkit/components/telemetry/app/TelemetrySend.sys.mjs b/toolkit/components/telemetry/app/TelemetrySend.sys.mjs
+index 81dd0bd7c2..34c6b44e74 100644
+--- a/toolkit/components/telemetry/app/TelemetrySend.sys.mjs
++++ b/toolkit/components/telemetry/app/TelemetrySend.sys.mjs
+@@ -29,7 +29,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+ });
+ 
+ const Utils = TelemetryUtils;
+-const PREF_TELEMETRY_ENABLED = "toolkit.telemetry.enabled";
+ 
+ const LOGGER_NAME = "Toolkit.Telemetry";
+ const LOGGER_PREFIX = "TelemetrySend::";
+@@ -42,13 +41,6 @@ const TOPIC_QUIT_APPLICATION_FORCED = "quit-application-forced";
+ const PREF_CHANGED_TOPIC = "nsPref:changed";
+ const TOPIC_PROFILE_CHANGE_NET_TEARDOWN = "profile-change-net-teardown";
+ 
+-// Whether the FHR/Telemetry unification features are enabled.
+-// Changing this pref requires a restart.
+-const IS_UNIFIED_TELEMETRY = Services.prefs.getBoolPref(
+-  TelemetryUtils.Preferences.Unified,
+-  false
+-);
+-
+ const MS_IN_A_MINUTE = 60 * 1000;
+ 
+ const PING_TYPE_DELETION_REQUEST = "deletion-request";
+@@ -199,45 +191,10 @@ export function gzipCompressString(string) {
+   return observer.buffer;
+ }
+ 
+-const STANDALONE_PING_TIMEOUT = 30 * 1000; // 30 seconds
+-
+ export function sendStandalonePing(endpoint, payload, extraHeaders = {}) {
+-  return new Promise((resolve, reject) => {
+-    let request = new ServiceRequest({ mozAnon: true });
+-    request.mozBackgroundRequest = true;
+-    request.timeout = STANDALONE_PING_TIMEOUT;
+-
+-    request.open("POST", endpoint, true);
+-    request.overrideMimeType("text/plain");
+-    request.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+-    request.setRequestHeader("Content-Encoding", "gzip");
+-    request.setRequestHeader("Date", new Date().toUTCString());
+-    for (let header in extraHeaders) {
+-      request.setRequestHeader(header, extraHeaders[header]);
+-    }
+-
+-    request.onload = event => {
+-      if (request.status !== 200) {
+-        reject(event);
+-      } else {
+-        resolve(event);
+-      }
+-    };
+-    request.onerror = reject;
+-    request.onabort = reject;
+-    request.ontimeout = reject;
+-
+-    let payloadStream = Cc[
+-      "@mozilla.org/io/string-input-stream;1"
+-    ].createInstance(Ci.nsIStringInputStream);
+-
+-    const utf8Payload = new TextEncoder().encode(payload);
+-
+-    payloadStream.setByteStringData(
+-      gzipCompressString(arrayToString(utf8Payload))
+-    );
+-    request.sendInputStream(payloadStream);
+-  });
++  // Cypher: telemetry sending is removed. The ping is dropped without any
++  // network request; resolve so that callers keep working.
++  return Promise.resolve();
+ }
+ 
+ export var TelemetrySend = {
+@@ -808,10 +765,8 @@ export var TelemetrySendImpl = {
+       this._observerRegistered = true;
+     }
+ 
+-    this._server = Services.prefs.getStringPref(
+-      TelemetryUtils.Preferences.Server,
+-      undefined
+-    );
++    // Cypher: toolkit.telemetry.server is no longer read; there is no server.
++    this._server = "";
+     this._sendingEnabled = true;
+ 
+     // Annotate crash reports so that crash pings are sent correctly and listen
+@@ -854,12 +809,7 @@ export var TelemetrySendImpl = {
+ 
+         let clientId = ClientID.getCachedClientID();
+         let profileGroupId = ClientID.getCachedProfileGroupID();
+-        let server =
+-          this._server ||
+-          Services.prefs.getStringPref(
+-            TelemetryUtils.Preferences.Server,
+-            undefined
+-          );
++        let server = this._server;
+ 
+         if (
+           !this.sendingEnabled() ||
+@@ -1119,8 +1069,8 @@ export var TelemetrySendImpl = {
+    * Only used in tests.
+    */
+   setServer(server) {
+-    this._log.trace("setServer", server);
+-    this._server = server;
++    // Cypher: there is no telemetry server; the URL is ignored.
++    this._log.trace("setServer ignored");
+   },
+ 
+   /**
+@@ -1336,68 +1286,10 @@ export var TelemetrySendImpl = {
+   },
+ 
+   _doPingRequest(ping, id, url, options, errorHandler, onloadHandler) {
+-    // Don't send cookies with these requests.
+-    let request = new ServiceRequest({ mozAnon: true });
+-    request.mozBackgroundRequest = true;
+-    request.timeout = Policy.pingSubmissionTimeout();
+-
+-    request.open("POST", url, options);
+-    request.overrideMimeType("text/plain");
+-    request.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+-    request.setRequestHeader("Date", Policy.now().toUTCString());
+-    request.setRequestHeader("Content-Encoding", "gzip");
+-    request.onerror = errorHandler;
+-    request.ontimeout = errorHandler;
+-    request.onabort = errorHandler;
+-    request.onload = onloadHandler;
+-    this._pendingPingRequests.set(id, request);
+-
+-    let startTime = Utils.monotonicNow();
+-
+-    // If that's a legacy ping format, just send its payload.
+-    let networkPayload = isV4PingFormat(ping) ? ping : ping.payload;
+-
+-    const utf8Payload = new TextEncoder().encode(
+-      JSON.stringify(networkPayload)
+-    );
+-
+-    Glean.telemetry.stringify.accumulateSingleSample(
+-      Utils.monotonicNow() - startTime
+-    );
+-
+-    let payloadStream = Cc[
+-      "@mozilla.org/io/string-input-stream;1"
+-    ].createInstance(Ci.nsIStringInputStream);
+-    startTime = Utils.monotonicNow();
+-    const compressedPing = Policy.gzipCompressString(
+-      arrayToString(utf8Payload)
+-    );
+-    payloadStream.setByteStringData(compressedPing);
+-
+-    // Check the size and drop pings which are too big.
+-    const compressedPingSizeBytes = compressedPing.length;
+-    if (compressedPingSizeBytes > lazy.TelemetryStorage.MAXIMUM_PING_SIZE) {
+-      this._log.error(
+-        "_doPing - submitted ping exceeds the size limit, size: " +
+-          compressedPingSizeBytes
+-      );
+-      Glean.telemetry.pingSizeExceededSend.add(1);
+-      Glean.telemetry.discardedSendPingsSize.accumulate(
+-        Math.floor(compressedPingSizeBytes / 1024 / 1024)
+-      );
+-      // We don't need to call |request.abort()| as it was not sent yet.
+-      this._pendingPingRequests.delete(id);
+-
+-      lazy.TelemetryHealthPing.recordDiscardedPing(ping.type);
+-      return { promise: lazy.TelemetryStorage.removePendingPing(id) };
+-    }
+-
+-    Glean.telemetry.compress.accumulateSingleSample(
+-      Utils.monotonicNow() - startTime
+-    );
+-    request.sendInputStream(payloadStream);
+-
+-    return { payloadStream };
++    // Cypher: telemetry sending is removed. No request is ever created; the
++    // ping is dropped (and removed from disk if it was persisted).
++    this._log.trace("_doPingRequest - sending is disabled, dropping " + id);
++    return { promise: lazy.TelemetryStorage.removePendingPing(id) };
+   },
+ 
+   _doPing(ping, id, isPersisted) {
+@@ -1602,30 +1494,9 @@ export var TelemetrySendImpl = {
+    * @return {boolean} True if pings can be send to the servers, false otherwise.
+    */
+   sendingEnabled(ping = null) {
+-    // We only send pings from official builds, but allow overriding this for tests.
+-    if (
+-      !Services.telemetry.isOfficialTelemetry &&
+-      !this._testMode &&
+-      !this._overrideOfficialCheck
+-    ) {
+-      return false;
+-    }
+-
+-    // With unified Telemetry, the FHR upload setting controls whether we can send pings.
+-    // The Telemetry pref enables sending extended data sets instead.
+-    if (IS_UNIFIED_TELEMETRY) {
+-      // "deletion-request" pings are sent once even if the upload is disabled.
+-      if (ping && isDeletionRequestPing(ping)) {
+-        return true;
+-      }
+-      return Services.prefs.getBoolPref(
+-        TelemetryUtils.Preferences.FhrUploadEnabled,
+-        false
+-      );
+-    }
+-
+-    // Without unified Telemetry, the Telemetry enabled pref controls ping sending.
+-    return Services.prefs.getBoolPref(PREF_TELEMETRY_ENABLED, false) === true;
++    // Cypher: telemetry sending is removed. Pings are never sent, whatever
++    // the prefs say (this includes "deletion-request" pings).
++    return false;
+   },
+ 
+   /**
+@@ -1692,46 +1563,7 @@ export var TelemetrySendImpl = {
+   },
+ 
+   runPingSender(pings, observer) {
+-    if (AppConstants.platform === "android") {
+-      throw Components.Exception("", Cr.NS_ERROR_NOT_IMPLEMENTED);
+-    }
+-
+-    let suppressPingsender = Services.prefs.getBoolPref(
+-      "toolkit.telemetry.testing.suppressPingsender",
+-      false
+-    );
+-    if (suppressPingsender) {
+-      this._log.trace("Silently skipping pingsender call in automation");
+-      return;
+-    }
+-
+-    // By default, invoke `pingsender[.exe] URL path ...`.
+-    let exeName =
+-      AppConstants.platform === "win" ? "pingsender.exe" : "pingsender";
+-    let params = [];
+-
+-    if (lazy.NimbusFeatures.pingsender.getVariable("backgroundTaskEnabled")) {
+-      // If using pingsender background task, invoke `firefox[.exe] --backgroundtask pingsender URL path ...`.
+-      exeName =
+-        AppConstants.MOZ_APP_NAME +
+-        (AppConstants.platform === "win" ? ".exe" : "");
+-      params = ["--backgroundtask", "pingsender"];
+-    }
+-
+-    this._log.info(
+-      `Invoking '${exeName}${params.length ? " " + params.join(" ") : ""} ...'`
+-    );
+-
+-    let exe = Services.dirsvc.get("GreBinD", Ci.nsIFile);
+-    exe.append(exeName);
+-
+-    params.push(...pings.flatMap(ping => [ping.url, ping.path]));
+-    let process = Cc["@mozilla.org/process/util;1"].createInstance(
+-      Ci.nsIProcess
+-    );
+-    process.init(exe);
+-    process.startHidden = true;
+-    process.noShell = true;
+-    process.runAsync(params, params.length, observer);
++    // Cypher: the pingsender is never spawned; pings are dropped.
++    this._log.trace("runPingSender - sending is disabled, ignoring pings");
+   },
+ };
+diff --git a/toolkit/components/telemetry/pings/BackgroundTask_pingsender.sys.mjs b/toolkit/components/telemetry/pings/BackgroundTask_pingsender.sys.mjs
+index 89915ba3c3..aba6e27f82 100644
+--- a/toolkit/components/telemetry/pings/BackgroundTask_pingsender.sys.mjs
++++ b/toolkit/components/telemetry/pings/BackgroundTask_pingsender.sys.mjs
+@@ -20,7 +20,7 @@ export async function runBackgroundTask(commandLine) {
+ // unrelated malware running on the same system. It's unclear whether a gecko-
+ // based pingsender would be similarly desirable for that use-case, but it's
+ // easy enough to implement an allowlist here as well.
+-const ALLOWED_ENDPOINTS = ["localhost", "incoming.telemetry.mozilla.org"];
++const ALLOWED_ENDPOINTS = ["localhost"];
+ 
+ async function sendPing(endpoint, path) {
+   console.log(`pingsender: sending ${path} to ${endpoint}`);
+diff --git a/toolkit/components/telemetry/pings/CoveragePing.sys.mjs b/toolkit/components/telemetry/pings/CoveragePing.sys.mjs
+index a41d7dcc7b..2a0da497c8 100644
+--- a/toolkit/components/telemetry/pings/CoveragePing.sys.mjs
++++ b/toolkit/components/telemetry/pings/CoveragePing.sys.mjs
+@@ -2,153 +2,12 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+-import { Log } from "resource://gre/modules/Log.sys.mjs";
+-
+-const lazy = {};
+-
+-ChromeUtils.defineESModuleGetters(lazy, {
+-  CommonUtils: "resource://services-common/utils.sys.mjs",
+-  ServiceRequest: "resource://gre/modules/ServiceRequest.sys.mjs",
+-  UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
+-});
+-
+-const COVERAGE_VERSION = "2";
+-
+-const COVERAGE_ENABLED_PREF = "toolkit.coverage.enabled";
+-const LOG_LEVEL_PREF = "toolkit.coverage.log-level";
+-const OPT_OUT_PREF = "toolkit.coverage.opt-out";
+-const ALREADY_RUN_PREF = `toolkit.coverage.already-run.v${COVERAGE_VERSION}`;
+-const COVERAGE_UUID_PREF = `toolkit.coverage.uuid.v${COVERAGE_VERSION}`;
+-const TELEMETRY_ENABLED_PREF = "datareporting.healthreport.uploadEnabled";
+-const REPORTING_ENDPOINT_BASE_PREF = `toolkit.coverage.endpoint.base`;
+-const REPORTING_ENDPOINT = "submit/coverage/coverage";
+-const PING_SUBMISSION_TIMEOUT = 30 * 1000; // 30 seconds
+-
+-const log = Log.repository.getLogger("Telemetry::CoveragePing");
+-log.level = Services.prefs.getIntPref(LOG_LEVEL_PREF, Log.Level.Error);
+-log.addAppender(new Log.ConsoleAppender(new Log.BasicFormatter()));
+-
++// Cypher: the coverage ping is removed. Both entry points are kept so that
++// callers keep working, but nothing is collected and no request is made.
+ export var CoveragePing = Object.freeze({
+-  async startup() {
+-    if (!Services.prefs.getBoolPref(COVERAGE_ENABLED_PREF, false)) {
+-      log.debug("coverage not enabled");
+-      return;
+-    }
++  async startup() {},
+ 
+-    if (Services.prefs.getBoolPref(OPT_OUT_PREF, false)) {
+-      log.debug("user has set opt-out pref");
+-      return;
+-    }
+-
+-    if (Services.prefs.getBoolPref(ALREADY_RUN_PREF, false)) {
+-      log.debug("already run on this profile");
+-      return;
+-    }
+-
+-    if (!Services.prefs.getCharPref(REPORTING_ENDPOINT_BASE_PREF, null)) {
+-      log.error("no endpoint base set");
+-      return;
+-    }
+-
+-    try {
+-      await this.reportTelemetrySetting();
+-    } catch (e) {
+-      log.error("unable to upload payload", e);
+-    }
+-  },
+-
+-  // NOTE - this does not use existing Telemetry code or honor Telemetry opt-out prefs,
+-  // by design. It also sends no identifying data like the client ID. See the "coverage ping"
+-  // documentation for details.
+   reportTelemetrySetting() {
+-    const enabled = Services.prefs.getBoolPref(TELEMETRY_ENABLED_PREF, false);
+-
+-    const payload = {
+-      appVersion: Services.appinfo.version,
+-      appUpdateChannel: lazy.UpdateUtils.getUpdateChannel(false),
+-      osName: Services.sysinfo.getProperty("name"),
+-      osVersion: Services.sysinfo.getProperty("version"),
+-      telemetryEnabled: enabled,
+-    };
+-
+-    let cachedUuid = Services.prefs.getCharPref(COVERAGE_UUID_PREF, null);
+-    if (!cachedUuid) {
+-      // Totally random UUID, just for detecting duplicates.
+-      cachedUuid = lazy.CommonUtils.generateUUID();
+-      Services.prefs.setCharPref(COVERAGE_UUID_PREF, cachedUuid);
+-    }
+-
+-    let reportingEndpointBase = Services.prefs.getCharPref(
+-      REPORTING_ENDPOINT_BASE_PREF,
+-      null
+-    );
+-
+-    let endpoint = `${reportingEndpointBase}/${REPORTING_ENDPOINT}/${COVERAGE_VERSION}/${cachedUuid}`;
+-
+-    log.debug(`putting to endpoint ${endpoint} with payload:`, payload);
+-
+-    let deferred = Promise.withResolvers();
+-
+-    let request = new lazy.ServiceRequest({ mozAnon: true });
+-    request.mozBackgroundRequest = true;
+-    request.timeout = PING_SUBMISSION_TIMEOUT;
+-
+-    request.open("PUT", endpoint, true);
+-    request.overrideMimeType("text/plain");
+-    request.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+-    request.setRequestHeader("Date", new Date().toUTCString());
+-
+-    let errorhandler = event => {
+-      let failure = event.type;
+-      log.error(`error making request to ${endpoint}: ${failure}`);
+-      deferred.reject(event);
+-    };
+-
+-    request.onerror = errorhandler;
+-    request.ontimeout = errorhandler;
+-    request.onabort = errorhandler;
+-
+-    request.onloadend = event => {
+-      let status = request.status;
+-      let statusClass = status - (status % 100);
+-      let success = false;
+-
+-      if (statusClass === 200) {
+-        // We can treat all 2XX as success.
+-        log.info(`successfully submitted, status: ${status}`);
+-        success = true;
+-      } else if (statusClass === 400) {
+-        // 4XX means that something with the request was broken.
+-
+-        // TODO: we should handle this better, but for now we should avoid resubmitting
+-        // broken requests by pretending success.
+-        success = true;
+-        log.error(
+-          `error submitting to ${endpoint}, status: ${status} - ping request broken?`
+-        );
+-      } else if (statusClass === 500) {
+-        // 5XX means there was a server-side error and we should try again later.
+-        log.error(
+-          `error submitting to ${endpoint}, status: ${status} - server error, should retry later`
+-        );
+-      } else {
+-        // We received an unexpected status code.
+-        log.error(
+-          `error submitting to ${endpoint}, status: ${status}, type: ${event.type}`
+-        );
+-      }
+-
+-      if (success) {
+-        Services.prefs.setBoolPref(ALREADY_RUN_PREF, true);
+-        log.debug(`result from PUT: ${request.responseText}`);
+-        deferred.resolve();
+-      } else {
+-        deferred.reject(event);
+-      }
+-    };
+-
+-    request.send(JSON.stringify(payload));
+-
+-    return deferred.promise;
++    return Promise.resolve();
+   },
+ });
+-- 
+2.43.0
+

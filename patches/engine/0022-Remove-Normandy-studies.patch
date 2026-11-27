@@ -1,0 +1,3258 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 20:55:14 -0600
+Subject: [PATCH] Remove Normandy studies
+
+Drop the Normandy startup/quit hooks, about:studies, its ShieldFrame actor,
+the studies settings in Data Collection, the normandyAddonStudy extension API
+and aboutStudies.properties. toolkit/components/normandy keeps only
+do-nothing stubs for modules still imported from outside (served at the same
+resource://normandy/ URLs), a minimal ClientEnvironment (userId for Nimbus
+bucketing), NormandyUtils, the LegacyHeartbeat schema read by the Nimbus
+manifest generator, and metrics.yaml (Nimbus records Glean.normandy events).
+
+---
+ browser/components/BrowserComponents.manifest |    4 -
+ .../components/DesktopActorRegistry.sys.mjs   |   16 -
+ browser/components/about/AboutRedirector.cpp  |    7 -
+ browser/components/about/components.conf      |    3 -
+ .../components/extensions/ext-browser.json    |    6 -
+ browser/components/extensions/jar.mn          |    1 -
+ .../parent/ext-normandyAddonStudy.js          |   84 -
+ browser/components/extensions/schemas/jar.mn  |    1 -
+ .../schemas/normandyAddonStudy.json           |  130 -
+ .../preferences/config/permissions-data.mjs   |   68 -
+ toolkit/components/normandy/Normandy.sys.mjs  |  276 +--
+ .../normandy/NormandyMigrations.sys.mjs       |  125 -
+ .../actions/AddonRollbackAction.sys.mjs       |   82 -
+ .../actions/AddonRolloutAction.sys.mjs        |  218 --
+ .../normandy/actions/BaseAction.sys.mjs       |  306 ---
+ .../normandy/actions/BaseStudyAction.sys.mjs  |   37 -
+ .../actions/BranchedAddonStudyAction.sys.mjs  |  765 ------
+ .../normandy/actions/ConsoleLogAction.sys.mjs |   20 -
+ .../PreferenceExperimentAction.sys.mjs        |  278 ---
+ .../actions/PreferenceRollbackAction.sys.mjs  |   95 -
+ .../actions/PreferenceRolloutAction.sys.mjs   |  254 --
+ .../actions/ShowHeartbeatAction.sys.mjs       |  309 ---
+ .../normandy/actions/schemas/README.md        |   13 -
+ .../normandy/actions/schemas/export_json.js   |   18 -
+ .../normandy/actions/schemas/index.sys.mjs    |  472 ----
+ .../normandy/actions/schemas/package.json     |   11 -
+ .../normandy/content/AboutPages.sys.mjs       |  202 --
+ .../normandy/content/ShieldFrameChild.sys.mjs |  169 --
+ .../content/ShieldFrameParent.sys.mjs         |   50 -
+ .../content/about-studies/about-studies.css   |  176 --
+ .../content/about-studies/about-studies.html  |   36 -
+ .../content/about-studies/about-studies.js    |  562 -----
+ .../normandy/docs/data-collection.rst         |  276 ---
+ .../normandy/docs/execution-model.rst         |   95 -
+ toolkit/components/normandy/docs/index.rst    |   30 -
+ toolkit/components/normandy/docs/services.rst |   22 -
+ .../normandy/docs/suitabilities.rst           |   73 -
+ toolkit/components/normandy/jar.mn            |   12 +-
+ .../normandy/lib/ActionsManager.sys.mjs       |   95 -
+ .../normandy/lib/AddonRollouts.sys.mjs        |  216 --
+ .../normandy/lib/AddonStudies.sys.mjs         |  491 +---
+ .../normandy/lib/CleanupManager.sys.mjs       |   64 +-
+ .../normandy/lib/ClientEnvironment.sys.mjs    |  116 +-
+ .../normandy/lib/EventEmitter.sys.mjs         |   59 -
+ .../components/normandy/lib/Heartbeat.sys.mjs |  392 ---
+ .../normandy/lib/LegacyHeartbeat.sys.mjs      |   34 -
+ .../normandy/lib/LogManager.sys.mjs           |   36 -
+ .../normandy/lib/NormandyAddonManager.sys.mjs |  111 -
+ .../normandy/lib/NormandyApi.sys.mjs          |  157 --
+ .../lib/PreferenceExperiments.sys.mjs         | 1064 +-------
+ .../normandy/lib/PreferenceRollouts.sys.mjs   |  350 +--
+ .../normandy/lib/RecipeRunner.sys.mjs         |  601 -----
+ .../normandy/lib/ShieldPreferences.sys.mjs    |   78 -
+ .../components/normandy/lib/Storage.sys.mjs   |   92 -
+ .../normandy/lib/TelemetryEvents.sys.mjs      |   27 -
+ toolkit/components/normandy/moz.build         |   14 +-
+ .../normandy/skin/shared/Heartbeat.css        |   71 -
+ .../normandy/skin/shared/heartbeat-icon.svg   |   13 -
+ .../components/normandy/test/.eslintrc.mjs    |   11 -
+ .../normandy/test/NormandyTestUtils.sys.mjs   |  345 ---
+ .../normandy/test/browser/action_server.sjs   |   10 -
+ .../addons/normandydriver-a-1.0/manifest.json |   11 -
+ .../addons/normandydriver-a-2.0/manifest.json |   11 -
+ .../addons/normandydriver-b-1.0/manifest.json |   11 -
+ .../normandy/test/browser/browser.toml        |   78 -
+ .../test/browser/browser_ActionsManager.js    |   65 -
+ .../test/browser/browser_AddonRollouts.js     |  141 --
+ .../test/browser/browser_AddonStudies.js      |  293 ---
+ .../test/browser/browser_BaseAction.js        |  220 --
+ .../test/browser/browser_CleanupManager.js    |   26 -
+ .../test/browser/browser_ClientEnvironment.js |  279 ---
+ .../test/browser/browser_EventEmitter.js      |  110 -
+ .../test/browser/browser_Heartbeat.js         |  293 ---
+ .../test/browser/browser_LegacyHeartbeat.js   |  224 --
+ .../test/browser/browser_LogManager.js        |   30 -
+ .../normandy/test/browser/browser_Normandy.js |  284 ---
+ .../browser/browser_NormandyAddonManager.js   |  189 --
+ .../browser/browser_NormandyMigrations.js     |   55 -
+ .../browser/browser_PreferenceExperiments.js  | 2180 -----------------
+ .../browser/browser_PreferenceRollouts.js     |  288 ---
+ .../test/browser/browser_RecipeRunner.js      |  638 -----
+ .../test/browser/browser_ShieldPreferences.js |   91 -
+ .../normandy/test/browser/browser_Storage.js  |   43 -
+ .../test/browser/browser_about_preferences.js |  155 --
+ .../test/browser/browser_about_studies.js     | 1058 --------
+ .../browser_actions_AddonRollbackAction.js    |  236 --
+ .../browser_actions_AddonRolloutAction.js     |  512 ----
+ ...rowser_actions_BranchedAddonStudyAction.js | 1643 -------------
+ .../browser_actions_ConsoleLogAction.js       |   48 -
+ ...wser_actions_PreferenceExperimentAction.js |  883 -------
+ ...rowser_actions_PreferenceRollbackAction.js |  339 ---
+ ...browser_actions_PreferenceRolloutAction.js |  700 ------
+ .../browser_actions_ShowHeartbeatAction.js    |  356 ---
+ .../components/normandy/test/browser/head.js  |  642 -----
+ .../normandy/test/browser/moz.build           |   23 -
+ .../components/normandy/test/create_xpi.py    |   12 -
+ .../normandy/test/unit/cookie_server.sjs      |   12 -
+ .../normandy/test/unit/echo_server.sjs        |   21 -
+ .../components/normandy/test/unit/head_xpc.js |    5 -
+ .../api/v1/index.json                         |    4 -
+ .../api/v1/recipe/signed/index.json           |   24 -
+ ...t-signature.mozilla.org-20210705.dev.chain |  123 -
+ .../api/v1/classify_client/index.json         |    4 -
+ .../mock_api/api/v1/extension/1/index.json    |    9 -
+ .../unit/mock_api/api/v1/extension/index.json |    0
+ .../test/unit/mock_api/api/v1/index.json      |    5 -
+ .../mock_api/api/v1/recipe/signed/index.json  |   24 -
+ ...t-signature.mozilla.org-20210705.dev.chain |  123 -
+ .../normandy/test/unit/query_server.sjs       |   34 -
+ .../normandy/test/unit/test_Normandy.js       |   92 -
+ .../normandy/test/unit/test_NormandyApi.js    |  251 --
+ .../normandy/test/unit/test_RecipeRunner.js   |   37 -
+ .../normandy/test/unit/test_addon_unenroll.js |  302 ---
+ .../components/normandy/test/unit/utils.js    |  135 -
+ .../normandy/test/unit/xpcshell.toml          |   23 -
+ .../normandy/vendor/LICENSE_THIRDPARTY        |  139 --
+ .../components/normandy/vendor/classnames.js  |    1 -
+ .../chrome/global/aboutStudies.properties     |   30 -
+ toolkit/locales/jar.mn                        |    1 -
+ 119 files changed, 98 insertions(+), 23217 deletions(-)
+ delete mode 100644 browser/components/extensions/parent/ext-normandyAddonStudy.js
+ delete mode 100644 browser/components/extensions/schemas/normandyAddonStudy.json
+ delete mode 100644 toolkit/components/normandy/NormandyMigrations.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/AddonRollbackAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/AddonRolloutAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/BaseAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/BaseStudyAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/BranchedAddonStudyAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/ConsoleLogAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/PreferenceExperimentAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/PreferenceRollbackAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/PreferenceRolloutAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/ShowHeartbeatAction.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/schemas/README.md
+ delete mode 100644 toolkit/components/normandy/actions/schemas/export_json.js
+ delete mode 100644 toolkit/components/normandy/actions/schemas/index.sys.mjs
+ delete mode 100644 toolkit/components/normandy/actions/schemas/package.json
+ delete mode 100644 toolkit/components/normandy/content/AboutPages.sys.mjs
+ delete mode 100644 toolkit/components/normandy/content/ShieldFrameChild.sys.mjs
+ delete mode 100644 toolkit/components/normandy/content/ShieldFrameParent.sys.mjs
+ delete mode 100644 toolkit/components/normandy/content/about-studies/about-studies.css
+ delete mode 100644 toolkit/components/normandy/content/about-studies/about-studies.html
+ delete mode 100644 toolkit/components/normandy/content/about-studies/about-studies.js
+ delete mode 100644 toolkit/components/normandy/docs/data-collection.rst
+ delete mode 100644 toolkit/components/normandy/docs/execution-model.rst
+ delete mode 100644 toolkit/components/normandy/docs/index.rst
+ delete mode 100644 toolkit/components/normandy/docs/services.rst
+ delete mode 100644 toolkit/components/normandy/docs/suitabilities.rst
+ delete mode 100644 toolkit/components/normandy/lib/ActionsManager.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/AddonRollouts.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/EventEmitter.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/Heartbeat.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/LegacyHeartbeat.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/LogManager.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/NormandyAddonManager.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/NormandyApi.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/RecipeRunner.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/ShieldPreferences.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/Storage.sys.mjs
+ delete mode 100644 toolkit/components/normandy/lib/TelemetryEvents.sys.mjs
+ delete mode 100644 toolkit/components/normandy/skin/shared/Heartbeat.css
+ delete mode 100644 toolkit/components/normandy/skin/shared/heartbeat-icon.svg
+ delete mode 100644 toolkit/components/normandy/test/.eslintrc.mjs
+ delete mode 100644 toolkit/components/normandy/test/NormandyTestUtils.sys.mjs
+ delete mode 100644 toolkit/components/normandy/test/browser/action_server.sjs
+ delete mode 100644 toolkit/components/normandy/test/browser/addons/normandydriver-a-1.0/manifest.json
+ delete mode 100644 toolkit/components/normandy/test/browser/addons/normandydriver-a-2.0/manifest.json
+ delete mode 100644 toolkit/components/normandy/test/browser/addons/normandydriver-b-1.0/manifest.json
+ delete mode 100644 toolkit/components/normandy/test/browser/browser.toml
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_ActionsManager.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_AddonRollouts.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_AddonStudies.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_BaseAction.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_CleanupManager.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_ClientEnvironment.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_EventEmitter.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_Heartbeat.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_LegacyHeartbeat.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_LogManager.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_Normandy.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_NormandyAddonManager.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_NormandyMigrations.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_PreferenceExperiments.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_PreferenceRollouts.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_RecipeRunner.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_ShieldPreferences.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_Storage.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_about_preferences.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_about_studies.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_actions_AddonRollbackAction.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_actions_AddonRolloutAction.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_actions_BranchedAddonStudyAction.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_actions_ConsoleLogAction.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_actions_PreferenceExperimentAction.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_actions_PreferenceRollbackAction.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_actions_PreferenceRolloutAction.js
+ delete mode 100644 toolkit/components/normandy/test/browser/browser_actions_ShowHeartbeatAction.js
+ delete mode 100644 toolkit/components/normandy/test/browser/head.js
+ delete mode 100644 toolkit/components/normandy/test/browser/moz.build
+ delete mode 100644 toolkit/components/normandy/test/create_xpi.py
+ delete mode 100644 toolkit/components/normandy/test/unit/cookie_server.sjs
+ delete mode 100644 toolkit/components/normandy/test/unit/echo_server.sjs
+ delete mode 100644 toolkit/components/normandy/test/unit/head_xpc.js
+ delete mode 100644 toolkit/components/normandy/test/unit/invalid_recipe_signature_api/api/v1/index.json
+ delete mode 100644 toolkit/components/normandy/test/unit/invalid_recipe_signature_api/api/v1/recipe/signed/index.json
+ delete mode 100644 toolkit/components/normandy/test/unit/invalid_recipe_signature_api/normandy.content-signature.mozilla.org-20210705.dev.chain
+ delete mode 100644 toolkit/components/normandy/test/unit/mock_api/api/v1/classify_client/index.json
+ delete mode 100644 toolkit/components/normandy/test/unit/mock_api/api/v1/extension/1/index.json
+ delete mode 100644 toolkit/components/normandy/test/unit/mock_api/api/v1/extension/index.json
+ delete mode 100644 toolkit/components/normandy/test/unit/mock_api/api/v1/index.json
+ delete mode 100644 toolkit/components/normandy/test/unit/mock_api/api/v1/recipe/signed/index.json
+ delete mode 100644 toolkit/components/normandy/test/unit/mock_api/normandy.content-signature.mozilla.org-20210705.dev.chain
+ delete mode 100644 toolkit/components/normandy/test/unit/query_server.sjs
+ delete mode 100644 toolkit/components/normandy/test/unit/test_Normandy.js
+ delete mode 100644 toolkit/components/normandy/test/unit/test_NormandyApi.js
+ delete mode 100644 toolkit/components/normandy/test/unit/test_RecipeRunner.js
+ delete mode 100644 toolkit/components/normandy/test/unit/test_addon_unenroll.js
+ delete mode 100644 toolkit/components/normandy/test/unit/utils.js
+ delete mode 100644 toolkit/components/normandy/test/unit/xpcshell.toml
+ delete mode 100644 toolkit/components/normandy/vendor/LICENSE_THIRDPARTY
+ delete mode 100644 toolkit/components/normandy/vendor/classnames.js
+ delete mode 100644 toolkit/locales/en-US/chrome/global/aboutStudies.properties
+
+diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
+index 5bf2d3f4b0..9feb1ac694 100644
+--- a/browser/components/BrowserComponents.manifest
++++ b/browser/components/BrowserComponents.manifest
+@@ -14,9 +14,6 @@ category first-startup-new-profile resource:///modules/AboutNewTabResourceMappin
+ # Browser global components initializing before UI startup
+ category browser-before-ui-startup resource:///modules/sessionstore/SessionStore.sys.mjs SessionStore.init
+ category browser-before-ui-startup resource:///modules/BuiltInThemes.sys.mjs BuiltInThemes.maybeInstallActiveBuiltInTheme
+-#ifdef MOZ_NORMANDY
+-category browser-before-ui-startup resource://normandy/Normandy.sys.mjs Normandy.init
+-#endif
+ category browser-before-ui-startup moz-src:///browser/components/privatebrowsing/ResetPBMPanel.sys.mjs ResetPBMPanel.init
+ category browser-before-ui-startup resource:///modules/AboutHomeStartupCache.sys.mjs AboutHomeStartupCache.init
+ category browser-before-ui-startup resource:///modules/AccountsGlue.sys.mjs AccountsGlue.init
+@@ -149,7 +146,6 @@ category browser-quit-application-granted moz-src:///browser/components/places/I
+ category browser-quit-application-granted moz-src:///browser/components/pagedata/PageDataService.sys.mjs PageDataService.uninit
+ category browser-quit-application-granted resource://gre/modules/PageThumbs.sys.mjs PageThumbs.uninit
+ category browser-quit-application-granted resource://gre/modules/NewTabUtils.sys.mjs NewTabUtils.uninit
+-category browser-quit-application-granted resource://normandy/Normandy.sys.mjs Normandy.uninit
+ category browser-quit-application-granted resource://gre/modules/RFPHelper.sys.mjs RFPHelper.uninit
+ category browser-quit-application-granted moz-src:///browser/components/search/SERPCategorization.sys.mjs SERPCategorization.uninit
+ category browser-quit-application-granted moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs SearchSERPTelemetry.uninit
+diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
+index 44b3b30897..9d04e2fa3e 100644
+--- a/browser/components/DesktopActorRegistry.sys.mjs
++++ b/browser/components/DesktopActorRegistry.sys.mjs
+@@ -601,22 +601,6 @@ let JSWINDOWACTORS = {
+     matches: ["https://*/*"],
+   },
+ 
+-  ShieldFrame: {
+-    parent: {
+-      esModuleURI: "resource://normandy-content/ShieldFrameParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource://normandy-content/ShieldFrameChild.sys.mjs",
+-      events: {
+-        pageshow: {},
+-        pagehide: {},
+-        ShieldPageEvent: { wantUntrusted: true },
+-      },
+-    },
+-    matches: ["about:studies*"],
+-    remoteTypes: ["privilegedabout"],
+-  },
+-
+   SpeechDispatcher: {
+     parent: {
+       esModuleURI: "resource:///actors/SpeechDispatcherParent.sys.mjs",
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+index 1c217602d6..e850623f05 100644
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -120,13 +120,6 @@ static const RedirEntry kRedirMap[] = {
+          nsIAboutModule::URI_MUST_LOAD_IN_CHILD | nsIAboutModule::ALLOW_SCRIPT |
+          nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+          nsIAboutModule::IS_SECURE_CHROME_UI},
+-#ifdef MOZ_NORMANDY
+-    {"studies", "resource://normandy-content/about-studies/about-studies.html",
+-     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
+-         nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+-         nsIAboutModule::URI_MUST_LOAD_IN_CHILD |
+-         nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT},
+-#endif
+ #ifdef MOZ_SELECTABLE_PROFILES
+     {"profilemanager", "chrome://browser/content/profiles/profiles.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
+diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
+index da19d2d051..3dc2a618e6 100644
+--- a/browser/components/about/components.conf
++++ b/browser/components/about/components.conf
+@@ -28,9 +28,6 @@ pages = [
+     'welcomeback',
+ ]
+ 
+-if buildconfig.substs.get('MOZ_NORMANDY'):
+-    pages += ['studies']
+-
+ if buildconfig.substs.get('MOZ_SELECTABLE_PROFILES'):
+     pages += [
+         'deleteprofile',
+diff --git a/browser/components/extensions/ext-browser.json b/browser/components/extensions/ext-browser.json
+index d5f3e0a500..aff3841d57 100644
+--- a/browser/components/extensions/ext-browser.json
++++ b/browser/components/extensions/ext-browser.json
+@@ -106,12 +106,6 @@
+     "permissions": ["menus", "contextMenus"],
+     "paths": [["contextMenus"], ["menus"], ["menusInternal"]]
+   },
+-  "normandyAddonStudy": {
+-    "url": "chrome://browser/content/parent/ext-normandyAddonStudy.js",
+-    "schema": "chrome://browser/content/schemas/normandyAddonStudy.json",
+-    "scopes": ["addon_parent", "content_parent", "devtools_parent"],
+-    "paths": [["normandyAddonStudy"]]
+-  },
+   "omnibox": {
+     "url": "chrome://browser/content/parent/ext-omnibox.js",
+     "schema": "chrome://browser/content/schemas/omnibox.json",
+diff --git a/browser/components/extensions/jar.mn b/browser/components/extensions/jar.mn
+index 1bb336b45b..f4f14bee52 100644
+--- a/browser/components/extensions/jar.mn
++++ b/browser/components/extensions/jar.mn
+@@ -18,7 +18,6 @@ browser.jar:
+     content/browser/parent/ext-find.js (parent/ext-find.js)
+     content/browser/parent/ext-history.js (parent/ext-history.js)
+     content/browser/parent/ext-menus.js (parent/ext-menus.js)
+-    content/browser/parent/ext-normandyAddonStudy.js (parent/ext-normandyAddonStudy.js)
+     content/browser/parent/ext-omnibox.js (parent/ext-omnibox.js)
+     content/browser/parent/ext-pageAction.js (parent/ext-pageAction.js)
+     content/browser/parent/ext-pkcs11.js (parent/ext-pkcs11.js)
+diff --git a/browser/components/extensions/parent/ext-normandyAddonStudy.js b/browser/components/extensions/parent/ext-normandyAddonStudy.js
+deleted file mode 100644
+index 0fcca4c678..0000000000
+diff --git a/browser/components/extensions/schemas/jar.mn b/browser/components/extensions/schemas/jar.mn
+index 12428cda26..0b9ba96c4f 100644
+--- a/browser/components/extensions/schemas/jar.mn
++++ b/browser/components/extensions/schemas/jar.mn
+@@ -14,7 +14,6 @@ browser.jar:
+     content/browser/schemas/history.json
+     content/browser/schemas/menus.json
+     content/browser/schemas/menus_child.json
+-    content/browser/schemas/normandyAddonStudy.json
+     content/browser/schemas/omnibox.json
+     content/browser/schemas/pkcs11.json
+     content/browser/schemas/search.json
+diff --git a/browser/components/extensions/schemas/normandyAddonStudy.json b/browser/components/extensions/schemas/normandyAddonStudy.json
+deleted file mode 100644
+index 61075ab90e..0000000000
+diff --git a/browser/components/preferences/config/permissions-data.mjs b/browser/components/preferences/config/permissions-data.mjs
+index dc5499aebf..098a584a3f 100644
+--- a/browser/components/preferences/config/permissions-data.mjs
++++ b/browser/components/preferences/config/permissions-data.mjs
+@@ -33,8 +33,6 @@ const BACKUP_ENABLED_ON_PROFILES_PREF_NAME =
+   "browser.backup.enabled_on.profiles";
+ const PREF_UPLOAD_ENABLED = "datareporting.healthreport.uploadEnabled";
+ const PREF_ADDON_RECOMMENDATIONS_ENABLED = "browser.discovery.enabled";
+-const PREF_NORMANDY_ENABLED = "app.normandy.enabled";
+-const PREF_OPT_OUT_STUDIES_ENABLED = "app.shield.optoutstudies.enabled";
+ 
+ Preferences.addAll([
+   // Local Network Access
+@@ -55,11 +53,9 @@ Preferences.addAll([
+   // Data Choices tab
+   { id: "browser.crashReports.unsubmittedCheck.autoSubmit2", type: "bool" },
+ 
+-  { id: PREF_NORMANDY_ENABLED, type: "bool" },
+   { id: "nimbus.rollouts.enabled", type: "bool" },
+ 
+   // Preference instances for prefs that we need to monitor while the page is open.
+-  { id: PREF_OPT_OUT_STUDIES_ENABLED, type: "bool" },
+   { id: PREF_ADDON_RECOMMENDATIONS_ENABLED, type: "bool" },
+   { id: PREF_UPLOAD_ENABLED, type: "bool" },
+   { id: "datareporting.usage.uploadEnabled", type: "bool" },
+@@ -366,55 +362,6 @@ Preferences.addSetting({
+     return value && deps.submitHealthReportBox.pref.value;
+   },
+ });
+-Preferences.addSetting({
+-  id: "normandyEnabled",
+-  pref: PREF_NORMANDY_ENABLED,
+-});
+-
+-Preferences.addSetting({
+-  id: "optOutStudiesEnabled",
+-  visible: () => lazy.AppConstants.MOZ_NORMANDY,
+-  pref: PREF_OPT_OUT_STUDIES_ENABLED,
+-  deps: ["submitHealthReportBox", "normandyEnabled"],
+-  disabled: ({ submitHealthReportBox, normandyEnabled }) => {
+-    /**
+-    *  The checkbox should be disabled if any of the below are true. This
+-    prevents the user from changing the value in the box.
+-    * 2. telemetry upload is disabled
+-    * 3. Normandy is disabled
+-    */
+-    const allowedByPolicy = Services.policies.isAllowed("Shield");
+-    return (
+-      !allowedByPolicy || !submitHealthReportBox.value || !normandyEnabled.value
+-    );
+-  },
+-  get: (value, { submitHealthReportBox, normandyEnabled }) => {
+-    /**
+-     * The checkbox should match the value of the preference only if all the below are true:
+-     *
+-     * 1. the policy allows Shield
+-     * 2. telemetry upload is enabled
+-     * 3. Normandy is enabled
+-     *
+-     * Otherwise, the checkbox should remain unchecked. This
+-     * is because in these situations, Shield studies are always disabled, and
+-     * so showing a checkbox would be confusing.
+-     */
+-    const allowedByPolicy = Services.policies.isAllowed("Shield");
+-
+-    if (
+-      !allowedByPolicy ||
+-      !submitHealthReportBox.value ||
+-      !normandyEnabled.value
+-    ) {
+-      return false;
+-    }
+-    return value;
+-  },
+-});
+-Preferences.addSetting({
+-  id: "viewShieldStudies",
+-});
+ Preferences.addSetting({
+   id: "enableNimbusRollouts",
+   pref: "nimbus.rollouts.enabled",
+@@ -445,7 +392,6 @@ Preferences.addSetting(
+     _originalStateOfDataCollectionPrefs: new Map(),
+     deps: [
+       "addonRecommendationEnabled",
+-      "optOutStudiesEnabled",
+       "submitHealthReportBox",
+       "submitUsagePingBox",
+       "automaticallySubmitCrashesBox",
+@@ -717,20 +663,6 @@ SettingGroupManager.registerGroups({
+                 l10nId: "addon-recommendations3",
+                 supportPage: "personalized-addons",
+               },
+-              {
+-                id: "optOutStudiesEnabled",
+-                l10nId: "data-collection-run-studies",
+-                items: [
+-                  {
+-                    id: "viewShieldStudies",
+-                    control: "moz-box-link",
+-                    l10nId: "data-collection-studies-link",
+-                    controlAttrs: {
+-                      href: "about:studies",
+-                    },
+-                  },
+-                ],
+-              },
+             ],
+           },
+ 
+diff --git a/toolkit/components/normandy/Normandy.sys.mjs b/toolkit/components/normandy/Normandy.sys.mjs
+index 7f71d462a4..db4ff85b7c 100644
+--- a/toolkit/components/normandy/Normandy.sys.mjs
++++ b/toolkit/components/normandy/Normandy.sys.mjs
+@@ -2,264 +2,22 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+-import { Log } from "resource://gre/modules/Log.sys.mjs";
+-import { setTimeout } from "resource://gre/modules/Timer.sys.mjs";
+-
+-const lazy = {};
+-
+-ChromeUtils.defineESModuleGetters(lazy, {
+-  AddonRollouts: "resource://normandy/lib/AddonRollouts.sys.mjs",
+-  AddonStudies: "resource://normandy/lib/AddonStudies.sys.mjs",
+-  CleanupManager: "resource://normandy/lib/CleanupManager.sys.mjs",
+-  ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
+-  LogManager: "resource://normandy/lib/LogManager.sys.mjs",
+-  NormandyMigrations: "resource://normandy/NormandyMigrations.sys.mjs",
+-  PreferenceExperiments:
+-    "resource://normandy/lib/PreferenceExperiments.sys.mjs",
+-  PreferenceRollouts: "resource://normandy/lib/PreferenceRollouts.sys.mjs",
+-  RecipeRunner: "resource://normandy/lib/RecipeRunner.sys.mjs",
+-  ShieldPreferences: "resource://normandy/lib/ShieldPreferences.sys.mjs",
+-});
+-
+-const UI_AVAILABLE_NOTIFICATION = "sessionstore-windows-restored";
+-const BOOTSTRAP_LOGGER_NAME = "app.normandy.bootstrap";
+-const SHIELD_INIT_NOTIFICATION = "shield-init-complete";
+-
+-const STARTUP_EXPERIMENT_PREFS_BRANCH = "app.normandy.startupExperimentPrefs.";
+-const STARTUP_ROLLOUT_PREFS_BRANCH = "app.normandy.startupRolloutPrefs.";
+-const PREF_LOGGING_LEVEL = "app.normandy.logging.level";
+-
+-// Logging
+-const log = Log.repository.getLogger(BOOTSTRAP_LOGGER_NAME);
+-log.addAppender(new Log.ConsoleAppender(new Log.BasicFormatter()));
+-log.level = Services.prefs.getIntPref(PREF_LOGGING_LEVEL, Log.Level.Warn);
+-
+-export var Normandy = {
+-  studyPrefsChanged: {},
+-  rolloutPrefsChanged: {},
+-  defaultPrefsHaveBeenApplied: Promise.withResolvers(),
+-  uiAvailableNotificationObserved: Promise.withResolvers(),
+-
+-  /** Initialization that needs to happen before the first paint on startup. */
+-  async init({ runAsync = true } = {}) {
+-    // NOTE: It looks like we can see us being called twice between init(true)
+-    // coming from "browser-before-ui-startup" (see BrowserComponents.manifest)
+-    // and init(false) coming from FirstStartup.sys.mjs.
+-    // We need the UI_AVAILABLE_NOTIFICATION observer only if runAsync == true
+-    // and we assume that the rest of the initialization can just happen twice.
+-    // TODO: Check which pieces really need to run twice, if any.
+-    if (runAsync) {
+-      // It is important to register the listener for the UI before the first
+-      // await, to avoid missing it.
+-      Services.obs.addObserver(this, UI_AVAILABLE_NOTIFICATION);
+-    }
+-
+-    // It is important this happens before the first `await`. Note that this
+-    // also happens before migrations are applied.
+-    this.rolloutPrefsChanged = this.applyStartupPrefs(
+-      STARTUP_ROLLOUT_PREFS_BRANCH
+-    );
+-    this.studyPrefsChanged = this.applyStartupPrefs(
+-      STARTUP_EXPERIMENT_PREFS_BRANCH
+-    );
+-    this.defaultPrefsHaveBeenApplied.resolve();
+-
+-    await lazy.NormandyMigrations.applyAll();
+-
+-    // Wait for the UI to be ready, or time out after 5 minutes.
+-    if (runAsync) {
+-      await Promise.race([
+-        this.uiAvailableNotificationObserved.promise,
+-        new Promise(resolve => setTimeout(resolve, 5 * 60 * 1000)),
+-      ]);
+-
+-      // Remove observer for UI notifications.
+-      Services.obs.removeObserver(this, UI_AVAILABLE_NOTIFICATION);
+-    }
+-
+-    await this.finishInit();
+-  },
+-
+-  async observe(subject, topic) {
+-    if (topic === UI_AVAILABLE_NOTIFICATION) {
+-      this.uiAvailableNotificationObserved.resolve();
+-    }
+-  },
+-
+-  async finishInit() {
+-    await lazy.PreferenceRollouts.recordOriginalValues(
+-      this.rolloutPrefsChanged
+-    );
+-    await lazy.PreferenceExperiments.recordOriginalValues(
+-      this.studyPrefsChanged
+-    );
+-
+-    // Setup logging and listen for changes to logging prefs
+-    lazy.LogManager.configure(
+-      Services.prefs.getIntPref(PREF_LOGGING_LEVEL, Log.Level.Warn)
+-    );
+-    Services.prefs.addObserver(PREF_LOGGING_LEVEL, lazy.LogManager.configure);
+-    lazy.CleanupManager.addCleanupHandler(() =>
+-      Services.prefs.removeObserver(
+-        PREF_LOGGING_LEVEL,
+-        lazy.LogManager.configure
+-      )
+-    );
+-
+-    await lazy.ExperimentAPI.init();
+-
+-    try {
+-      await lazy.AddonStudies.init();
+-    } catch (err) {
+-      log.error("Failed to initialize addon studies:", err);
+-    }
+-
+-    try {
+-      await lazy.PreferenceRollouts.init();
+-    } catch (err) {
+-      log.error("Failed to initialize preference rollouts:", err);
+-    }
+-
+-    try {
+-      await lazy.AddonRollouts.init();
+-    } catch (err) {
+-      log.error("Failed to initialize addon rollouts:", err);
+-    }
+-
+-    try {
+-      await lazy.PreferenceExperiments.init();
+-    } catch (err) {
+-      log.error("Failed to initialize preference experiments:", err);
+-    }
+-
+-    try {
+-      lazy.ShieldPreferences.init();
+-    } catch (err) {
+-      log.error("Failed to initialize preferences UI:", err);
+-    }
+-
+-    await lazy.RecipeRunner.init();
+-    Services.obs.notifyObservers(null, SHIELD_INIT_NOTIFICATION);
+-  },
+-
+-  async uninit() {
+-    await lazy.CleanupManager.cleanup();
+-    // Note that Service.pref.removeObserver and Service.obs.removeObserver have
+-    // oppositely ordered parameters.
+-    Services.prefs.removeObserver(
+-      PREF_LOGGING_LEVEL,
+-      lazy.LogManager.configure
+-    );
+-
+-    try {
+-      Services.obs.removeObserver(this, UI_AVAILABLE_NOTIFICATION);
+-    } catch (e) {
+-      // topic must have already been removed or never added
+-    }
+-  },
+-
+-  /**
+-   * Copy a preference subtree from one branch to another, being careful about
+-   * types, and return the values the target branch originally had. Prefs will
+-   * be read from the user branch and applied to the default branch.
+-   *
+-   * @param sourcePrefix
+-   *   The pref prefix to read prefs from.
+-   * @returns
+-   *   The original values that each pref had on the default branch.
+-   */
+-  applyStartupPrefs(sourcePrefix) {
+-    // Note that this is called before Normandy's migrations are applied. This
+-    // currently has no effect, but future changes should be careful to be
+-    // backwards compatible.
+-    const originalValues = {};
+-    const sourceBranch = Services.prefs.getBranch(sourcePrefix);
+-    const targetBranch = Services.prefs.getDefaultBranch("");
+-
+-    for (const prefName of sourceBranch.getChildList("")) {
+-      const sourcePrefType = sourceBranch.getPrefType(prefName);
+-      const targetPrefType = targetBranch.getPrefType(prefName);
+-
+-      if (
+-        targetPrefType !== Services.prefs.PREF_INVALID &&
+-        targetPrefType !== sourcePrefType
+-      ) {
+-        console.error(
+-          new Error(
+-            `Error setting startup pref ${prefName}; pref type does not match.`
+-          )
+-        );
+-        continue;
+-      }
+-
+-      // record the value of the default branch before setting it
+-      try {
+-        switch (targetPrefType) {
+-          case Services.prefs.PREF_STRING: {
+-            originalValues[prefName] = targetBranch.getCharPref(prefName);
+-            break;
+-          }
+-          case Services.prefs.PREF_INT: {
+-            originalValues[prefName] = targetBranch.getIntPref(prefName);
+-            break;
+-          }
+-          case Services.prefs.PREF_BOOL: {
+-            originalValues[prefName] = targetBranch.getBoolPref(prefName);
+-            break;
+-          }
+-          case Services.prefs.PREF_INVALID: {
+-            originalValues[prefName] = null;
+-            break;
+-          }
+-          default: {
+-            // This should never happen
+-            log.error(
+-              `Error getting startup pref ${prefName}; unknown value type ${sourcePrefType}.`
+-            );
+-          }
+-        }
+-      } catch (e) {
+-        if (e.result === Cr.NS_ERROR_UNEXPECTED) {
+-          // There is a value for the pref on the user branch but not on the default branch. This is ok.
+-          originalValues[prefName] = null;
+-        } else {
+-          // Unexpected error, report it and move on
+-          console.error(e);
+-          continue;
+-        }
+-      }
+-
+-      // now set the new default value
+-      switch (sourcePrefType) {
+-        case Services.prefs.PREF_STRING: {
+-          targetBranch.setCharPref(
+-            prefName,
+-            sourceBranch.getCharPref(prefName)
+-          );
+-          break;
+-        }
+-        case Services.prefs.PREF_INT: {
+-          targetBranch.setIntPref(prefName, sourceBranch.getIntPref(prefName));
+-          break;
+-        }
+-        case Services.prefs.PREF_BOOL: {
+-          targetBranch.setBoolPref(
+-            prefName,
+-            sourceBranch.getBoolPref(prefName)
+-          );
+-          break;
+-        }
+-        default: {
+-          // This should never happen.
+-          console.error(
+-            new Error(
+-              `Error getting startup pref ${prefName}; unexpected value type ${sourcePrefType}.`
+-            )
+-          );
+-        }
+-      }
+-    }
+-
+-    return originalValues;
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
+   },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
+ };
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const Normandy = NULL_OBJECT;
+diff --git a/toolkit/components/normandy/NormandyMigrations.sys.mjs b/toolkit/components/normandy/NormandyMigrations.sys.mjs
+deleted file mode 100644
+index ee9516a958..0000000000
+diff --git a/toolkit/components/normandy/actions/AddonRollbackAction.sys.mjs b/toolkit/components/normandy/actions/AddonRollbackAction.sys.mjs
+deleted file mode 100644
+index 1176bff6d9..0000000000
+diff --git a/toolkit/components/normandy/actions/AddonRolloutAction.sys.mjs b/toolkit/components/normandy/actions/AddonRolloutAction.sys.mjs
+deleted file mode 100644
+index b6167737ac..0000000000
+diff --git a/toolkit/components/normandy/actions/BaseAction.sys.mjs b/toolkit/components/normandy/actions/BaseAction.sys.mjs
+deleted file mode 100644
+index 452b018b5f..0000000000
+diff --git a/toolkit/components/normandy/actions/BaseStudyAction.sys.mjs b/toolkit/components/normandy/actions/BaseStudyAction.sys.mjs
+deleted file mode 100644
+index cca66e65fa..0000000000
+diff --git a/toolkit/components/normandy/actions/BranchedAddonStudyAction.sys.mjs b/toolkit/components/normandy/actions/BranchedAddonStudyAction.sys.mjs
+deleted file mode 100644
+index 6a5d4b3ee2..0000000000
+diff --git a/toolkit/components/normandy/actions/ConsoleLogAction.sys.mjs b/toolkit/components/normandy/actions/ConsoleLogAction.sys.mjs
+deleted file mode 100644
+index a0b9f859fa..0000000000
+diff --git a/toolkit/components/normandy/actions/PreferenceExperimentAction.sys.mjs b/toolkit/components/normandy/actions/PreferenceExperimentAction.sys.mjs
+deleted file mode 100644
+index 73dd689660..0000000000
+diff --git a/toolkit/components/normandy/actions/PreferenceRollbackAction.sys.mjs b/toolkit/components/normandy/actions/PreferenceRollbackAction.sys.mjs
+deleted file mode 100644
+index 4e7fd2eec4..0000000000
+diff --git a/toolkit/components/normandy/actions/PreferenceRolloutAction.sys.mjs b/toolkit/components/normandy/actions/PreferenceRolloutAction.sys.mjs
+deleted file mode 100644
+index ef86c589e7..0000000000
+diff --git a/toolkit/components/normandy/actions/ShowHeartbeatAction.sys.mjs b/toolkit/components/normandy/actions/ShowHeartbeatAction.sys.mjs
+deleted file mode 100644
+index 427ac115be..0000000000
+diff --git a/toolkit/components/normandy/actions/schemas/README.md b/toolkit/components/normandy/actions/schemas/README.md
+deleted file mode 100644
+index 06a7dd4b15..0000000000
+diff --git a/toolkit/components/normandy/actions/schemas/export_json.js b/toolkit/components/normandy/actions/schemas/export_json.js
+deleted file mode 100644
+index 3e9a0ec390..0000000000
+diff --git a/toolkit/components/normandy/actions/schemas/index.sys.mjs b/toolkit/components/normandy/actions/schemas/index.sys.mjs
+deleted file mode 100644
+index b21eeb092a..0000000000
+diff --git a/toolkit/components/normandy/actions/schemas/package.json b/toolkit/components/normandy/actions/schemas/package.json
+deleted file mode 100644
+index f09031f88d..0000000000
+diff --git a/toolkit/components/normandy/content/AboutPages.sys.mjs b/toolkit/components/normandy/content/AboutPages.sys.mjs
+deleted file mode 100644
+index b2d2cc950e..0000000000
+diff --git a/toolkit/components/normandy/content/ShieldFrameChild.sys.mjs b/toolkit/components/normandy/content/ShieldFrameChild.sys.mjs
+deleted file mode 100644
+index b1451cd59b..0000000000
+diff --git a/toolkit/components/normandy/content/ShieldFrameParent.sys.mjs b/toolkit/components/normandy/content/ShieldFrameParent.sys.mjs
+deleted file mode 100644
+index 0684a86d4e..0000000000
+diff --git a/toolkit/components/normandy/content/about-studies/about-studies.css b/toolkit/components/normandy/content/about-studies/about-studies.css
+deleted file mode 100644
+index 0aa64c0d8d..0000000000
+diff --git a/toolkit/components/normandy/content/about-studies/about-studies.html b/toolkit/components/normandy/content/about-studies/about-studies.html
+deleted file mode 100644
+index 6f0ffa9217..0000000000
+diff --git a/toolkit/components/normandy/content/about-studies/about-studies.js b/toolkit/components/normandy/content/about-studies/about-studies.js
+deleted file mode 100644
+index b93f74a4ed..0000000000
+diff --git a/toolkit/components/normandy/docs/data-collection.rst b/toolkit/components/normandy/docs/data-collection.rst
+deleted file mode 100644
+index 49ba83c8ec..0000000000
+diff --git a/toolkit/components/normandy/docs/execution-model.rst b/toolkit/components/normandy/docs/execution-model.rst
+deleted file mode 100644
+index 6d5b16870c..0000000000
+diff --git a/toolkit/components/normandy/docs/index.rst b/toolkit/components/normandy/docs/index.rst
+deleted file mode 100644
+index eb77000ee3..0000000000
+diff --git a/toolkit/components/normandy/docs/services.rst b/toolkit/components/normandy/docs/services.rst
+deleted file mode 100644
+index 6bec61a751..0000000000
+diff --git a/toolkit/components/normandy/docs/suitabilities.rst b/toolkit/components/normandy/docs/suitabilities.rst
+deleted file mode 100644
+index b199fc2938..0000000000
+diff --git a/toolkit/components/normandy/jar.mn b/toolkit/components/normandy/jar.mn
+index ff3dbfb319..a87fc7f50c 100644
+--- a/toolkit/components/normandy/jar.mn
++++ b/toolkit/components/normandy/jar.mn
+@@ -5,15 +5,5 @@
+ toolkit.jar:
+ % resource normandy %res/normandy/
+   res/normandy/Normandy.sys.mjs (./Normandy.sys.mjs)
+-  res/normandy/NormandyMigrations.sys.mjs (./NormandyMigrations.sys.mjs)
+-  res/normandy/lib/ (./lib/*)
+-  res/normandy/skin/  (./skin/*)
+-  res/normandy/actions/ (./actions/*.sys.mjs)
+-  res/normandy/actions/schemas/index.sys.mjs (./actions/schemas/index.sys.mjs)
++  res/normandy/lib/ (./lib/*.sys.mjs)
+   res/normandy/schemas/ (./schemas/*.schema.json)
+-
+-% resource normandy-content %res/normandy/content/ contentaccessible=yes
+-  res/normandy/content/ (./content/*)
+-
+-% resource normandy-vendor %res/normandy/vendor/ contentaccessible=yes
+-  res/normandy/vendor/ (./vendor/*)
+diff --git a/toolkit/components/normandy/lib/ActionsManager.sys.mjs b/toolkit/components/normandy/lib/ActionsManager.sys.mjs
+deleted file mode 100644
+index 5bdbdae683..0000000000
+diff --git a/toolkit/components/normandy/lib/AddonRollouts.sys.mjs b/toolkit/components/normandy/lib/AddonRollouts.sys.mjs
+deleted file mode 100644
+index cdde91a6f2..0000000000
+diff --git a/toolkit/components/normandy/lib/AddonStudies.sys.mjs b/toolkit/components/normandy/lib/AddonStudies.sys.mjs
+index 9620ea92be..2b6dd7bf03 100644
+--- a/toolkit/components/normandy/lib/AddonStudies.sys.mjs
++++ b/toolkit/components/normandy/lib/AddonStudies.sys.mjs
+@@ -2,477 +2,22 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+-/**
+- * @typedef {object} Study
+- * @property {number} recipeId
+- *   ID of the recipe that created the study. Used as the primary key of the
+- *   study.
+- * @property {number} slug
+- *   String code used to identify the study for use in Telemetry and logging.
+- * @property {string} userFacingName
+- *   Name of the study to show to the user
+- * @property {string} userFacingDescription
+- *   Description of the study and its intent.
+- * @property {string} branch
+- *   The branch the user is enrolled in
+- * @property {boolean} active
+- *   Is the study still running?
+- * @property {string} addonId
+- *   Add-on ID for this particular study.
+- * @property {string} addonUrl
+- *   URL that the study add-on was installed from.
+- * @property {string} addonVersion
+- *   Study add-on version number
+- * @property {int} extensionApiId
+- *   The ID used to look up the extension in Normandy's API.
+- * @property {string} extensionHash
+- *   The hash of the XPI file.
+- * @property {string} extensionHashAlgorithm
+- *   The algorithm used to hash the XPI file.
+- * @property {Date} studyStartDate
+- *   Date when the study was started.
+- * @property {Date|null} studyEndDate
+- *   Date when the study was ended.
+- * @property {Date|null} temporaryErrorDeadline
+- *   Date of when temporary errors with this experiment should no longer be
+- *   considered temporary. After this point, further errors will result in
+- *   unenrollment.
+- */
+-
+-import { LogManager } from "resource://normandy/lib/LogManager.sys.mjs";
+-
+-const lazy = {};
+-
+-ChromeUtils.defineESModuleGetters(lazy, {
+-  AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
+-  BranchedAddonStudyAction:
+-    "resource://normandy/actions/BranchedAddonStudyAction.sys.mjs",
+-  CleanupManager: "resource://normandy/lib/CleanupManager.sys.mjs",
+-  IndexedDB: "resource://gre/modules/IndexedDB.sys.mjs",
+-  TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.sys.mjs",
+-  TelemetryEvents: "resource://normandy/lib/TelemetryEvents.sys.mjs",
+-});
+-
+-const DB_NAME = "shield";
+-const STORE_NAME = "addon-studies";
+-const VERSION_STORE_NAME = "addon-studies-version";
+-const DB_VERSION = 2;
+-const STUDY_ENDED_TOPIC = "shield-study-ended";
+-const log = LogManager.getLogger("addon-studies");
+-
+-/**
+- * Create a new connection to the database.
+- */
+-function openDatabase() {
+-  return lazy.IndexedDB.open(DB_NAME, DB_VERSION, async (db, event) => {
+-    if (event.oldVersion < 1) {
+-      db.createObjectStore(STORE_NAME, {
+-        keyPath: "recipeId",
+-      });
+-    }
+-
+-    if (event.oldVersion < 2) {
+-      db.createObjectStore(VERSION_STORE_NAME);
+-    }
+-  });
+-}
+-
+-/**
+- * Cache the database connection so that it is shared among multiple operations.
+- */
+-let databasePromise;
+-async function getDatabase() {
+-  if (!databasePromise) {
+-    databasePromise = openDatabase();
+-  }
+-  return databasePromise;
+-}
+-
+-/**
+- * Get a transaction for interacting with the study store.
+- *
+- * @param {IDBDatabase} db
+- * @param {string} mode Either "readonly" or "readwrite"
+- *
+- * NOTE: Methods on the store returned by this function MUST be called
+- * synchronously, otherwise the transaction with the store will expire.
+- * This is why the helper takes a database as an argument; if we fetched the
+- * database in the helper directly, the helper would be async and the
+- * transaction would expire before methods on the store were called.
+- */
+-function getStore(db, mode) {
+-  if (!mode) {
+-    throw new Error("mode is required");
+-  }
+-  return db.objectStore(STORE_NAME, mode);
+-}
+-
+-export var AddonStudies = {
+-  /**
+-   * Test wrapper that temporarily replaces the stored studies with the given
+-   * ones. The original stored studies are restored upon completion.
+-   *
+-   * This is defined here instead of in test code since it needs to access the
+-   * getDatabase, which we don't expose to avoid outside modules relying on the
+-   * type of storage used for studies.
+-   *
+-   * @param {Array} [addonStudies=[]]
+-   */
+-  withStudies(addonStudies = []) {
+-    return function wrapper(testFunction) {
+-      return async function wrappedTestFunction(args) {
+-        const oldStudies = await AddonStudies.getAll();
+-        let db = await getDatabase();
+-        await AddonStudies.clear();
+-        const store = getStore(db, "readwrite");
+-        await Promise.all(addonStudies.map(study => store.add(study)));
+-
+-        try {
+-          await testFunction({ ...args, addonStudies });
+-        } finally {
+-          db = await getDatabase();
+-          await AddonStudies.clear();
+-          const store = getStore(db, "readwrite");
+-          await Promise.all(oldStudies.map(study => store.add(study)));
+-        }
+-      };
+-    };
+-  },
+-
+-  async init() {
+-    for (const study of await this.getAllActive()) {
+-      // If an active study's add-on has been removed since we last ran, stop it.
+-      const addon = await lazy.AddonManager.getAddonByID(study.addonId);
+-      if (!addon) {
+-        await this.markAsEnded(study, "uninstalled-sideload");
+-        continue;
+-      }
+-
+-      // Otherwise mark that study as active in Telemetry
+-      lazy.TelemetryEnvironment.setExperimentActive(study.slug, study.branch, {
+-        type: "normandy-addonstudy",
+-      });
+-    }
+-
+-    // Listen for add-on uninstalls so we can stop the corresponding studies.
+-    lazy.AddonManager.addAddonListener(this);
+-    lazy.CleanupManager.addCleanupHandler(() => {
+-      lazy.AddonManager.removeAddonListener(this);
+-    });
+-  },
+-
+-  /**
+-   * These migrations should only be called from `NormandyMigrations.sys.mjs` and
+-   * tests.
+-   */
+-  migrations: {
+-    /**
+-     * Change from "name" and "description" to "slug", "userFacingName",
+-     * and "userFacingDescription".
+-     */
+-    async migration01AddonStudyFieldsToSlugAndUserFacingFields() {
+-      const db = await getDatabase();
+-      const studies = await db.objectStore(STORE_NAME, "readonly").getAll();
+-
+-      // If there are no studies, stop here to avoid opening the DB again.
+-      if (studies.length === 0) {
+-        return;
+-      }
+-
+-      // Object stores expire after `await`, so this method accumulates a bunch of
+-      // promises, and then awaits them at the end.
+-      const writePromises = [];
+-      const objectStore = db.objectStore(STORE_NAME, "readwrite");
+-
+-      for (const study of studies) {
+-        // use existing name as slug
+-        if (!study.slug) {
+-          study.slug = study.name;
+-        }
+-
+-        // Rename `name` and `description` as `userFacingName` and `userFacingDescription`
+-        if (study.name && !study.userFacingName) {
+-          study.userFacingName = study.name;
+-        }
+-        delete study.name;
+-        if (study.description && !study.userFacingDescription) {
+-          study.userFacingDescription = study.description;
+-        }
+-        delete study.description;
+-
+-        // Specify that existing recipes don't have branches
+-        if (!study.branch) {
+-          study.branch = AddonStudies.NO_BRANCHES_MARKER;
+-        }
+-
+-        writePromises.push(objectStore.put(study));
+-      }
+-
+-      await Promise.all(writePromises);
+-    },
+-
+-    async migration02RemoveOldAddonStudyAction() {
+-      const studies = await AddonStudies.getAllActive({
+-        branched: AddonStudies.FILTER_NOT_BRANCHED,
+-      });
+-      if (!studies.length) {
+-        return;
+-      }
+-      const action = new lazy.BranchedAddonStudyAction();
+-      for (const study of studies) {
+-        try {
+-          await action.unenroll(
+-            study.recipeId,
+-            "migration-removing-unbranched-action"
+-          );
+-        } catch (e) {
+-          log.error(
+-            `Stopping add-on study ${study.slug} during migration failed: ${e}`
+-          );
+-        }
+-      }
+-    },
+-  },
+-
+-  /**
+-   * If a study add-on is uninstalled, mark the study as having ended.
+-   *
+-   * @param {Addon} addon
+-   */
+-  async onUninstalled(addon) {
+-    const activeStudies = (await this.getAll()).filter(study => study.active);
+-    const matchingStudy = activeStudies.find(
+-      study => study.addonId === addon.id
+-    );
+-    if (matchingStudy) {
+-      await this.markAsEnded(matchingStudy, "uninstalled");
+-    }
+-  },
+-
+-  /**
+-   * Remove all stored studies.
+-   */
+-  async clear() {
+-    const db = await getDatabase();
+-    await getStore(db, "readwrite").clear();
+-  },
+-
+-  /**
+-   * Test whether there is a study in storage for the given recipe ID.
+-   *
+-   * @param {number} recipeId
+-   * @returns {boolean}
+-   */
+-  async has(recipeId) {
+-    const db = await getDatabase();
+-    const study = await getStore(db, "readonly").get(recipeId);
+-    return !!study;
+-  },
+-
+-  /**
+-   * Fetch a study from storage.
+-   *
+-   * @param {number} recipeId
+-   * @return {Study} The requested study, or null if none with that ID exist.
+-   */
+-  async get(recipeId) {
+-    const db = await getDatabase();
+-    return getStore(db, "readonly").get(recipeId);
+-  },
+-
+-  FILTER_BRANCHED_ONLY: Symbol("FILTER_BRANCHED_ONLY"),
+-  FILTER_NOT_BRANCHED: Symbol("FILTER_NOT_BRANCHED"),
+-  FILTER_ALL: Symbol("FILTER_ALL"),
+-
+-  /**
+-   * Fetch all studies in storage.
+-   *
+-   * @return {Array<Study>}
+-   */
+-  async getAll({ branched = AddonStudies.FILTER_ALL } = {}) {
+-    const db = await getDatabase();
+-    let results = await getStore(db, "readonly").getAll();
+-
+-    if (branched == AddonStudies.FILTER_BRANCHED_ONLY) {
+-      results = results.filter(
+-        study => study.branch != AddonStudies.NO_BRANCHES_MARKER
+-      );
+-    } else if (branched == AddonStudies.FILTER_NOT_BRANCHED) {
+-      results = results.filter(
+-        study => study.branch == AddonStudies.NO_BRANCHES_MARKER
+-      );
+-    }
+-    return results;
+-  },
+-
+-  /**
+-   * Fetch all studies in storage.
+-   *
+-   * @return {Array<Study>}
+-   */
+-  async getAllActive(options) {
+-    return (await this.getAll(options)).filter(study => study.active);
+-  },
+-
+-  /**
+-   * Add a study to storage.
+-   *
+-   * @return {Promise<void, Error>} Resolves when the study is stored, or rejects with an error.
+-   */
+-  async add(study) {
+-    const db = await getDatabase();
+-    return getStore(db, "readwrite").add(study);
+-  },
+-
+-  /**
+-   * Update a study in storage.
+-   *
+-   * @return {Promise<void, Error>} Resolves when the study is updated, or rejects with an error.
+-   */
+-  async update(study) {
+-    const db = await getDatabase();
+-    return getStore(db, "readwrite").put(study);
+-  },
+-
+-  /**
+-   * Update many existing studies. More efficient than calling `update` many
+-   * times in a row.
+-   *
+-   * @param {Array<AddonStudy>} studies
+-   * @throws If any of the passed studies have a slug that doesn't exist in the database already.
+-   */
+-  async updateMany(studies) {
+-    // Don't touch the database if there is nothing to do
+-    if (!studies.length) {
+-      return;
+-    }
+-
+-    // Both of the below operations use .map() instead of a normal loop becaues
+-    // once we get the object store, we can't let it expire by spinning the
+-    // event loop. This approach queues up all the interactions with the store
+-    // immediately, preventing it from expiring too soon.
+-
+-    const db = await getDatabase();
+-    let store = await getStore(db, "readonly");
+-    await Promise.all(
+-      studies.map(async ({ recipeId }) => {
+-        let existingStudy = await store.get(recipeId);
+-        if (!existingStudy) {
+-          throw new Error(
+-            `Tried to update addon study ${recipeId}, but it doesn't exist.`
+-          );
+-        }
+-      })
+-    );
+-
+-    // awaiting spun the event loop, so the store is now invalid. Get a new
+-    // store. This is also a chance to get it in readwrite mode.
+-    store = await getStore(db, "readwrite");
+-    await Promise.all(studies.map(study => store.put(study)));
+-  },
+-
+-  /**
+-   * Remove a study from storage
+-   *
+-   * @param recipeId The recipeId of the study to delete
+-   * @return {Promise<void, Error>} Resolves when the study is deleted, or rejects with an error.
+-   */
+-  async delete(recipeId) {
+-    const db = await getDatabase();
+-    return getStore(db, "readwrite").delete(recipeId);
+-  },
+-
+-  /**
+-   * Mark a study object as having ended. Modifies the study in-place.
+-   *
+-   * @param {IDBDatabase} db
+-   * @param {Study} study
+-   * @param {string} reason Why the study is ending.
+-   */
+-  async markAsEnded(study, reason = "unknown") {
+-    if (reason === "unknown") {
+-      log.warn(`Study ${study.slug} ending for unknown reason.`);
+-    }
+-
+-    study.active = false;
+-    study.temporaryErrorDeadline = null;
+-    study.studyEndDate = new Date();
+-    const db = await getDatabase();
+-    await getStore(db, "readwrite").put(study);
+-
+-    Services.obs.notifyObservers(study, STUDY_ENDED_TOPIC, `${study.recipeId}`);
+-    lazy.TelemetryEvents.sendEvent("unenroll", "addon_study", study.slug, {
+-      addonId: study.addonId || AddonStudies.NO_ADDON_MARKER,
+-      addonVersion: study.addonVersion || AddonStudies.NO_ADDON_MARKER,
+-      reason,
+-      branch: study.branch,
+-    });
+-    lazy.TelemetryEnvironment.setExperimentInactive(study.slug);
+-
+-    await this.callUnenrollListeners(study.addonId, reason);
+-  },
+-
+-  // Maps extension id -> Set(callbacks)
+-  _unenrollListeners: new Map(),
+-
+-  /**
+-   * Register a callback to be invoked when a given study ends.
+-   *
+-   * @param {string} id         The extension id
+-   * @param {function} listener The callback
+-   */
+-  addUnenrollListener(id, listener) {
+-    let listeners = this._unenrollListeners.get(id);
+-    if (!listeners) {
+-      listeners = new Set();
+-      this._unenrollListeners.set(id, listeners);
+-    }
+-    listeners.add(listener);
+-  },
+-
+-  /**
+-   * Unregister a callback to be invoked when a given study ends.
+-   *
+-   * @param {string} id         The extension id
+-   * @param {function} listener The callback
+-   */
+-  removeUnenrollListener(id, listener) {
+-    let listeners = this._unenrollListeners.get(id);
+-    if (listeners) {
+-      listeners.delete(listener);
+-    }
+-  },
+-
+-  /**
+-   * Invoke the unenroll callback (if any) for the given extension
+-   *
+-   * @param {string} id The extension id
+-   * @param {string} reason Why the study is ending
+-   *
+-   * @returns {Promise} A Promise resolved after the unenroll listener
+-   *                    (if any) has finished its unenroll tasks.
+-   */
+-  async callUnenrollListeners(id, reason) {
+-    let callbacks = this._unenrollListeners.get(id) || [];
+-
+-    async function callCallback(cb, reason) {
+-      try {
+-        await cb(reason);
+-      } catch (err) {
+-        console.error(err);
+-      }
+-    }
+-
+-    let promises = [];
+-    for (let callback of callbacks) {
+-      promises.push(callCallback(callback, reason));
+-    }
+-
+-    // Wait for all the promises to be settled. This won't throw even if some of
+-    // the listeners fail.
+-    await Promise.all(promises);
+-  },
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
+ };
+-
+-AddonStudies.NO_BRANCHES_MARKER = "__NO_BRANCHES__";
+-AddonStudies.NO_ADDON_MARKER = "__NO_ADDON__";
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const AddonStudies = NULL_OBJECT;
+diff --git a/toolkit/components/normandy/lib/CleanupManager.sys.mjs b/toolkit/components/normandy/lib/CleanupManager.sys.mjs
+index 9101f0f63c..6edf7e16d0 100644
+--- a/toolkit/components/normandy/lib/CleanupManager.sys.mjs
++++ b/toolkit/components/normandy/lib/CleanupManager.sys.mjs
+@@ -2,48 +2,22 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+-const lazy = {};
+-
+-ChromeUtils.defineESModuleGetters(lazy, {
+-  AsyncShutdown: "resource://gre/modules/AsyncShutdown.sys.mjs",
+-});
+-
+-class CleanupManagerClass {
+-  constructor() {
+-    this.handlers = new Set();
+-    this.cleanupPromise = null;
+-  }
+-
+-  addCleanupHandler(handler) {
+-    this.handlers.add(handler);
+-  }
+-
+-  removeCleanupHandler(handler) {
+-    this.handlers.delete(handler);
+-  }
+-
+-  async cleanup() {
+-    if (this.cleanupPromise === null) {
+-      this.cleanupPromise = (async () => {
+-        for (const handler of this.handlers) {
+-          try {
+-            await handler();
+-          } catch (ex) {
+-            console.error(ex);
+-          }
+-        }
+-      })();
+-
+-      // Block shutdown to ensure any cleanup tasks that write data are
+-      // finished.
+-      lazy.AsyncShutdown.profileBeforeChange.addBlocker(
+-        "ShieldRecipeClient: Cleaning up",
+-        this.cleanupPromise
+-      );
+-    }
+-
+-    return this.cleanupPromise;
+-  }
+-}
+-
+-export var CleanupManager = new CleanupManagerClass();
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const CleanupManager = NULL_OBJECT;
+diff --git a/toolkit/components/normandy/lib/ClientEnvironment.sys.mjs b/toolkit/components/normandy/lib/ClientEnvironment.sys.mjs
+index aeade74194..c312cafab0 100644
+--- a/toolkit/components/normandy/lib/ClientEnvironment.sys.mjs
++++ b/toolkit/components/normandy/lib/ClientEnvironment.sys.mjs
+@@ -2,123 +2,13 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
++// Cypher: Normandy is removed. Nimbus and messaging targeting still read
++// ClientEnvironment.userId (the randomization id), so keep that one working
++// instead of using a null object.
+ import { ClientEnvironmentBase } from "resource://gre/modules/components-utils/ClientEnvironment.sys.mjs";
+ 
+-const lazy = {};
+-
+-ChromeUtils.defineESModuleGetters(lazy, {
+-  AddonRollouts: "resource://normandy/lib/AddonRollouts.sys.mjs",
+-  AddonStudies: "resource://normandy/lib/AddonStudies.sys.mjs",
+-  NormandyApi: "resource://normandy/lib/NormandyApi.sys.mjs",
+-  PreferenceExperiments:
+-    "resource://normandy/lib/PreferenceExperiments.sys.mjs",
+-  PreferenceRollouts: "resource://normandy/lib/PreferenceRollouts.sys.mjs",
+-});
+-
+-// Cached API request for client attributes that are determined by the Normandy
+-// service.
+-let _classifyRequest = null;
+-
+ export class ClientEnvironment extends ClientEnvironmentBase {
+-  /**
+-   * Fetches information about the client that is calculated on the server,
+-   * like geolocation and the current time.
+-   *
+-   * The server request is made lazily and is cached for the entire browser
+-   * session.
+-   */
+-  static async getClientClassification() {
+-    if (!_classifyRequest) {
+-      _classifyRequest = lazy.NormandyApi.classifyClient();
+-    }
+-    return _classifyRequest;
+-  }
+-
+-  static clearClassifyCache() {
+-    _classifyRequest = null;
+-  }
+-
+-  /**
+-   * Test wrapper that mocks the server request for classifying the client.
+-   *
+-   * @param  {object}   data          Fake server data to use
+-   * @param  {Function} testFunction  Test function to execute while mock data is in effect.
+-   */
+-  static withMockClassify(data, testFunction) {
+-    return async function inner() {
+-      const oldRequest = _classifyRequest;
+-      _classifyRequest = Promise.resolve(data);
+-      await testFunction();
+-      _classifyRequest = oldRequest;
+-    };
+-  }
+-
+   static get userId() {
+     return ClientEnvironment.randomizationId;
+   }
+-
+-  static get country() {
+-    return (async () => {
+-      const { country } = await ClientEnvironment.getClientClassification();
+-      return country;
+-    })();
+-  }
+-
+-  static get request_time() {
+-    return (async () => {
+-      const { request_time } =
+-        await ClientEnvironment.getClientClassification();
+-      return request_time;
+-    })();
+-  }
+-
+-  static get experiments() {
+-    return (async () => {
+-      const names = { all: [], active: [], expired: [] };
+-
+-      for (const {
+-        slug,
+-        expired,
+-      } of await lazy.PreferenceExperiments.getAll()) {
+-        names.all.push(slug);
+-        if (expired) {
+-          names.expired.push(slug);
+-        } else {
+-          names.active.push(slug);
+-        }
+-      }
+-
+-      return names;
+-    })();
+-  }
+-
+-  static get studies() {
+-    return (async () => {
+-      const rv = { pref: {}, addon: {} };
+-      for (const prefStudy of await lazy.PreferenceExperiments.getAll()) {
+-        rv.pref[prefStudy.slug] = prefStudy;
+-      }
+-      for (const addonStudy of await lazy.AddonStudies.getAll()) {
+-        rv.addon[addonStudy.slug] = addonStudy;
+-      }
+-      return rv;
+-    })();
+-  }
+-
+-  static get rollouts() {
+-    return (async () => {
+-      const rv = { pref: {}, addon: {} };
+-      for (const prefRollout of await lazy.PreferenceRollouts.getAll()) {
+-        rv.pref[prefRollout.slug] = prefRollout;
+-      }
+-      for (const addonRollout of await lazy.AddonRollouts.getAll()) {
+-        rv.addon[addonRollout.slug] = addonRollout;
+-      }
+-      return rv;
+-    })();
+-  }
+-
+-  static get isFirstRun() {
+-    return Services.prefs.getBoolPref("app.normandy.first_run", true);
+-  }
+ }
+diff --git a/toolkit/components/normandy/lib/EventEmitter.sys.mjs b/toolkit/components/normandy/lib/EventEmitter.sys.mjs
+deleted file mode 100644
+index 551fc4d6b2..0000000000
+diff --git a/toolkit/components/normandy/lib/Heartbeat.sys.mjs b/toolkit/components/normandy/lib/Heartbeat.sys.mjs
+deleted file mode 100644
+index a570d3252d..0000000000
+diff --git a/toolkit/components/normandy/lib/LegacyHeartbeat.sys.mjs b/toolkit/components/normandy/lib/LegacyHeartbeat.sys.mjs
+deleted file mode 100644
+index 3c3566d96a..0000000000
+diff --git a/toolkit/components/normandy/lib/LogManager.sys.mjs b/toolkit/components/normandy/lib/LogManager.sys.mjs
+deleted file mode 100644
+index 97919fc7d9..0000000000
+diff --git a/toolkit/components/normandy/lib/NormandyAddonManager.sys.mjs b/toolkit/components/normandy/lib/NormandyAddonManager.sys.mjs
+deleted file mode 100644
+index 514e1b5198..0000000000
+diff --git a/toolkit/components/normandy/lib/NormandyApi.sys.mjs b/toolkit/components/normandy/lib/NormandyApi.sys.mjs
+deleted file mode 100644
+index cce2b00d6f..0000000000
+diff --git a/toolkit/components/normandy/lib/PreferenceExperiments.sys.mjs b/toolkit/components/normandy/lib/PreferenceExperiments.sys.mjs
+index 678de2af2c..6556582b6d 100644
+--- a/toolkit/components/normandy/lib/PreferenceExperiments.sys.mjs
++++ b/toolkit/components/normandy/lib/PreferenceExperiments.sys.mjs
+@@ -2,1050 +2,22 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+-/**
+- * Preference Experiments temporarily change a preference to one of several test
+- * values for the duration of the experiment. Telemetry packets are annotated to
+- * show what experiments are active, and we use this data to measure the
+- * effectiveness of the preference change.
+- *
+- * Info on active and past experiments is stored in a JSON file in the profile
+- * folder.
+- *
+- * Active preference experiments are stopped if they aren't active on the recipe
+- * server. They also expire if Firefox isn't able to contact the recipe server
+- * after a period of time, as well as if the user modifies the preference during
+- * an active experiment.
+- */
+-
+-/**
+- * Experiments store info about an active or expired preference experiment.
+- *
+- * @typedef {object} Experiment
+- * @property {string} slug
+- *   A string uniquely identifying the experiment. Used for telemetry, and other
+- *   machine-oriented use cases. Used as a display name if `userFacingName` is
+- *   null.
+- * @property {string|null} userFacingName
+- *   A user-friendly name for the experiment. Null on old-style single-preference
+- *   experiments, which do not have a userFacingName.
+- * @property {string|null} userFacingDescription
+- *   A user-friendly description of the experiment. Null on old-style
+- *   single-preference experiments, which do not have a userFacingDescription.
+- * @property {string} branch
+- *   Experiment branch that the user was matched to
+- * @property {boolean} expired
+- *   If false, the experiment is active.
+- *   ISO-formatted date string of when the experiment was last seen from the
+- *   recipe server.
+- * @property {string|null} temporaryErrorDeadline
+- *   ISO-formatted date string of when temporary errors with this experiment
+- *   should not longer be considered temporary. After this point, further errors
+- *   will result in unenrollment.
+- * @property {object} preferences
+- *   An object consisting of all the preferences that are set by this experiment.
+- *   Keys are the name of each preference affected by this experiment. Values are
+- *   Preference Objects, about which see below.
+- * @property {string} experimentType
+- *   The type to report to Telemetry's experiment marker API.
+- * @property {string} actionName
+- *   The action who knows about this experiment and is responsible for cleaning
+- *   it up. This should correspond to the `name` of some BaseAction subclass.
+- */
+-
+-/**
+- * Each Preference stores information about a preference that an
+- * experiment sets.
+- *
+- * @property {string|integer|boolean} preferenceValue
+- *   Value to change the preference to during the experiment.
+- * @property {string} preferenceType
+- *   Type of the preference value being set.
+- * @property {string|integer|boolean|undefined} previousPreferenceValue
+- *   Value of the preference prior to the experiment, or undefined if it was
+- *   unset.
+- * @property {PreferenceBranchType} preferenceBranchType
+- *   Controls how we modify the preference to affect the client.
+- *
+- *   If "default", when the experiment is active, the default value for the
+- *   preference is modified on startup of the add-on. If "user", the user value
+- *   for the preference is modified when the experiment starts, and is reset to
+- *   its original value when the experiment ends.
+- * @property {boolean} overridden
+- *   Tracks if this preference has been changed away from the experimental value.
+- */
+-
+-import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
+-import { CleanupManager } from "resource://normandy/lib/CleanupManager.sys.mjs";
+-import { LogManager } from "resource://normandy/lib/LogManager.sys.mjs";
+-
+-const lazy = {};
+-ChromeUtils.defineESModuleGetters(lazy, {
+-  JSONFile: "resource://gre/modules/JSONFile.sys.mjs",
+-  PrefUtils: "moz-src:///toolkit/modules/PrefUtils.sys.mjs",
+-  TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.sys.mjs",
+-  TelemetryEvents: "resource://normandy/lib/TelemetryEvents.sys.mjs",
+-});
+-
+-const EXPERIMENT_FILE = "shield-preference-experiments.json";
+-const STARTUP_EXPERIMENT_PREFS_BRANCH = "app.normandy.startupExperimentPrefs.";
+-
+-const MAX_EXPERIMENT_TYPE_LENGTH = 20; // enforced by TelemetryEnvironment
+-const EXPERIMENT_TYPE_PREFIX = "normandy-";
+-const MAX_EXPERIMENT_SUBTYPE_LENGTH =
+-  MAX_EXPERIMENT_TYPE_LENGTH - EXPERIMENT_TYPE_PREFIX.length;
+-
+-const PREFERENCE_TYPE_MAP = {
+-  boolean: Services.prefs.PREF_BOOL,
+-  string: Services.prefs.PREF_STRING,
+-  integer: Services.prefs.PREF_INT,
+-};
+-
+-const UserPreferences = Services.prefs;
+-const DefaultPreferences = Services.prefs.getDefaultBranch("");
+-
+-/**
+- * Enum storing Preference modules for each type of preference branch.
+- *
+- * @enum {object}
+- */
+-const PreferenceBranchType = {
+-  user: UserPreferences,
+-  default: DefaultPreferences,
+-};
+-
+-/**
+- * Asynchronously load the JSON file that stores experiment status in the profile.
+- */
+-let gStorePromise;
+-function ensureStorage() {
+-  if (gStorePromise === undefined) {
+-    const path = PathUtils.join(
+-      Services.dirsvc.get("ProfD", Ci.nsIFile).path,
+-      EXPERIMENT_FILE
+-    );
+-    const storage = new lazy.JSONFile({ path });
+-    // `storage.load()` is defined as being infallible: It won't ever throw an
+-    // error. However, if there are are I/O errors, such as a corrupt, missing,
+-    // or unreadable file the data loaded will be an empty object. This can
+-    // happen ever after our migrations have run. If that happens, edit the
+-    // storage to match our expected schema before returning it to the rest of
+-    // the module.
+-    gStorePromise = storage.load().then(() => {
+-      if (!storage.data.experiments) {
+-        storage.data = { ...storage.data, experiments: {} };
+-      }
+-      return storage;
+-    });
+-  }
+-  return gStorePromise;
+-}
+-
+-const log = LogManager.getLogger("preference-experiments");
+-
+-// List of active preference observers. Cleaned up on shutdown.
+-let experimentObservers = new Map();
+-CleanupManager.addCleanupHandler(() =>
+-  PreferenceExperiments.stopAllObservers()
+-);
+-
+-export var PreferenceExperiments = {
+-  /**
+-   * Update the the experiment storage with changes that happened during early startup.
+-   *
+-   * @param {object} studyPrefsChanged Map from pref name to previous pref value
+-   */
+-  async recordOriginalValues(studyPrefsChanged) {
+-    const store = await ensureStorage();
+-
+-    for (const experiment of Object.values(store.data.experiments)) {
+-      for (const [prefName, prefInfo] of Object.entries(
+-        experiment.preferences
+-      )) {
+-        if (studyPrefsChanged.hasOwnProperty(prefName)) {
+-          if (experiment.expired) {
+-            log.warn(
+-              "Expired preference experiment changed value during startup"
+-            );
+-          }
+-          if (prefInfo.preferenceBranch !== "default") {
+-            log.warn(
+-              "Non-default branch preference experiment changed value during startup"
+-            );
+-          }
+-          prefInfo.previousPreferenceValue = studyPrefsChanged[prefName];
+-        }
+-      }
+-    }
+-
+-    // not calling store.saveSoon() because if the data doesn't get
+-    // written, it will get updated with fresher data next time the
+-    // browser starts.
+-  },
+-
+-  /**
+-   * Set the default preference value for active experiments that use the
+-   * default preference branch.
+-   */
+-  async init() {
+-    CleanupManager.addCleanupHandler(() => this.saveStartupPrefs());
+-
+-    for (const experiment of await this.getAllActive()) {
+-      // Check that the current value of the preference is still what we set it to
+-      for (const [preferenceName, spec] of Object.entries(
+-        experiment.preferences
+-      )) {
+-        if (
+-          !spec.overridden &&
+-          lazy.PrefUtils.getPref(preferenceName) !== spec.preferenceValue
+-        ) {
+-          // if not, record the difference
+-          await this.recordPrefChange({
+-            experiment,
+-            preferenceName,
+-            reason: "sideload",
+-          });
+-        }
+-      }
+-
+-      // Notify Telemetry of experiments we're running, since they don't persist between restarts
+-      lazy.TelemetryEnvironment.setExperimentActive(
+-        experiment.slug,
+-        experiment.branch,
+-        {
+-          type: EXPERIMENT_TYPE_PREFIX + experiment.experimentType,
+-        }
+-      );
+-
+-      // Watch for changes to the experiment's preference
+-      this.startObserver(experiment.slug, experiment.preferences);
+-    }
+-  },
+-
+-  /**
+-   * Save in-progress, default-branch preference experiments in a sub-branch of
+-   * the normandy preferences. On startup, we read these to set the
+-   * experimental values.
+-   *
+-   * This is needed because the default branch does not persist between Firefox
+-   * restarts. To compensate for that, Normandy sets the default branch to the
+-   * experiment values again every startup. The values to set the preferences
+-   * to are stored in user-branch preferences because preferences have minimal
+-   * impact on the performance of startup.
+-   */
+-  async saveStartupPrefs() {
+-    const prefBranch = Services.prefs.getBranch(
+-      STARTUP_EXPERIMENT_PREFS_BRANCH
+-    );
+-    for (const pref of prefBranch.getChildList("")) {
+-      prefBranch.clearUserPref(pref);
+-    }
+-
+-    // Only store prefs to set on the default branch.
+-    // Be careful not to store user branch prefs here, because this
+-    // would cause the default branch to match the user branch,
+-    // causing the user branch pref to get cleared.
+-    const allExperiments = await this.getAllActive();
+-    const defaultBranchPrefs = allExperiments
+-      .flatMap(exp => Object.entries(exp.preferences))
+-      .filter(
+-        ([, preferenceInfo]) =>
+-          preferenceInfo.preferenceBranchType === "default"
+-      );
+-    for (const [preferenceName, { preferenceValue }] of defaultBranchPrefs) {
+-      switch (typeof preferenceValue) {
+-        case "string":
+-          prefBranch.setCharPref(preferenceName, preferenceValue);
+-          break;
+-
+-        case "number":
+-          prefBranch.setIntPref(preferenceName, preferenceValue);
+-          break;
+-
+-        case "boolean":
+-          prefBranch.setBoolPref(preferenceName, preferenceValue);
+-          break;
+-
+-        default:
+-          throw new Error(`Invalid preference type ${typeof preferenceValue}`);
+-      }
+-    }
+-  },
+-
+-  /**
+-   * Test wrapper that temporarily replaces the stored experiment data with fake
+-   * data for testing.
+-   */
+-  withMockExperiments(prefExperiments = []) {
+-    return function wrapper(testFunction) {
+-      return async function wrappedTestFunction(args) {
+-        const experiments = {};
+-
+-        for (const exp of prefExperiments) {
+-          if (exp.name) {
+-            throw new Error(
+-              "Preference experiments 'name' field has been replaced by 'slug' and 'userFacingName', please update."
+-            );
+-          }
+-
+-          experiments[exp.slug] = exp;
+-        }
+-        const data = { experiments };
+-
+-        const oldPromise = gStorePromise;
+-        gStorePromise = Promise.resolve({
+-          data,
+-          saveSoon() {},
+-        });
+-        const oldObservers = experimentObservers;
+-        experimentObservers = new Map();
+-        try {
+-          await testFunction({ ...args, prefExperiments });
+-        } finally {
+-          gStorePromise = oldPromise;
+-          PreferenceExperiments.stopAllObservers();
+-          experimentObservers = oldObservers;
+-        }
+-      };
+-    };
+-  },
+-
+-  /**
+-   * Clear all stored data about active and past experiments.
+-   */
+-  async clearAllExperimentStorage() {
+-    const store = await ensureStorage();
+-    store.data = {
+-      experiments: {},
+-    };
+-    store.saveSoon();
+-  },
+-
+-  /**
+-   * Start a new preference experiment.
+-   *
+-   * @param {object} experiment
+-   * @param {string} experiment.slug
+-   * @param {string} experiment.actionName  The action who knows about this
+-   *   experiment and is responsible for cleaning it up. This should
+-   *   correspond to the name of some BaseAction subclass.
+-   * @param {string} experiment.branch
+-   * @param {string} experiment.preferenceName
+-   * @param {string|integer|boolean} experiment.preferenceValue
+-   * @param {PreferenceBranchType} experiment.preferenceBranchType
+-   * @returns {Experiment} The experiment object stored in the data store
+-   * @rejects {Error}
+-   *   - If an experiment with the given name already exists
+-   *   - if an experiment for the given preference is active
+-   *   - If the given preferenceType does not match the existing stored preference
+-   */
+-  async start({
+-    name = null, // To check if old code is still using `name` instead of `slug`, and provide a nice error message
+-    slug,
+-    actionName,
+-    branch,
+-    preferences,
+-    experimentType = "exp",
+-    userFacingName = null,
+-    userFacingDescription = null,
+-  }) {
+-    if (name) {
+-      throw new Error(
+-        "Preference experiments 'name' field has been replaced by 'slug' and 'userFacingName', please update."
+-      );
+-    }
+-
+-    log.debug(`PreferenceExperiments.start(${slug}, ${branch})`);
+-
+-    const store = await ensureStorage();
+-    if (slug in store.data.experiments) {
+-      lazy.TelemetryEvents.sendEvent("enrollFailed", "preference_study", slug, {
+-        reason: "name-conflict",
+-      });
+-      throw new Error(
+-        `A preference experiment with the slug "${slug}" already exists.`
+-      );
+-    }
+-
+-    const activeExperiments = Object.values(store.data.experiments).filter(
+-      e => !e.expired
+-    );
+-    const preferencesWithConflicts = Object.keys(preferences).filter(
+-      preferenceName => {
+-        return activeExperiments.some(e =>
+-          e.preferences.hasOwnProperty(preferenceName)
+-        );
+-      }
+-    );
+-
+-    if (preferencesWithConflicts.length) {
+-      lazy.TelemetryEvents.sendEvent("enrollFailed", "preference_study", slug, {
+-        reason: "pref-conflict",
+-      });
+-      throw new Error(
+-        `Another preference experiment for the pref "${preferencesWithConflicts[0]}" is currently active.`
+-      );
+-    }
+-
+-    if (experimentType.length > MAX_EXPERIMENT_SUBTYPE_LENGTH) {
+-      lazy.TelemetryEvents.sendEvent("enrollFailed", "preference_study", slug, {
+-        reason: "experiment-type-too-long",
+-      });
+-      throw new Error(
+-        `experimentType must be less than ${MAX_EXPERIMENT_SUBTYPE_LENGTH} characters. ` +
+-          `"${experimentType}" is ${experimentType.length} long.`
+-      );
+-    }
+-
+-    // Sanity check each preference
+-    for (const [preferenceName, preferenceInfo] of Object.entries(
+-      preferences
+-    )) {
+-      // Ensure preferenceBranchType is set, using the default from
+-      // the schema. This also modifies the preferenceInfo for use in
+-      // the rest of the function.
+-      preferenceInfo.preferenceBranchType =
+-        preferenceInfo.preferenceBranchType || "default";
+-      const { preferenceBranchType, preferenceType } = preferenceInfo;
+-      if (
+-        !(preferenceBranchType === "user" || preferenceBranchType === "default")
+-      ) {
+-        lazy.TelemetryEvents.sendEvent(
+-          "enrollFailed",
+-          "preference_study",
+-          slug,
+-          {
+-            reason: "invalid-branch",
+-            prefBranch: preferenceBranchType.slice(0, 80),
+-          }
+-        );
+-        throw new Error(
+-          `Invalid value for preferenceBranchType: ${preferenceBranchType}`
+-        );
+-      }
+-
+-      const prevPrefType = Services.prefs.getPrefType(preferenceName);
+-      const givenPrefType = PREFERENCE_TYPE_MAP[preferenceType];
+-
+-      if (!preferenceType || !givenPrefType) {
+-        lazy.TelemetryEvents.sendEvent(
+-          "enrollFailed",
+-          "preference_study",
+-          slug,
+-          {
+-            reason: "invalid-type",
+-          }
+-        );
+-        throw new Error(
+-          `Invalid preferenceType provided (given "${preferenceType}")`
+-        );
+-      }
+-
+-      if (
+-        prevPrefType !== Services.prefs.PREF_INVALID &&
+-        prevPrefType !== givenPrefType
+-      ) {
+-        lazy.TelemetryEvents.sendEvent(
+-          "enrollFailed",
+-          "preference_study",
+-          slug,
+-          {
+-            reason: "invalid-type",
+-          }
+-        );
+-        throw new Error(
+-          `Previous preference value is of type "${prevPrefType}", but was given ` +
+-            `"${givenPrefType}" (${preferenceType})`
+-        );
+-      }
+-
+-      preferenceInfo.previousPreferenceValue = lazy.PrefUtils.getPref(
+-        preferenceName,
+-        { branch: preferenceBranchType }
+-      );
+-    }
+-
+-    const alreadyOverriddenPrefs = new Set();
+-    for (const [preferenceName, preferenceInfo] of Object.entries(
+-      preferences
+-    )) {
+-      const { preferenceValue, preferenceBranchType } = preferenceInfo;
+-
+-      if (preferenceBranchType === "default") {
+-        // Only set the pref if there is no user-branch value, because
+-        // changing the default-branch value to the same value as the
+-        // user-branch will effectively delete the user value.
+-        if (Services.prefs.prefHasUserValue(preferenceName)) {
+-          alreadyOverriddenPrefs.add(preferenceName);
+-        } else {
+-          lazy.PrefUtils.setPref(preferenceName, preferenceValue, {
+-            branch: preferenceBranchType,
+-          });
+-        }
+-      } else if (preferenceBranchType === "user") {
+-        // The original value was already backed up above.
+-        lazy.PrefUtils.setPref(preferenceName, preferenceValue, {
+-          branch: preferenceBranchType,
+-        });
+-      } else {
+-        log.error(`Unexpected preference branch type ${preferenceBranchType}`);
+-      }
+-    }
+-    PreferenceExperiments.startObserver(slug, preferences);
+-
+-    /** @type {Experiment} */
+-    const experiment = {
+-      slug,
+-      actionName,
+-      branch,
+-      expired: false,
+-      lastSeen: new Date().toJSON(),
+-      preferences,
+-      experimentType,
+-      userFacingName,
+-      userFacingDescription,
+-    };
+-
+-    store.data.experiments[slug] = experiment;
+-    store.saveSoon();
+-
+-    // Record telemetry that the experiment started
+-    lazy.TelemetryEnvironment.setExperimentActive(slug, branch, {
+-      type: EXPERIMENT_TYPE_PREFIX + experimentType,
+-    });
+-    lazy.TelemetryEvents.sendEvent("enroll", "preference_study", slug, {
+-      experimentType,
+-      branch,
+-    });
+-
+-    // Send events for any default branch preferences set that already had user
+-    // values overriding them.
+-    for (const preferenceName of alreadyOverriddenPrefs) {
+-      await this.recordPrefChange({
+-        experiment,
+-        preferenceName,
+-        reason: "onEnroll",
+-      });
+-    }
+-    await this.saveStartupPrefs();
+-
+-    return experiment;
+-  },
+-
+-  /**
+-   * Register a preference observer that stops an experiment when the user
+-   * modifies the preference.
+-   *
+-   * @param {string} experimentSlug
+-   * @param {string} preferenceName
+-   * @param {string|integer|boolean} preferenceValue
+-   * @throws {Error}
+-   *   If an observer for the experiment is already active.
+-   */
+-  startObserver(experimentSlug, preferences) {
+-    log.debug(`PreferenceExperiments.startObserver(${experimentSlug})`);
+-
+-    if (experimentObservers.has(experimentSlug)) {
+-      throw new Error(
+-        `An observer for the preference experiment ${experimentSlug} is already active.`
+-      );
+-    }
+-
+-    const observerInfo = {
+-      preferences,
+-      observe(aSubject, aTopic, preferenceName) {
+-        const prefInfo = preferences[preferenceName];
+-        // if `preferenceName` is one of the experiment prefs but with more on
+-        // the end (ie, foo.bar vs foo.bar.baz) then this can be triggered for
+-        // changes we don't care about. Check for that.
+-        if (!prefInfo) {
+-          return;
+-        }
+-        const originalValue = prefInfo.preferenceValue;
+-        const newValue = lazy.PrefUtils.getPref(preferenceName);
+-        if (newValue !== originalValue) {
+-          PreferenceExperiments.recordPrefChange({
+-            experimentSlug,
+-            preferenceName,
+-            reason: "observer",
+-          });
+-          Services.prefs.removeObserver(preferenceName, observerInfo);
+-        }
+-      },
+-    };
+-    experimentObservers.set(experimentSlug, observerInfo);
+-    for (const [preferenceName, spec] of Object.entries(preferences)) {
+-      if (!spec.overridden) {
+-        Services.prefs.addObserver(preferenceName, observerInfo);
+-      }
+-    }
+-  },
+-
+-  /**
+-   * Check if a preference observer is active for an experiment.
+-   *
+-   * @param {string} experimentSlug
+-   * @return {boolean}
+-   */
+-  hasObserver(experimentSlug) {
+-    log.debug(`PreferenceExperiments.hasObserver(${experimentSlug})`);
+-    return experimentObservers.has(experimentSlug);
+-  },
+-
+-  /**
+-   * Disable a preference observer for an experiment.
+-   *
+-   * @param {string} experimentSlug
+-   * @throws {Error}
+-   *   If there is no active observer for the experiment.
+-   */
+-  stopObserver(experimentSlug) {
+-    log.debug(`PreferenceExperiments.stopObserver(${experimentSlug})`);
+-
+-    if (!experimentObservers.has(experimentSlug)) {
+-      throw new Error(
+-        `No observer for the preference experiment ${experimentSlug} found.`
+-      );
+-    }
+-
+-    const observer = experimentObservers.get(experimentSlug);
+-    for (const preferenceName of Object.keys(observer.preferences)) {
+-      Services.prefs.removeObserver(preferenceName, observer);
+-    }
+-    experimentObservers.delete(experimentSlug);
+-  },
+-
+-  /**
+-   * Disable all currently-active preference observers for experiments.
+-   */
+-  stopAllObservers() {
+-    log.debug("PreferenceExperiments.stopAllObservers()");
+-    for (const observer of experimentObservers.values()) {
+-      for (const preferenceName of Object.keys(observer.preferences)) {
+-        Services.prefs.removeObserver(preferenceName, observer);
+-      }
+-    }
+-    experimentObservers.clear();
+-  },
+-
+-  /**
+-   * Update the timestamp storing when Normandy last sent a recipe for the
+-   * experiment.
+-   *
+-   * @param {string} experimentSlug
+-   * @rejects {Error}
+-   *   If there is no stored experiment with the given slug.
+-   */
+-  async markLastSeen(experimentSlug) {
+-    log.debug(`PreferenceExperiments.markLastSeen(${experimentSlug})`);
+-
+-    const store = await ensureStorage();
+-    if (!(experimentSlug in store.data.experiments)) {
+-      throw new Error(
+-        `Could not find a preference experiment with the slug "${experimentSlug}"`
+-      );
+-    }
+-
+-    store.data.experiments[experimentSlug].lastSeen = new Date().toJSON();
+-    store.saveSoon();
+-  },
+-
+-  /**
+-   * Called when an experimental pref has changed away from its experimental
+-   * value for the first time.
+-   *
+-   * One of `experiment` or `slug` must be passed.
+-   *
+-   * @param {object} options
+-   * @param {Experiment} [options.experiment]
+-   *   The experiment that had a pref change. If this is passed, slug is ignored.
+-   * @param {string} [options.slug]
+-   *   The slug of the experiment that had a pref change. This will be used to
+-   *   fetch an experiment if none was passed.
+-   * @param {string} options.preferenceName The preference changed.
+-   * @param {string} options.reason The reason the preference change was detected.
+-   */
+-  async recordPrefChange({
+-    experiment = null,
+-    experimentSlug = null,
+-    preferenceName,
+-    reason,
+-  }) {
+-    if (!experiment) {
+-      experiment = await PreferenceExperiments.get(experimentSlug);
+-    }
+-    let preferenceSpecification = experiment.preferences[preferenceName];
+-    if (!preferenceSpecification) {
+-      throw new PreferenceExperiments.InvalidPreferenceName(
+-        `Preference "${preferenceName}" is not a part of experiment "${experimentSlug}"`
+-      );
+-    }
+-
+-    preferenceSpecification.overridden = true;
+-    await this.update(experiment);
+-
+-    lazy.TelemetryEvents.sendEvent(
+-      "expPrefChanged",
+-      "preference_study",
+-      experiment.slug,
+-      {
+-        preferenceName,
+-        reason,
+-      }
+-    );
+-  },
+-
+-  /**
+-   * Stop an active experiment, deactivate preference watchers, and optionally
+-   * reset the associated preference to its previous value.
+-   *
+-   * @param {string} experimentSlug
+-   * @param {object} options
+-   * @param {boolean} [options.resetValue = true]
+-   *   If true, reset the preference to its original value prior to
+-   *   the experiment. Optional, defaults to true.
+-   * @param {string} [options.reason = "unknown"]
+-   *   Reason that the experiment is ending. Optional, defaults to
+-   *   "unknown".
+-   * @rejects {Error}
+-   *   If there is no stored experiment with the given slug, or if the
+-   *   experiment has already expired.
+-   */
+-  async stop(
+-    experimentSlug,
+-    { resetValue = true, reason = "unknown", changedPref, caller } = {}
+-  ) {
+-    log.debug(
+-      `PreferenceExperiments.stop(${experimentSlug}, {resetValue: ${resetValue}, reason: ${reason}, changedPref: ${changedPref}, caller: ${caller}})`
+-    );
+-    if (reason === "unknown") {
+-      log.warn(`experiment ${experimentSlug} ending for unknown reason`);
+-    }
+-
+-    const store = await ensureStorage();
+-    if (!(experimentSlug in store.data.experiments)) {
+-      lazy.TelemetryEvents.sendEvent(
+-        "unenrollFailed",
+-        "preference_study",
+-        experimentSlug,
+-        {
+-          reason: "does-not-exist",
+-          originalReason: reason,
+-          ...(changedPref ? { changedPref } : {}),
+-        }
+-      );
+-      throw new Error(
+-        `Could not find a preference experiment with the slug "${experimentSlug}"`
+-      );
+-    }
+-
+-    const experiment = store.data.experiments[experimentSlug];
+-    if (experiment.expired) {
+-      const extra = {
+-        reason: "already-unenrolled",
+-        originalReason: reason,
+-      };
+-      if (changedPref) {
+-        extra.changedPref = changedPref;
+-      }
+-      if (caller && AppConstants.NIGHTLY_BUILD) {
+-        extra.caller = caller;
+-      }
+-      lazy.TelemetryEvents.sendEvent(
+-        "unenrollFailed",
+-        "preference_study",
+-        experimentSlug,
+-        extra
+-      );
+-      throw new Error(
+-        `Cannot stop preference experiment "${experimentSlug}" because it is already expired`
+-      );
+-    }
+-
+-    if (PreferenceExperiments.hasObserver(experimentSlug)) {
+-      PreferenceExperiments.stopObserver(experimentSlug);
+-    }
+-
+-    if (resetValue) {
+-      for (const [
+-        preferenceName,
+-        { previousPreferenceValue, preferenceBranchType, overridden },
+-      ] of Object.entries(experiment.preferences)) {
+-        // Overridden user prefs should keep their new value, even if that value
+-        // is the same as the experimental value, since it is the value the user
+-        // chose.
+-        if (overridden && preferenceBranchType === "user") {
+-          continue;
+-        }
+-
+-        const preferences = PreferenceBranchType[preferenceBranchType];
+-
+-        if (previousPreferenceValue !== null) {
+-          lazy.PrefUtils.setPref(preferenceName, previousPreferenceValue, {
+-            branch: preferenceBranchType,
+-          });
+-        } else if (preferenceBranchType === "user") {
+-          // Remove the "user set" value (which Shield set), but leave the default intact.
+-          preferences.clearUserPref(preferenceName);
+-        } else {
+-          log.warn(
+-            `Can't revert pref ${preferenceName} for experiment ${experimentSlug} ` +
+-              `because it had no default value. ` +
+-              `Preference will be reset at the next restart.`
+-          );
+-          // It would seem that Services.prefs.deleteBranch() could be used for
+-          // this, but in Normandy's case it does not work. See bug 1502410.
+-        }
+-      }
+-    }
+-
+-    experiment.expired = true;
+-    if (experiment.temporaryErrorDeadline) {
+-      experiment.temporaryErrorDeadline = null;
+-    }
+-    await store.saveSoon();
+-
+-    lazy.TelemetryEnvironment.setExperimentInactive(experimentSlug);
+-    lazy.TelemetryEvents.sendEvent(
+-      "unenroll",
+-      "preference_study",
+-      experimentSlug,
+-      {
+-        didResetValue: resetValue ? "true" : "false",
+-        branch: experiment.branch,
+-        reason,
+-        ...(changedPref ? { changedPref } : {}),
+-      }
+-    );
+-    await this.saveStartupPrefs();
+-    Services.obs.notifyObservers(
+-      null,
+-      "normandy:preference-experiment:stopped",
+-      experimentSlug
+-    );
+-  },
+-
+-  /**
+-   * Clone an experiment using knowledge of its structure to avoid
+-   * having to serialize/deserialize it.
+-   *
+-   * We do this in places where return experiments so clients can't
+-   * accidentally mutate our data underneath us.
+-   */
+-  _cloneExperiment(experiment) {
+-    return {
+-      ...experiment,
+-      preferences: {
+-        ...experiment.preferences,
+-      },
+-    };
+-  },
+-
+-  /**
+-   * Get the experiment object for the experiment.
+-   *
+-   * @param {string} experimentSlug
+-   * @returns {Promise<Experiment>}
+-   * @rejects {Error}
+-   *   If no preference experiment exists with the given slug.
+-   */
+-  async get(experimentSlug) {
+-    log.debug(`PreferenceExperiments.get(${experimentSlug})`);
+-    const store = await ensureStorage();
+-    if (!(experimentSlug in store.data.experiments)) {
+-      throw new PreferenceExperiments.NotFoundError(
+-        `Could not find a preference experiment with the slug "${experimentSlug}"`
+-      );
+-    }
+-
+-    return this._cloneExperiment(store.data.experiments[experimentSlug]);
+-  },
+-
+-  /**
+-   * Get a list of all stored experiment objects.
+-   *
+-   * @returns {Promise<Experiment[]>}
+-   */
+-  async getAll() {
+-    const store = await ensureStorage();
+-    return Object.values(store.data.experiments).map(experiment =>
+-      this._cloneExperiment(experiment)
+-    );
+-  },
+-
+-  /**
+-   * Get a list of experiment objects for all active experiments.
+-   *
+-   * @returns {Promise<Experiment[]>}
+-   */
+-  async getAllActive() {
+-    const store = await ensureStorage();
+-    return Object.values(store.data.experiments)
+-      .filter(e => !e.expired)
+-      .map(e => this._cloneExperiment(e));
+-  },
+-
+-  /**
+-   * Check if an experiment exists with the given slug.
+-   *
+-   * @param {string} experimentSlug
+-   * @returns {Promise<boolean>}
+-   *   Resolves to true if the experiment exists, false if it doesn't.
+-   */
+-  async has(experimentSlug) {
+-    log.debug(`PreferenceExperiments.has(${experimentSlug})`);
+-    const store = await ensureStorage();
+-    return experimentSlug in store.data.experiments;
+-  },
+-
+-  /**
+-   * Update an experiment in the data store. If an experiment with the given
+-   * slug is not already in the store, an error will be thrown.
+-   *
+-   * @param experiment {Experiment} The experiment to update
+-   * @param experiment.slug {String} The experiment must have a slug
+-   */
+-  async update(experiment) {
+-    const store = await ensureStorage();
+-
+-    if (!(experiment.slug in store.data.experiments)) {
+-      throw new Error(
+-        `Could not update a preference experiment with the slug "${experiment.slug}"`
+-      );
+-    }
+-
+-    store.data.experiments[experiment.slug] = experiment;
+-    store.saveSoon();
+-  },
+-
+-  NotFoundError: class extends Error {},
+-  InvalidPreferenceName: class extends Error {},
+-
+-  /**
+-   * These migrations should only be called from `NormandyMigrations.sys.mjs` and tests.
+-   */
+-  migrations: {
+-    /** Move experiments into a specific key. */
+-    async migration01MoveExperiments(storage = null) {
+-      if (storage === null) {
+-        storage = await ensureStorage();
+-      }
+-      if (Object.hasOwnProperty.call(storage.data, "experiments")) {
+-        return;
+-      }
+-      storage.data = {
+-        experiments: storage.data,
+-      };
+-      delete storage.data.experiments.__version;
+-      storage.saveSoon();
+-    },
+-
+-    /** Migrate storage.data to multi-preference format */
+-    async migration02MultiPreference(storage = null) {
+-      if (storage === null) {
+-        storage = await ensureStorage();
+-      }
+-
+-      const oldExperiments = storage.data.experiments;
+-      const v2Experiments = {};
+-
+-      for (let [expName, oldExperiment] of Object.entries(oldExperiments)) {
+-        if (expName == "__version") {
+-          // A stray "__version" entry snuck in, likely from old migrations.
+-          // Ignore it and continue. It won't be propagated to future
+-          // migrations, since `v2Experiments` won't have it.
+-          continue;
+-        }
+-        if (oldExperiment.preferences) {
+-          // experiment is already migrated
+-          v2Experiments[expName] = oldExperiment;
+-          continue;
+-        }
+-        v2Experiments[expName] = {
+-          name: oldExperiment.name,
+-          branch: oldExperiment.branch,
+-          expired: oldExperiment.expired,
+-          lastSeen: oldExperiment.lastSeen,
+-          preferences: {
+-            [oldExperiment.preferenceName]: {
+-              preferenceBranchType: oldExperiment.preferenceBranchType,
+-              preferenceType: oldExperiment.preferenceType,
+-              preferenceValue: oldExperiment.preferenceValue,
+-              previousPreferenceValue: oldExperiment.previousPreferenceValue,
+-            },
+-          },
+-          experimentType: oldExperiment.experimentType,
+-        };
+-      }
+-      storage.data.experiments = v2Experiments;
+-      storage.saveSoon();
+-    },
+-
+-    /** Add "actionName" field for experiments that don't have it. */
+-    async migration03AddActionName(storage = null) {
+-      if (storage === null) {
+-        storage = await ensureStorage();
+-      }
+-
+-      for (const experiment of Object.values(storage.data.experiments)) {
+-        if (!experiment.actionName) {
+-          // Assume SinglePreferenceExperimentAction because as of this
+-          // writing, no multi-pref experiment recipe has launched.
+-          experiment.actionName = "SinglePreferenceExperimentAction";
+-        }
+-      }
+-      storage.saveSoon();
+-    },
+-
+-    async migration04RenameNameToSlug(storage = null) {
+-      if (!storage) {
+-        storage = await ensureStorage();
+-      }
+-      // Rename "name" to "slug" to match the intended purpose of the field.
+-      for (const experiment of Object.values(storage.data.experiments)) {
+-        if (experiment.name && !experiment.slug) {
+-          experiment.slug = experiment.name;
+-          delete experiment.name;
+-        }
+-      }
+-      storage.saveSoon();
+-    },
+-
+-    async migration05RemoveOldAction() {
+-      const experiments = await PreferenceExperiments.getAllActive();
+-      for (const experiment of experiments) {
+-        if (experiment.actionName == "SinglePreferenceExperimentAction") {
+-          try {
+-            await PreferenceExperiments.stop(experiment.slug, {
+-              resetValue: true,
+-              reason: "migration-removing-single-pref-action",
+-              caller: "migration05RemoveOldAction",
+-            });
+-          } catch (e) {
+-            log.error(
+-              `Stopping preference experiment ${experiment.slug} during migration failed: ${e}`
+-            );
+-          }
+-        }
+-      }
+-    },
+-
+-    async migration06TrackOverriddenPrefs(storage = null) {
+-      if (!storage) {
+-        storage = await ensureStorage();
+-      }
+-      for (const experiment of Object.values(storage.data.experiments)) {
+-        for (const [preferenceName, specification] of Object.entries(
+-          experiment.preferences
+-        )) {
+-          if (specification.overridden !== undefined) {
+-            continue;
+-          }
+-          specification.overridden =
+-            lazy.PrefUtils.getPref(preferenceName) !==
+-            specification.preferenceValue;
+-        }
+-      }
+-      storage.saveSoon();
+-    },
+-  },
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
+ };
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const PreferenceExperiments = NULL_OBJECT;
+diff --git a/toolkit/components/normandy/lib/PreferenceRollouts.sys.mjs b/toolkit/components/normandy/lib/PreferenceRollouts.sys.mjs
+index 47f2d2275c..3e863a9fcb 100644
+--- a/toolkit/components/normandy/lib/PreferenceRollouts.sys.mjs
++++ b/toolkit/components/normandy/lib/PreferenceRollouts.sys.mjs
+@@ -2,336 +2,22 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+-import { LogManager } from "resource://normandy/lib/LogManager.sys.mjs";
+-
+-const lazy = {};
+-ChromeUtils.defineESModuleGetters(lazy, {
+-  CleanupManager: "resource://normandy/lib/CleanupManager.sys.mjs",
+-  IndexedDB: "resource://gre/modules/IndexedDB.sys.mjs",
+-  PrefUtils: "moz-src:///toolkit/modules/PrefUtils.sys.mjs",
+-  TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.sys.mjs",
+-  TelemetryEvents: "resource://normandy/lib/TelemetryEvents.sys.mjs",
+-});
+-
+-const log = LogManager.getLogger("recipe-runner");
+-
+-/**
+- * PreferenceRollouts store info about an active or expired preference rollout.
+- *
+- * @typedef {object} PreferenceRollout
+- * @property {string} slug
+- *   Unique slug of the experiment
+- * @property {string} state
+- *   The current state of the rollout: "active", "rolled-back", "graduated".
+- *   Active means that Normandy is actively managing therollout. Rolled-back
+- *   means that the rollout was previously active, but has been rolled back for
+- *   this user. Graduated means that the built-in default now matches the
+- *   rollout value, and so Normandy is no longer managing the preference.
+- * @property {Array<PreferenceSpec>} preferences
+- *   An array of preferences specifications involved in the rollout.
+- */
+-
+-/**
+- * PreferenceSpec describe how a preference should change during a rollout.
+- *
+- * @typedef {object} PreferenceSpec
+- * @property {string} preferenceName
+- *   The preference to modify.
+- * @property {string} preferenceType
+- *   Type of the preference being set.
+- * @property {string|integer|boolean} value
+- *   The value to change the preference to.
+- * @property {string|integer|boolean} previousValue
+- *   The value the preference would have on the default branch if this rollout
+- *   were not active.
+- */
+-
+-const STARTUP_PREFS_BRANCH = "app.normandy.startupRolloutPrefs.";
+-const DB_NAME = "normandy-preference-rollout";
+-const STORE_NAME = "preference-rollouts";
+-const DB_VERSION = 1;
+-
+-/**
+- * Create a new connection to the database.
+- */
+-function openDatabase() {
+-  return lazy.IndexedDB.open(DB_NAME, DB_VERSION, db => {
+-    db.createObjectStore(STORE_NAME, {
+-      keyPath: "slug",
+-    });
+-  });
+-}
+-
+-/**
+- * Cache the database connection so that it is shared among multiple operations.
+- */
+-let databasePromise;
+-function getDatabase() {
+-  if (!databasePromise) {
+-    databasePromise = openDatabase();
+-  }
+-  return databasePromise;
+-}
+-
+-/**
+- * Get a transaction for interacting with the rollout store.
+- *
+- * @param {IDBDatabase} db
+- * @param {string} mode Either "readonly" or "readwrite"
+- *
+- * NOTE: Methods on the store returned by this function MUST be called
+- * synchronously, otherwise the transaction with the store will expire.
+- * This is why the helper takes a database as an argument; if we fetched the
+- * database in the helper directly, the helper would be async and the
+- * transaction would expire before methods on the store were called.
+- */
+-function getStore(db, mode) {
+-  if (!mode) {
+-    throw new Error("mode is required");
+-  }
+-  return db.objectStore(STORE_NAME, mode);
+-}
+-
+-export var PreferenceRollouts = {
+-  STATE_ACTIVE: "active",
+-  STATE_ROLLED_BACK: "rolled-back",
+-  STATE_GRADUATED: "graduated",
+-
+-  // A set of rollout slugs that are obsolete based on the code in this build of
+-  // Firefox. This may include things like the preference no longer being
+-  // applicable, or the feature changing in such a way that Normandy's automatic
+-  // graduation system cannot detect that the rollout should hand off to the
+-  // built-in code.
+-  GRADUATION_SET: new Set([
+-    "pref-webrender-intel-rollout-70-release",
+-    "bug-1703186-rollout-http3-support-release-88-89",
+-    "rollout-doh-nightly-rollout-to-all-us-desktop-users-nightly-74-80-bug-1613481",
+-    "rollout-doh-beta-rollout-to-all-us-desktop-users-v2-beta-74-80-bug-1613489",
+-    "rollout-doh-us-staged-rollout-to-all-us-desktop-users-release-73-77-bug-1586331",
+-    "bug-1648229-rollout-comcast-steering-rollout-release-78-80",
+-    "bug-1732206-rollout-fission-release-rollout-release-94-95",
+-    "bug-1745237-rollout-fission-beta-96-97-rollout-beta-96-97",
+-    "bug-1750601-rollout-doh-steering-in-canada-staggered-starting-for-release-97-98",
+-    "bug-1758988-rollout-doh-enablment-to-new-countries-staggered-st-release-98-100",
+-    "bug-1758818-rollout-enabling-doh-in-new-countries-staggered-sta-release-98-100",
+-  ]),
+-
+-  /**
+-   * Update the rollout database with changes that happened during early startup.
+-   *
+-   * @param {object} rolloutPrefsChanged Map from pref name to previous pref value
+-   */
+-  async recordOriginalValues(originalPreferences) {
+-    for (const rollout of await this.getAllActive()) {
+-      let shouldSaveRollout = false;
+-
+-      // Count the number of preferences in this rollout that are now redundant.
+-      let prefMatchingDefaultCount = 0;
+-
+-      for (const prefSpec of rollout.preferences) {
+-        const builtInDefault = originalPreferences[prefSpec.preferenceName];
+-        if (prefSpec.value === builtInDefault) {
+-          prefMatchingDefaultCount++;
+-        }
+-        // Store the current built-in default. That way, if the preference is
+-        // rolled back during the current session (ie, until the browser is
+-        // shut down), the correct value will be used.
+-        if (prefSpec.previousValue !== builtInDefault) {
+-          prefSpec.previousValue = builtInDefault;
+-          shouldSaveRollout = true;
+-        }
+-      }
+-
+-      if (prefMatchingDefaultCount === rollout.preferences.length) {
+-        // Firefox's builtin defaults have caught up to the rollout, making all
+-        // of the rollout's changes redundant, so graduate the rollout.
+-        await this.graduate(rollout, "all-prefs-match");
+-        // `this.graduate` writes the rollout to the db, so we don't need to do it anymore.
+-        shouldSaveRollout = false;
+-      }
+-
+-      if (shouldSaveRollout) {
+-        const db = await getDatabase();
+-        await getStore(db, "readwrite").put(rollout);
+-      }
+-    }
+-  },
+-
+-  async init() {
+-    lazy.CleanupManager.addCleanupHandler(() => this.saveStartupPrefs());
+-
+-    for (const rollout of await this.getAllActive()) {
+-      if (this.GRADUATION_SET.has(rollout.slug)) {
+-        await this.graduate(rollout, "in-graduation-set");
+-        continue;
+-      }
+-      lazy.TelemetryEnvironment.setExperimentActive(
+-        rollout.slug,
+-        rollout.state,
+-        {
+-          type: "normandy-prefrollout",
+-        }
+-      );
+-    }
+-  },
+-
+-  /**
+-   * Test wrapper that temporarily replaces the stored rollout data with fake
+-   * data for testing.
+-   */
+-  withTestMock({
+-    graduationSet = new Set(),
+-    rollouts: prefRollouts = [],
+-  } = {}) {
+-    return testFunction => {
+-      return async args => {
+-        let db = await getDatabase();
+-        const oldData = await getStore(db, "readonly").getAll();
+-        await getStore(db, "readwrite").clear();
+-        await Promise.all(prefRollouts.map(r => this.add(r)));
+-        const oldGraduationSet = this.GRADUATION_SET;
+-        this.GRADUATION_SET = graduationSet;
+-
+-        try {
+-          await testFunction({ ...args, prefRollouts });
+-        } finally {
+-          this.GRADUATION_SET = oldGraduationSet;
+-          db = await getDatabase();
+-          await getStore(db, "readwrite").clear();
+-          const store = getStore(db, "readwrite");
+-          await Promise.all(oldData.map(d => store.add(d)));
+-        }
+-      };
+-    };
+-  },
+-
+-  /**
+-   * Add a new rollout
+-   *
+-   * @param {PreferenceRollout} rollout
+-   */
+-  async add(rollout) {
+-    const db = await getDatabase();
+-    return getStore(db, "readwrite").add(rollout);
+-  },
+-
+-  /**
+-   * Update an existing rollout
+-   *
+-   * @param {PreferenceRollout} rollout
+-   * @throws If a matching rollout does not exist.
+-   */
+-  async update(rollout) {
+-    if (!(await this.has(rollout.slug))) {
+-      throw new Error(
+-        `Tried to update ${rollout.slug}, but it doesn't already exist.`
+-      );
+-    }
+-    const db = await getDatabase();
+-    return getStore(db, "readwrite").put(rollout);
+-  },
+-
+-  /**
+-   * Update many existing rollouts. More efficient than calling `update` many
+-   * times in a row.
+-   *
+-   * @param {Array<PreferenceRollout>} rollouts
+-   * @throws If any of the passed rollouts have a slug that doesn't exist in the database already.
+-   */
+-  async updateMany(rollouts) {
+-    // Don't touch the database if there is nothing to do
+-    if (!rollouts.length) {
+-      return;
+-    }
+-
+-    // Both of the below operations use .map() instead of a normal loop becaues
+-    // once we get the object store, we can't let it expire by spinning the
+-    // event loop. This approach queues up all the interactions with the store
+-    // immediately, preventing it from expiring too soon.
+-
+-    const db = await getDatabase();
+-    let store = await getStore(db, "readonly");
+-    await Promise.all(
+-      rollouts.map(async ({ slug }) => {
+-        let existingRollout = await store.get(slug);
+-        if (!existingRollout) {
+-          throw new Error(`Tried to update ${slug}, but it doesn't exist.`);
+-        }
+-      })
+-    );
+-
+-    // awaiting spun the event loop, so the store is now invalid. Get a new
+-    // store. This is also a chance to get it in readwrite mode.
+-    store = await getStore(db, "readwrite");
+-    await Promise.all(rollouts.map(rollout => store.put(rollout)));
+-  },
+-
+-  /**
+-   * Test whether there is a rollout in storage with the given slug.
+-   *
+-   * @param {string} slug
+-   * @returns {boolean}
+-   */
+-  async has(slug) {
+-    const db = await getDatabase();
+-    const rollout = await getStore(db, "readonly").get(slug);
+-    return !!rollout;
+-  },
+-
+-  /**
+-   * Get a rollout by slug
+-   *
+-   * @param {string} slug
+-   */
+-  async get(slug) {
+-    const db = await getDatabase();
+-    return getStore(db, "readonly").get(slug);
+-  },
+-
+-  /** Get all rollouts in the database. */
+-  async getAll() {
+-    const db = await getDatabase();
+-    return getStore(db, "readonly").getAll();
+-  },
+-
+-  /** Get all rollouts in the "active" state. */
+-  async getAllActive() {
+-    const rollouts = await this.getAll();
+-    return rollouts.filter(rollout => rollout.state === this.STATE_ACTIVE);
+-  },
+-
+-  /**
+-   * Save in-progress preference rollouts in a sub-branch of the normandy prefs.
+-   * On startup, we read these to set the rollout values.
+-   */
+-  async saveStartupPrefs() {
+-    const prefBranch = Services.prefs.getBranch(STARTUP_PREFS_BRANCH);
+-    for (const pref of prefBranch.getChildList("")) {
+-      prefBranch.clearUserPref(pref);
+-    }
+-
+-    for (const rollout of await this.getAllActive()) {
+-      for (const prefSpec of rollout.preferences) {
+-        lazy.PrefUtils.setPref(
+-          STARTUP_PREFS_BRANCH + prefSpec.preferenceName,
+-          prefSpec.value
+-        );
+-      }
+-    }
+-  },
+-
+-  async graduate(rollout, reason) {
+-    log.debug(`Graduating rollout: ${rollout.slug}`);
+-    rollout.state = this.STATE_GRADUATED;
+-    const db = await getDatabase();
+-    await getStore(db, "readwrite").put(rollout);
+-    lazy.TelemetryEvents.sendEvent(
+-      "graduate",
+-      "preference_rollout",
+-      rollout.slug,
+-      {
+-        reason,
+-      }
+-    );
+-  },
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
+ };
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const PreferenceRollouts = NULL_OBJECT;
+diff --git a/toolkit/components/normandy/lib/RecipeRunner.sys.mjs b/toolkit/components/normandy/lib/RecipeRunner.sys.mjs
+deleted file mode 100644
+index e99bdd41b9..0000000000
+diff --git a/toolkit/components/normandy/lib/ShieldPreferences.sys.mjs b/toolkit/components/normandy/lib/ShieldPreferences.sys.mjs
+deleted file mode 100644
+index 730febe975..0000000000
+diff --git a/toolkit/components/normandy/lib/Storage.sys.mjs b/toolkit/components/normandy/lib/Storage.sys.mjs
+deleted file mode 100644
+index 6c2f098b03..0000000000
+diff --git a/toolkit/components/normandy/lib/TelemetryEvents.sys.mjs b/toolkit/components/normandy/lib/TelemetryEvents.sys.mjs
+deleted file mode 100644
+index e584e3dfbf..0000000000
+diff --git a/toolkit/components/normandy/moz.build b/toolkit/components/normandy/moz.build
+index 107d857760..7f52d8c53c 100644
+--- a/toolkit/components/normandy/moz.build
++++ b/toolkit/components/normandy/moz.build
+@@ -2,17 +2,11 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
++# Cypher: Normandy is removed. This folder only ships do-nothing stubs for the
++# modules other code still imports, served at the original resource://normandy/
++# URLs (see jar.mn).
++
+ with Files("**"):
+     BUG_COMPONENT = ("Firefox", "Normandy Client")
+ 
+ JAR_MANIFESTS += ["jar.mn"]
+-
+-TESTING_JS_MODULES += [
+-    "test/NormandyTestUtils.sys.mjs",
+-]
+-
+-SPHINX_TREES["normandy"] = "docs"
+-
+-TEST_DIRS += ["test/browser"]
+-
+-XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]
+diff --git a/toolkit/components/normandy/skin/shared/Heartbeat.css b/toolkit/components/normandy/skin/shared/Heartbeat.css
+deleted file mode 100644
+index b9ab7ead5e..0000000000
+diff --git a/toolkit/components/normandy/skin/shared/heartbeat-icon.svg b/toolkit/components/normandy/skin/shared/heartbeat-icon.svg
+deleted file mode 100644
+index db2cb5f034..0000000000
+diff --git a/toolkit/components/normandy/test/.eslintrc.mjs b/toolkit/components/normandy/test/.eslintrc.mjs
+deleted file mode 100644
+index 2126a2d04c..0000000000
+diff --git a/toolkit/components/normandy/test/NormandyTestUtils.sys.mjs b/toolkit/components/normandy/test/NormandyTestUtils.sys.mjs
+deleted file mode 100644
+index 751514d4c1..0000000000
+diff --git a/toolkit/components/normandy/test/browser/action_server.sjs b/toolkit/components/normandy/test/browser/action_server.sjs
+deleted file mode 100644
+index 5d6a3e6bb0..0000000000
+diff --git a/toolkit/components/normandy/test/browser/addons/normandydriver-a-1.0/manifest.json b/toolkit/components/normandy/test/browser/addons/normandydriver-a-1.0/manifest.json
+deleted file mode 100644
+index fca9426a3f..0000000000
+diff --git a/toolkit/components/normandy/test/browser/addons/normandydriver-a-2.0/manifest.json b/toolkit/components/normandy/test/browser/addons/normandydriver-a-2.0/manifest.json
+deleted file mode 100644
+index 40f7351425..0000000000
+diff --git a/toolkit/components/normandy/test/browser/addons/normandydriver-b-1.0/manifest.json b/toolkit/components/normandy/test/browser/addons/normandydriver-b-1.0/manifest.json
+deleted file mode 100644
+index 044ae7ebc3..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser.toml b/toolkit/components/normandy/test/browser/browser.toml
+deleted file mode 100644
+index 7339e20f1b..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_ActionsManager.js b/toolkit/components/normandy/test/browser/browser_ActionsManager.js
+deleted file mode 100644
+index 6b2358497c..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_AddonRollouts.js b/toolkit/components/normandy/test/browser/browser_AddonRollouts.js
+deleted file mode 100644
+index 0826907b68..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_AddonStudies.js b/toolkit/components/normandy/test/browser/browser_AddonStudies.js
+deleted file mode 100644
+index 090ed92d59..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_BaseAction.js b/toolkit/components/normandy/test/browser/browser_BaseAction.js
+deleted file mode 100644
+index 83741d74d3..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_CleanupManager.js b/toolkit/components/normandy/test/browser/browser_CleanupManager.js
+deleted file mode 100644
+index f1b4930394..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_ClientEnvironment.js b/toolkit/components/normandy/test/browser/browser_ClientEnvironment.js
+deleted file mode 100644
+index 76ba82d9a5..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_EventEmitter.js b/toolkit/components/normandy/test/browser/browser_EventEmitter.js
+deleted file mode 100644
+index a64c52896f..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_Heartbeat.js b/toolkit/components/normandy/test/browser/browser_Heartbeat.js
+deleted file mode 100644
+index ce3c1f6d2d..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_LegacyHeartbeat.js b/toolkit/components/normandy/test/browser/browser_LegacyHeartbeat.js
+deleted file mode 100644
+index fb76f1ca24..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_LogManager.js b/toolkit/components/normandy/test/browser/browser_LogManager.js
+deleted file mode 100644
+index 65f64c994b..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_Normandy.js b/toolkit/components/normandy/test/browser/browser_Normandy.js
+deleted file mode 100644
+index c806334b47..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_NormandyAddonManager.js b/toolkit/components/normandy/test/browser/browser_NormandyAddonManager.js
+deleted file mode 100644
+index d43f310659..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_NormandyMigrations.js b/toolkit/components/normandy/test/browser/browser_NormandyMigrations.js
+deleted file mode 100644
+index c113a5db25..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_PreferenceExperiments.js b/toolkit/components/normandy/test/browser/browser_PreferenceExperiments.js
+deleted file mode 100644
+index 8d737d49df..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_PreferenceRollouts.js b/toolkit/components/normandy/test/browser/browser_PreferenceRollouts.js
+deleted file mode 100644
+index 52cc981536..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_RecipeRunner.js b/toolkit/components/normandy/test/browser/browser_RecipeRunner.js
+deleted file mode 100644
+index 933ac07dc9..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_ShieldPreferences.js b/toolkit/components/normandy/test/browser/browser_ShieldPreferences.js
+deleted file mode 100644
+index e455a5f25b..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_Storage.js b/toolkit/components/normandy/test/browser/browser_Storage.js
+deleted file mode 100644
+index 74272c52d9..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_about_preferences.js b/toolkit/components/normandy/test/browser/browser_about_preferences.js
+deleted file mode 100644
+index d2a400c162..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_about_studies.js b/toolkit/components/normandy/test/browser/browser_about_studies.js
+deleted file mode 100644
+index eee23af1cf..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_actions_AddonRollbackAction.js b/toolkit/components/normandy/test/browser/browser_actions_AddonRollbackAction.js
+deleted file mode 100644
+index 56d60a7004..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_actions_AddonRolloutAction.js b/toolkit/components/normandy/test/browser/browser_actions_AddonRolloutAction.js
+deleted file mode 100644
+index cbac8524f3..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_actions_BranchedAddonStudyAction.js b/toolkit/components/normandy/test/browser/browser_actions_BranchedAddonStudyAction.js
+deleted file mode 100644
+index 41741200ec..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_actions_ConsoleLogAction.js b/toolkit/components/normandy/test/browser/browser_actions_ConsoleLogAction.js
+deleted file mode 100644
+index b80f534265..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_actions_PreferenceExperimentAction.js b/toolkit/components/normandy/test/browser/browser_actions_PreferenceExperimentAction.js
+deleted file mode 100644
+index 29c87d9fb1..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_actions_PreferenceRollbackAction.js b/toolkit/components/normandy/test/browser/browser_actions_PreferenceRollbackAction.js
+deleted file mode 100644
+index 2f288487a9..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_actions_PreferenceRolloutAction.js b/toolkit/components/normandy/test/browser/browser_actions_PreferenceRolloutAction.js
+deleted file mode 100644
+index 6ae6b02172..0000000000
+diff --git a/toolkit/components/normandy/test/browser/browser_actions_ShowHeartbeatAction.js b/toolkit/components/normandy/test/browser/browser_actions_ShowHeartbeatAction.js
+deleted file mode 100644
+index f2bf3d14b9..0000000000
+diff --git a/toolkit/components/normandy/test/browser/head.js b/toolkit/components/normandy/test/browser/head.js
+deleted file mode 100644
+index 2762999261..0000000000
+diff --git a/toolkit/components/normandy/test/browser/moz.build b/toolkit/components/normandy/test/browser/moz.build
+deleted file mode 100644
+index 782e922e5f..0000000000
+diff --git a/toolkit/components/normandy/test/create_xpi.py b/toolkit/components/normandy/test/create_xpi.py
+deleted file mode 100644
+index a34f25a2ed..0000000000
+diff --git a/toolkit/components/normandy/test/unit/cookie_server.sjs b/toolkit/components/normandy/test/unit/cookie_server.sjs
+deleted file mode 100644
+index ab6099f6a4..0000000000
+diff --git a/toolkit/components/normandy/test/unit/echo_server.sjs b/toolkit/components/normandy/test/unit/echo_server.sjs
+deleted file mode 100644
+index 012f2b406e..0000000000
+diff --git a/toolkit/components/normandy/test/unit/head_xpc.js b/toolkit/components/normandy/test/unit/head_xpc.js
+deleted file mode 100644
+index ad2192be4b..0000000000
+diff --git a/toolkit/components/normandy/test/unit/invalid_recipe_signature_api/api/v1/index.json b/toolkit/components/normandy/test/unit/invalid_recipe_signature_api/api/v1/index.json
+deleted file mode 100644
+index 5bef8d1302..0000000000
+diff --git a/toolkit/components/normandy/test/unit/invalid_recipe_signature_api/api/v1/recipe/signed/index.json b/toolkit/components/normandy/test/unit/invalid_recipe_signature_api/api/v1/recipe/signed/index.json
+deleted file mode 100644
+index d5495fa87f..0000000000
+diff --git a/toolkit/components/normandy/test/unit/invalid_recipe_signature_api/normandy.content-signature.mozilla.org-20210705.dev.chain b/toolkit/components/normandy/test/unit/invalid_recipe_signature_api/normandy.content-signature.mozilla.org-20210705.dev.chain
+deleted file mode 100644
+index 5bf53787d8..0000000000
+diff --git a/toolkit/components/normandy/test/unit/mock_api/api/v1/classify_client/index.json b/toolkit/components/normandy/test/unit/mock_api/api/v1/classify_client/index.json
+deleted file mode 100644
+index a9b6239e48..0000000000
+diff --git a/toolkit/components/normandy/test/unit/mock_api/api/v1/extension/1/index.json b/toolkit/components/normandy/test/unit/mock_api/api/v1/extension/1/index.json
+deleted file mode 100644
+index f088592a9b..0000000000
+diff --git a/toolkit/components/normandy/test/unit/mock_api/api/v1/extension/index.json b/toolkit/components/normandy/test/unit/mock_api/api/v1/extension/index.json
+deleted file mode 100644
+index e69de29bb2..0000000000
+diff --git a/toolkit/components/normandy/test/unit/mock_api/api/v1/index.json b/toolkit/components/normandy/test/unit/mock_api/api/v1/index.json
+deleted file mode 100644
+index d2414056c0..0000000000
+diff --git a/toolkit/components/normandy/test/unit/mock_api/api/v1/recipe/signed/index.json b/toolkit/components/normandy/test/unit/mock_api/api/v1/recipe/signed/index.json
+deleted file mode 100644
+index 5f3515dc97..0000000000
+diff --git a/toolkit/components/normandy/test/unit/mock_api/normandy.content-signature.mozilla.org-20210705.dev.chain b/toolkit/components/normandy/test/unit/mock_api/normandy.content-signature.mozilla.org-20210705.dev.chain
+deleted file mode 100644
+index 5bf53787d8..0000000000
+diff --git a/toolkit/components/normandy/test/unit/query_server.sjs b/toolkit/components/normandy/test/unit/query_server.sjs
+deleted file mode 100644
+index dd00d74bf6..0000000000
+diff --git a/toolkit/components/normandy/test/unit/test_Normandy.js b/toolkit/components/normandy/test/unit/test_Normandy.js
+deleted file mode 100644
+index 53814734eb..0000000000
+diff --git a/toolkit/components/normandy/test/unit/test_NormandyApi.js b/toolkit/components/normandy/test/unit/test_NormandyApi.js
+deleted file mode 100644
+index cd15aff965..0000000000
+diff --git a/toolkit/components/normandy/test/unit/test_RecipeRunner.js b/toolkit/components/normandy/test/unit/test_RecipeRunner.js
+deleted file mode 100644
+index cfc83714f1..0000000000
+diff --git a/toolkit/components/normandy/test/unit/test_addon_unenroll.js b/toolkit/components/normandy/test/unit/test_addon_unenroll.js
+deleted file mode 100644
+index eef301aae3..0000000000
+diff --git a/toolkit/components/normandy/test/unit/utils.js b/toolkit/components/normandy/test/unit/utils.js
+deleted file mode 100644
+index 04aab42b11..0000000000
+diff --git a/toolkit/components/normandy/test/unit/xpcshell.toml b/toolkit/components/normandy/test/unit/xpcshell.toml
+deleted file mode 100644
+index b7b3c959c4..0000000000
+diff --git a/toolkit/components/normandy/vendor/LICENSE_THIRDPARTY b/toolkit/components/normandy/vendor/LICENSE_THIRDPARTY
+deleted file mode 100644
+index 3cc10470c9..0000000000
+diff --git a/toolkit/components/normandy/vendor/classnames.js b/toolkit/components/normandy/vendor/classnames.js
+deleted file mode 100644
+index 8325147afa..0000000000
+diff --git a/toolkit/locales/en-US/chrome/global/aboutStudies.properties b/toolkit/locales/en-US/chrome/global/aboutStudies.properties
+deleted file mode 100644
+index 1f3d5092e5..0000000000
+diff --git a/toolkit/locales/jar.mn b/toolkit/locales/jar.mn
+index 3f9a9df90a..976269eed4 100644
+--- a/toolkit/locales/jar.mn
++++ b/toolkit/locales/jar.mn
+@@ -14,7 +14,6 @@
+ 
+ @AB_CD@.jar:
+ % locale global @AB_CD@ %locale/@AB_CD@/global/
+-  locale/@AB_CD@/global/aboutStudies.properties         (%chrome/global/aboutStudies.properties)
+   locale/@AB_CD@/global/autocomplete.properties         (%chrome/global/autocomplete.properties)
+   locale/@AB_CD@/global/commonDialogs.properties        (%chrome/global/commonDialogs.properties)
+   locale/@AB_CD@/global/contentAreaCommands.properties  (%chrome/global/contentAreaCommands.properties)
+-- 
+2.43.0
+

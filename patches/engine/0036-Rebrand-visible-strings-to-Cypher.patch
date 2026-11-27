@@ -1,0 +1,174 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:46:19 -0600
+Subject: [PATCH] Rebrand visible strings to Cypher
+
+---
+ .../en-US/browser/appExtensionFields.ftl      |  2 +-
+ browser/locales/en-US/browser/browser.ftl     |  4 ++--
+ .../policies/policies-descriptions.ftl        |  2 +-
+ .../browser/profile/default-bookmarks.ftl     |  4 ++--
+ .../chrome/overrides/appstrings.properties    | 24 +++++++++----------
+ browser/locales/en-US/updater/updater.ini     |  2 +-
+ .../en-US/chrome/appstrings.properties        |  2 +-
+ .../en-US/chrome/pipnss/pipnss.properties     |  2 +-
+ 8 files changed, 21 insertions(+), 21 deletions(-)
+
+diff --git a/browser/locales/en-US/browser/appExtensionFields.ftl b/browser/locales/en-US/browser/appExtensionFields.ftl
+index 06f56085fb..d1ae6e6ff6 100644
+--- a/browser/locales/en-US/browser/appExtensionFields.ftl
++++ b/browser/locales/en-US/browser/appExtensionFields.ftl
+@@ -14,5 +14,5 @@ extension-firefox-compact-light-description=A theme with a light color scheme.
+ extension-firefox-compact-dark-name=Dark
+ extension-firefox-compact-dark-description=A theme with a dark color scheme.
+ 
+-extension-firefox-alpenglow-name=Firefox Alpenglow
++extension-firefox-alpenglow-name=Cypher Alpenglow
+ extension-firefox-alpenglow-description=Use a colorful appearance for buttons, menus, and windows.
+diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/browser/browser.ftl
+index e5e4fb41f6..9a248d53a7 100644
+--- a/browser/locales/en-US/browser/browser.ftl
++++ b/browser/locales/en-US/browser/browser.ftl
+@@ -425,7 +425,7 @@ identity-connection-file = This page is stored on your computer.
+ identity-connection-associated = This page is loaded from another page.
+ identity-extension-page = This page is loaded from an extension.
+ identity-active-blocked = { -brand-short-name } has blocked parts of this page that are not secure.
+-identity-custom-root = Connection verified by a certificate issuer that is not recognized by Mozilla.
++identity-custom-root = Connection verified by a certificate issuer that is not recognized by { -vendor-short-name }.
+ identity-passive-loaded = Parts of this page are not secure (such as images).
+ identity-active-loaded = You have disabled protection on this page.
+ identity-weak-encryption = This page uses weak encryption.
+@@ -455,7 +455,7 @@ identity-ev-owner-label = Certificate issued to:
+ identity-verifier-label = Verified by:
+ # "qualified" here refers to the qualified website authentication certificate presented by the site.
+ identity-etsi = Qualified as specified in Regulation (EU) 2024/1183.
+-identity-description-custom-root2 = Mozilla does not recognize this certificate issuer. It may have been added from your operating system or by an administrator.
++identity-description-custom-root2 = { -vendor-short-name } does not recognize this certificate issuer. It may have been added from your operating system or by an administrator.
+ identity-cert-exception-overridden = You have added a security exception for this site.
+ identity-remove-cert-exception =
+     .label = Remove Exception
+diff --git a/browser/locales/en-US/browser/policies/policies-descriptions.ftl b/browser/locales/en-US/browser/policies/policies-descriptions.ftl
+index a3f34b5e04..0deb0711b0 100644
+--- a/browser/locales/en-US/browser/policies/policies-descriptions.ftl
++++ b/browser/locales/en-US/browser/policies/policies-descriptions.ftl
+@@ -82,7 +82,7 @@ policy-DisableFeedbackCommands = Disable commands to send feedback from the Help
+ policy-DisableFirefoxAccounts1 = Disable account-based services, including sync.
+ 
+ # Firefox Screenshots is the name of the feature, and should not be translated.
+-policy-DisableFirefoxScreenshots = Disable the Firefox Screenshots feature.
++policy-DisableFirefoxScreenshots = Disable the { -brand-short-name } Screenshots feature.
+ 
+ policy-DisableFirefoxStudies = Prevent { -brand-short-name } from running studies.
+ 
+diff --git a/browser/locales/en-US/browser/profile/default-bookmarks.ftl b/browser/locales/en-US/browser/profile/default-bookmarks.ftl
+index 5523466f30..47719041b4 100644
+--- a/browser/locales/en-US/browser/profile/default-bookmarks.ftl
++++ b/browser/locales/en-US/browser/profile/default-bookmarks.ftl
+@@ -10,13 +10,13 @@ default-bookmarks-title = Bookmarks
+ default-bookmarks-heading = Bookmarks
+ 
+ # Firefox links folder name
+-default-bookmarks-firefox-heading = Mozilla Firefox
++default-bookmarks-firefox-heading = { -brand-short-name }
+ 
+ # link title for https://www.mozilla.org/firefox/help/
+ default-bookmarks-firefox-get-help = Get Help
+ 
+ # link title for https://www.mozilla.org/firefox/customize/
+-default-bookmarks-firefox-customize = Customize Firefox
++default-bookmarks-firefox-customize = Customize { -brand-short-name }
+ 
+ # link title for https://www.mozilla.org/contribute/
+ default-bookmarks-firefox-community = Get Involved
+diff --git a/browser/locales/en-US/chrome/overrides/appstrings.properties b/browser/locales/en-US/chrome/overrides/appstrings.properties
+index 13464a72e8..dae1c88c66 100644
+--- a/browser/locales/en-US/chrome/overrides/appstrings.properties
++++ b/browser/locales/en-US/chrome/overrides/appstrings.properties
+@@ -3,29 +3,29 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ malformedURI2=Please check that the URL is correct and try again.
+-fileNotFound=Firefox can’t find the file at %S.
++fileNotFound=Cypher can’t find the file at %S.
+ fileAccessDenied=The file at %S is not readable.
+ # %S is replaced by the uri host
+ httpErrorPage=%S sent back an error.
+ serverError=%S might have a temporary problem or it could have moved.
+ dnsNotFound2=We can’t connect to the server at %S.
+ basicHttpAuthDisabled=Someone pretending to be the site could try to steal things like your username, password, or email.
+-unknownProtocolFound=Firefox doesn’t know how to open this address, because one of the following protocols (%S) isn’t associated with any program or is not allowed in this context.
+-connectionFailure=Firefox can’t establish a connection to the server at %S.
++unknownProtocolFound=Cypher doesn’t know how to open this address, because one of the following protocols (%S) isn’t associated with any program or is not allowed in this context.
++connectionFailure=Cypher can’t establish a connection to the server at %S.
+ netInterrupt=The connection to %S was interrupted while the page was loading.
+ netTimeout=The server at %S is taking too long to respond.
+-redirectLoop=Firefox has detected that the server is redirecting the request for this address in a way that will never complete.
++redirectLoop=Cypher has detected that the server is redirecting the request for this address in a way that will never complete.
+ ## LOCALIZATION NOTE (confirmRepostPrompt): In this item, don’t translate "%S"
+ confirmRepostPrompt=To display this page, %S must send information that will repeat any action (such as a search or order confirmation) that was performed earlier.
+ resendButton.label=Resend
+-clientSocketMisconfiguration=Firefox doesn’t know how to communicate with the server.
++clientSocketMisconfiguration=Cypher doesn’t know how to communicate with the server.
+ netReset=The connection to the server was reset while the page was loading.
+ notCached=This document is no longer available.
+-netOffline=Firefox is currently in offline mode and can’t browse the Web.
++netOffline=Cypher is currently in offline mode and can’t browse the Web.
+ isprinting=The document cannot change while Printing or in Print Preview.
+-deniedPortAccess=This address uses a network port which is normally used for purposes other than Web browsing. Firefox has canceled the request for your protection.
+-proxyResolveFailure=Firefox is configured to use a proxy server that can’t be found.
+-proxyConnectFailure=Firefox is configured to use a proxy server that is refusing connections.
++deniedPortAccess=This address uses a network port which is normally used for purposes other than Web browsing. Cypher has canceled the request for your protection.
++proxyResolveFailure=Cypher is configured to use a proxy server that can’t be found.
++proxyConnectFailure=Cypher is configured to use a proxy server that is refusing connections.
+ contentEncodingError=The page you are trying to view cannot be shown because it uses an invalid or unsupported form of compression.
+ unsafeContentType=The page you are trying to view cannot be shown because it is contained in a file type that may not be safe to open. Please contact the website owners to inform them of this problem.
+ externalProtocolTitle=External Protocol Request
+@@ -43,9 +43,9 @@ cspBlocked=This page has a content security policy that prevents it from being l
+ xfoBlocked=This page has an X-Frame-Options policy that prevents it from being loaded in this context.
+ corruptedContentErrorv2=The site at %S has experienced a network protocol violation that cannot be repaired.
+ ## LOCALIZATION NOTE (sslv3Used) - Do not translate "%S".
+-sslv3Used=Firefox cannot guarantee the safety of your data on %S because it uses SSLv3, a broken security protocol.
++sslv3Used=Cypher cannot guarantee the safety of your data on %S because it uses SSLv3, a broken security protocol.
+ inadequateSecurityError=The website tried to negotiate an inadequate level of security.
+ blockedByPolicy=Your organization has blocked access to this page or website.
+-blockedByCORP=Firefox didn’t load this page because it looks like the security configuration doesn’t match the previous page.
++blockedByCORP=Cypher didn’t load this page because it looks like the security configuration doesn’t match the previous page.
+ invalidHeaderValue=%S sent back a header with empty characters not allowed by web security standards.
+-networkProtocolError=Firefox has experienced a network protocol violation that cannot be repaired.
++networkProtocolError=Cypher has experienced a network protocol violation that cannot be repaired.
+diff --git a/browser/locales/en-US/updater/updater.ini b/browser/locales/en-US/updater/updater.ini
+index cc4ae5405e..a3e0536a25 100644
+--- a/browser/locales/en-US/updater/updater.ini
++++ b/browser/locales/en-US/updater/updater.ini
+@@ -6,4 +6,4 @@
+ [Strings]
+ TitleText=%MOZ_APP_DISPLAYNAME% Update
+ InfoText=%MOZ_APP_DISPLAYNAME% is installing your updates and will start in a few moments…
+-MozillaMaintenanceDescription=The Mozilla Maintenance Service ensures that you have the latest and most secure version of Mozilla Firefox on your computer. Keeping Firefox up to date is very important for your online security, and Mozilla strongly recommends that you keep this service enabled.
++MozillaMaintenanceDescription=The Cypher Maintenance Service ensures that you have the latest and most secure version of Cypher on your computer. Keeping Cypher up to date is very important for your online security, and Cypher strongly recommends that you keep this service enabled.
+diff --git a/dom/locales/en-US/chrome/appstrings.properties b/dom/locales/en-US/chrome/appstrings.properties
+index c7adad5d51..c26389d372 100644
+--- a/dom/locales/en-US/chrome/appstrings.properties
++++ b/dom/locales/en-US/chrome/appstrings.properties
+@@ -41,4 +41,4 @@ inadequateSecurityError=The website tried to negotiate an inadequate level of se
+ blockedByPolicy=Your organization has blocked access to this page or website.
+ blockedByCORP=This page has not been loaded because it looks like the security configuration doesn’t match the previous page.
+ invalidHeaderValue=%S sent back a header with empty characters not allowed by web security standards.
+-networkProtocolError=Firefox has experienced a network protocol violation that cannot be repaired.
++networkProtocolError=Cypher has experienced a network protocol violation that cannot be repaired.
+diff --git a/security/manager/locales/en-US/chrome/pipnss/pipnss.properties b/security/manager/locales/en-US/chrome/pipnss/pipnss.properties
+index b0dbea12c4..9610d3b68a 100644
+--- a/security/manager/locales/en-US/chrome/pipnss/pipnss.properties
++++ b/security/manager/locales/en-US/chrome/pipnss/pipnss.properties
+@@ -30,7 +30,7 @@ RootCertModuleName=Builtin Roots Module
+ # LOCALIZATION NOTE (ManufacturerID): string limit is 32 bytes after conversion
+ # to UTF-8.
+ # length_limit = 32 bytes
+-ManufacturerID=Mozilla.org
++ManufacturerID=Cypher
+ # LOCALIZATION NOTE (LibraryDescription): string limit is 32 bytes after
+ # conversion to UTF-8.
+ # length_limit = 32 bytes
+-- 
+2.43.0
+

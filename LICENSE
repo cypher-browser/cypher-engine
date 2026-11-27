@@ -1,0 +1,14 @@
+Kobra Engine — public repository
+
+1. patches/engine/ and apply-patches.sh: changes to Mozilla Firefox source code. They are covered by the
+   Mozilla Public License, version 2.0 (see LICENSE-MPL-2.0.txt), like the files they change.
+   Kobra Engine is built on Mozilla Gecko. Firefox and Mozilla are trademarks of the Mozilla Foundation;
+   Kobra is not affiliated with or endorsed by Mozilla.
+
+2. tools/apply-irreversible-patch.py: from the Base Browser project, 0BSD (notice inside the file).
+
+3. mozconfig and everything else in this repository, and the Kobra name, logo and artwork:
+   Copyright (c) 2026 Nathan Yoon. All rights reserved.
+
+Kobra's own browser features (privacy Shield, AI search, Cloud, the Kobra window) are not in this
+repository and are not licensed for use.

@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 19:47:28 -0600
+Subject: [PATCH] Remove leftover AI pref observer in experiments
+
+---
+ toolkit/components/nimbus/ExperimentAPI.sys.mjs | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/toolkit/components/nimbus/ExperimentAPI.sys.mjs b/toolkit/components/nimbus/ExperimentAPI.sys.mjs
+index cd607574d5..59610f572e 100644
+--- a/toolkit/components/nimbus/ExperimentAPI.sys.mjs
++++ b/toolkit/components/nimbus/ExperimentAPI.sys.mjs
+@@ -384,10 +384,6 @@ export const ExperimentAPI = new (class {
+         Prefs.TELEMETRY_ENABLED,
+         this._onEnabledPrefChange
+       );
+-      Services.prefs.addObserver(
+-        Prefs.AI_FEATURES_ENABLED,
+-        this._onEnabledPrefChange
+-      );
+ 
+       // If Nimbus was disabled between the start of this function and registering
+       // the pref observers we have not handled it yet.
+-- 
+2.43.0
+

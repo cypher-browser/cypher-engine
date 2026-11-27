@@ -1,0 +1,47 @@
+From 935929e8debccd03a6cc74914fe1083a02ca1917 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 22:28:35 -0600
+Subject: [PATCH] Cypher Search: allow the built-in AI search page as a search
+ engine
+
+resource://cypherui/ is accepted as a search URL template (only that host).
+A removed telemetry counter no longer throws when searching.
+---
+ browser/components/search/BrowserSearchTelemetry.sys.mjs | 2 +-
+ toolkit/components/search/SearchEngine.sys.mjs           | 7 +++++++
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/browser/components/search/BrowserSearchTelemetry.sys.mjs b/browser/components/search/BrowserSearchTelemetry.sys.mjs
+index 866c477c8d..581e3e75e2 100644
+--- a/browser/components/search/BrowserSearchTelemetry.sys.mjs
++++ b/browser/components/search/BrowserSearchTelemetry.sys.mjs
+@@ -355,7 +355,7 @@ class BrowserSearchTelemetryHandler {
+ 
+     let label = action ? "search_" + action : "search";
+     let name = source.replace(/_([a-z])/g, (m, p) => p.toUpperCase());
+-    Glean.browserEngagementNavigation[name][label].add(1);
++    Glean.browserEngagementNavigation[name]?.[label]?.add(1);
+   }
+ 
+   /**
+diff --git a/toolkit/components/search/SearchEngine.sys.mjs b/toolkit/components/search/SearchEngine.sys.mjs
+index ca52e9eb94..3a0bcfd8d5 100644
+--- a/toolkit/components/search/SearchEngine.sys.mjs
++++ b/toolkit/components/search/SearchEngine.sys.mjs
+@@ -285,6 +285,13 @@ export class EngineURL {
+       case "https":
+         this.template = template;
+         break;
++      // Cypher Search: the built-in AI search page.
++      case "resource":
++        if (templateURI.host != "cypherui") {
++          throw new Error("template uses an invalid scheme");
++        }
++        this.template = template;
++        break;
+       default:
+         throw new Error("template uses an invalid scheme");
+     }
+-- 
+2.43.0
+

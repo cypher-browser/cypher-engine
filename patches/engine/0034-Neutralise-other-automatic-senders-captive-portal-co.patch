@@ -1,0 +1,259 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:28:44 -0600
+Subject: [PATCH] Neutralise other automatic senders: captive portal,
+ connectivity check, geolocation, region, GMP updates, MitM priming, DAP,
+ Merino, Normandy
+
+Network URL prefs default to empty; JS chokepoints (CaptiveDetect, Region,
+NetErrorParent, DAPSender) return without a request while keeping their
+exports.
+
+---
+ browser/app/profile/firefox.js                | 18 +++++++--------
+ modules/libpref/init/all.js                   | 23 +++++++++----------
+ toolkit/actors/NetErrorParent.sys.mjs         |  4 ++++
+ .../captivedetect/CaptiveDetect.sys.mjs       |  6 ++++-
+ toolkit/components/dap/DAPSender.sys.mjs      | 10 ++++++++
+ toolkit/modules/Region.sys.mjs                |  4 ++++
+ 6 files changed, 43 insertions(+), 22 deletions(-)
+
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+index d2c8d22987..fbd7a3d513 100644
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -684,13 +684,13 @@ pref("browser.urlbar.keepPanelOpenDuringImeComposition", false);
+ pref("browser.urlbar.groupLabels.enabled", true);
+ 
+ // The Merino endpoint URL, not including parameters.
+-pref("browser.urlbar.merino.endpointURL", "https://merino.services.mozilla.com/api/v1/suggest");
++pref("browser.urlbar.merino.endpointURL", "");
+ 
+ // OHTTP config URL for Merino requests
+-pref("browser.urlbar.merino.ohttpConfigURL", "https://ohttp-gateway-merino.services.mozilla.com/ohttp-configs");
++pref("browser.urlbar.merino.ohttpConfigURL", "");
+ 
+ // OHTTP relay URL for Merino requests
+-pref("browser.urlbar.merino.ohttpRelayURL", "https://ohttp-merino.mozilla.fastly-edge.com");
++pref("browser.urlbar.merino.ohttpRelayURL", "");
+ 
+ // Timeout for Merino fetches (ms).
+ pref("browser.urlbar.merino.timeoutMs", 500);
+@@ -699,8 +699,8 @@ pref("browser.urlbar.merino.timeoutMs", 500);
+ pref("browser.urlbar.merino.providers", "");
+ 
+ // Merino endpoint prefs to be used for weather widgets
+-pref("browser.urlbar.merino.weather.reportEndpointURL", "https://merino.services.mozilla.com/api/v1/suggest");
+-pref("browser.urlbar.merino.weather.hourlyEndpointURL", "https://merino.services.mozilla.com/api/v1/weather/hourly-forecasts");
++pref("browser.urlbar.merino.weather.reportEndpointURL", "");
++pref("browser.urlbar.merino.weather.hourlyEndpointURL", "");
+ 
+ // Comma-separated list of client variants to send to Merino
+ pref("browser.urlbar.merino.clientVariants", "");
+@@ -709,7 +709,7 @@ pref("browser.urlbar.merino.clientVariants", "");
+ pref("dap.ohttp.hpke", "gAAgJSO22Y3HKzRSese15JtQVuuFfOIcTrZ56lQ5kDQwS0oABAABAAE");
+ 
+ // OHTTP relay URL for DAP
+-pref("dap.ohttp.relayURL", "https://mozilla-ohttp-dap.mozilla.fastly-edge.com/");
++pref("dap.ohttp.relayURL", "");
+ 
+ // Enable site specific search result.
+ pref("browser.urlbar.contextualSearch.enabled", true);
+@@ -1354,7 +1354,7 @@ pref("browser.xul.error_pages.show_safe_browsing_details_on_load", false);
+ pref("browser.netError.illustration.enabled", true);
+ 
+ // Enable captive portal detection.
+-pref("network.captive-portal-service.enabled", true);
++pref("network.captive-portal-service.enabled", false);
+ 
+ // If true, network link events will change the value of navigator.onLine
+ pref("network.manage-offline-status", true);
+@@ -1539,7 +1539,7 @@ pref("app.feedback.baseURL", "https://ideas.mozilla.org/");
+ 
+ pref("security.certerrors.permanentOverride", true);
+ pref("security.certerrors.mitm.priming.enabled", true);
+-pref("security.certerrors.mitm.priming.endpoint", "https://mitmdetection.services.mozilla.com/");
++pref("security.certerrors.mitm.priming.endpoint", "");
+ pref("security.certerrors.mitm.auto_enable_enterprise_roots", true);
+ 
+ // Whether the bookmark panel should be shown when bookmarking a page.
+@@ -2780,7 +2780,7 @@ pref("doh-rollout.clearModeOnShutdown", false);
+ pref("network.trr_ui.fallback_was_checked", true);
+ 
+ // Normandy client preferences
+-pref("app.normandy.api_url", "https://normandy.cdn.mozilla.net/api/v1");
++pref("app.normandy.api_url", "");
+ pref("app.normandy.dev_mode", false);
+ pref("app.normandy.enabled", true);
+ pref("app.normandy.first_run", true);
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+index 4b38a41a64..14e3cdbfb2 100644
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -553,11 +553,11 @@ pref("toolkit.telemetry.dap_visit_counting_enabled", false);
+ pref("toolkit.telemetry.dap_visit_counting_experiment_list", "[]");
+ // DAP protocol Leader endpoint. Operated by DivviUp/ISRG.
+ // - HPKE key is base64url-encoded response of the /hpke_config path on server.
+-pref("toolkit.telemetry.dap.leader.url", "https://dap-09-3.api.divviup.org");
++pref("toolkit.telemetry.dap.leader.url", "");
+ pref("toolkit.telemetry.dap.leader.hpke", "ACkAACAAAQABACDk8wgwe2-TqHyaL74uqjVWMcF1zi9pxiwQhu4aPwncYw");
+ // DAP protocol Helper endpoint. Operated by Mozilla.
+ // - HPKE key is base64url-encoded response of the /hpke_config path on server.
+-pref("toolkit.telemetry.dap.helper.url", "https://dap.services.mozilla.com");
++pref("toolkit.telemetry.dap.helper.url", "");
+ pref("toolkit.telemetry.dap.helper.hpke", "ACkAACAAAQABACAucqWdIQRN6BxumPBRXIlg2JsxcznwWX7vyqzM3cjuQA");
+ 
+ // Controls telemetry logs for the Translations feature throughout Firefox.
+@@ -3069,7 +3069,7 @@ pref("network.tcp.keepalive.idle_time", 600); // seconds; 10 mins
+ // All the Geolocation preferences are here.
+ //
+ #if !defined(ANDROID) && !defined(XP_WIN)
+-  pref("geo.provider.network.url", "https://www.googleapis.com/geolocation/v1/geolocate?key=%GOOGLE_LOCATION_SERVICE_API_KEY%&solution_channel=%OS%");
++  pref("geo.provider.network.url", "");
+ 
+   // Timeout to wait before sending the location request.
+   pref("geo.provider.network.timeToWaitBeforeSending", 5000);
+@@ -3088,12 +3088,12 @@ pref("network.tcp.keepalive.idle_time", 600); // seconds; 10 mins
+ 
+ // Region
+ pref("browser.region.log", false);
+-pref("browser.region.network.url", "https://location.services.mozilla.com/v1/country?key=%MOZILLA_API_KEY%");
++pref("browser.region.network.url", "");
+ // Include wifi data in region request.
+ pref("browser.region.network.scan", false);
+ // Timeout for whole region request.
+ pref("browser.region.timeout", 5000);
+-pref("browser.region.update.enabled", true);
++pref("browser.region.update.enabled", false);
+ 
+ pref("browser.meta_refresh_when_inactive.disabled", false);
+ 
+@@ -3251,12 +3251,12 @@ pref("network.captive-portal-service.maxInterval", 1500000); // 25 minutes
+ pref("network.captive-portal-service.backoffFactor", "5.0");
+ pref("network.captive-portal-service.enabled", false);
+ 
+-pref("network.connectivity-service.enabled", true);
++pref("network.connectivity-service.enabled", false);
+ pref("network.connectivity-service.DNSv4.domain", "example.org");
+ pref("network.connectivity-service.DNSv6.domain", "example.org");
+ pref("network.connectivity-service.DNS_HTTPS.domain", "cloudflare-dns.com");
+-pref("network.connectivity-service.IPv4.url", "http://detectportal.firefox.com/success.txt?ipv4");
+-pref("network.connectivity-service.IPv6.url", "http://detectportal.firefox.com/success.txt?ipv6");
++pref("network.connectivity-service.IPv4.url", "");
++pref("network.connectivity-service.IPv6.url", "");
+ 
+ pref("network.trr.uri", "");
+ // credentials to pass to DOH end-point
+@@ -3273,8 +3273,8 @@ pref("network.trr.builtin-excluded-domains", "localhost,local");
+ // Used for progressive rollout of LNA for ETP strict users
+ pref("network.lna.etp.enabled", true);
+ 
+-pref("captivedetect.canonicalURL", "http://detectportal.firefox.com/canonical.html");
+-pref("captivedetect.canonicalContent", "<meta http-equiv=\"refresh\" content=\"0;url=https://support.mozilla.org/kb/captive-portal\"/>");
++pref("captivedetect.canonicalURL", "");
++pref("captivedetect.canonicalContent", "");
+ pref("captivedetect.maxWaitingTime", 5000);
+ pref("captivedetect.pollingTime", 3000);
+ pref("captivedetect.maxRetryCount", 5);
+@@ -3472,8 +3472,7 @@ pref("media.gmp-manager.allowLocalSources", true);
+ 
+ // Update service URL for GMP install/updates:
+ pref("media.gmp-manager.url", "");
+-
+-// GMP download/update checks are disabled in Cypher.
++// Cypher: never contact the Mozilla update service for GMP/CDM downloads.
+ pref("media.gmp-manager.updateEnabled", false);
+ 
+ // Whether or not to perform reader mode article parsing on page load.
+diff --git a/toolkit/actors/NetErrorParent.sys.mjs b/toolkit/actors/NetErrorParent.sys.mjs
+index 0ed7b63c28..243bad27c5 100644
+--- a/toolkit/actors/NetErrorParent.sys.mjs
++++ b/toolkit/actors/NetErrorParent.sys.mjs
+@@ -113,6 +113,10 @@ export class NetErrorParent extends EscapablePageParent {
+     let url = Services.prefs.getStringPref(
+       "security.certerrors.mitm.priming.endpoint"
+     );
++    // Cypher: the MitM priming endpoint is empty; never send the request.
++    if (!url) {
++      return;
++    }
+     let request = new XMLHttpRequest({ mozAnon: true });
+     request.open("HEAD", url);
+     request.channel.loadFlags |= Ci.nsIRequest.LOAD_BYPASS_CACHE;
+diff --git a/toolkit/components/captivedetect/CaptiveDetect.sys.mjs b/toolkit/components/captivedetect/CaptiveDetect.sys.mjs
+index 72d9a3a25f..c39b343e1e 100644
+--- a/toolkit/components/captivedetect/CaptiveDetect.sys.mjs
++++ b/toolkit/components/captivedetect/CaptiveDetect.sys.mjs
+@@ -13,6 +13,10 @@ const kAbortCaptivePortalLoginEvent = "captive-portal-login-abort";
+ const kCaptivePortalLoginSuccessEvent = "captive-portal-login-success";
+ const kCaptivePortalCheckComplete = "captive-portal-check-complete";
+ 
++// Cypher: captive portal detection never makes a request. checkCaptivePortal()
++// fails exactly as it does when no canonical URL is configured.
++const CAPTIVE_DETECT_DISABLED = true;
++
+ function URLFetcher(url, timeout) {
+   let self = this;
+   let xhr = new XMLHttpRequest();
+@@ -292,7 +296,7 @@ CaptivePortalDetector.prototype = {
+ 
+   // nsICaptivePortalDetector
+   checkCaptivePortal: function checkCaptivePortal(aInterfaceName, aCallback) {
+-    if (!this._canonicalSiteURL) {
++    if (!this._canonicalSiteURL || CAPTIVE_DETECT_DISABLED) {
+       throw Components.Exception("No canonical URL set up.");
+     }
+ 
+diff --git a/toolkit/components/dap/DAPSender.sys.mjs b/toolkit/components/dap/DAPSender.sys.mjs
+index 3e89a4c943..1e429fcc73 100644
+--- a/toolkit/components/dap/DAPSender.sys.mjs
++++ b/toolkit/components/dap/DAPSender.sys.mjs
+@@ -47,6 +47,9 @@ XPCOMUtils.defineLazyPreferenceGetter(
+  * to send telemetry. Use DAPTelemetrySender for that instead.
+  */
+ 
++// Cypher: DAP telemetry upload is permanently disabled.
++const DAP_DISABLED = true;
++
+ export const DAPSender = new (class {
+   /**
+    * @typedef { 'sum' | 'sumvec' | 'histogram' } VDAF
+@@ -70,6 +73,9 @@ export const DAPSender = new (class {
+    * values advertised by servers.
+    */
+   async checkHpkeKeys() {
++    if (DAP_DISABLED) {
++      return;
++    }
+     async function check_key(url, expected) {
+       let response = await fetch(url + "/hpke_config");
+       let body = await response.arrayBuffer();
+@@ -159,6 +165,10 @@ export const DAPSender = new (class {
+    *   If an OHTTP relay is specified, the reports are uploaded over OHTTP.
+    */
+   async sendDAPMeasurement(task, measurement, options = {}) {
++    // Cypher: DAP reports are never generated or sent.
++    if (DAP_DISABLED) {
++      return;
++    }
+     try {
+       const controller = new AbortController();
+       lazy.setTimeout(() => controller.abort(), options.timeout ?? 30_000);
+diff --git a/toolkit/modules/Region.sys.mjs b/toolkit/modules/Region.sys.mjs
+index 77308ba9f4..9d438d0b04 100644
+--- a/toolkit/modules/Region.sys.mjs
++++ b/toolkit/modules/Region.sys.mjs
+@@ -486,6 +486,10 @@ class RegionDetector {
+     log.info("_getLocation called");
+     let fetchOpts = { headers: { "Content-Type": "application/json" } };
+     let url = Services.urlFormatter.formatURLPref("geo.provider.network.url");
++    // Cypher: geo.provider.network.url is empty; never fetch.
++    if (!url) {
++      throw new Error("NO_RESULT");
++    }
+     let req = await this.#fetchTimeout(url, fetchOpts, lazy.networkTimeout);
+     let result = await req.json();
+     log.info("_getLocation returning", result);
+-- 
+2.43.0
+

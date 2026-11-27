@@ -1,0 +1,1375 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 21:25:24 -0600
+Subject: [PATCH] Remote Settings: offline only
+
+Remote Settings never contacts a server any more; consumers keep working
+from the dumps packaged in the build.
+
+- Utils: SERVER_URL is empty, LOAD_DUMPS is always true, fetch(),
+  fetchLatestChanges(), baseAttachmentsURL() and fetchChangesetsBundle()
+  throw "Remote Settings network disabled in Cypher".
+- remote-settings: pollChanges() and pullStartupBundle() are no-ops,
+  inspect() is always local, init() no longer registers the Push
+  broadcast listener.
+- Remove the update-timer category for polling; the timer's notify() is
+  a no-op.
+- RemoteSettingsClient: sync()/maybeSync() only load the bundled dump,
+  get() never pulls from a server, httpClient() and _fetchChangeset()
+  throw, validateCollectionSignature() no longer fetches the x5u chain.
+- Downloader: download()/get()/downloadAsBytes() only return cached or
+  bundled attachments, cacheAll() is skipped.
+
+---
+ services/settings/Attachments.sys.mjs         | 197 +-------
+ .../settings/RemoteSettingsClient.sys.mjs     | 176 +-------
+ .../settings/RemoteSettingsComponents.sys.mjs |  15 +-
+ services/settings/Utils.sys.mjs               | 250 +----------
+ services/settings/remote-settings.sys.mjs     | 421 +-----------------
+ services/settings/servicesSettings.manifest   |   5 -
+ 6 files changed, 61 insertions(+), 1003 deletions(-)
+
+diff --git a/services/settings/Attachments.sys.mjs b/services/settings/Attachments.sys.mjs
+index e266cb4e0a..1688104abd 100644
+--- a/services/settings/Attachments.sys.mjs
++++ b/services/settings/Attachments.sys.mjs
+@@ -180,117 +180,9 @@ export class Downloader {
+    * @param {boolean} force Set to true to force a sync even when local data exists
+    * @returns {boolean} True if all attachments were processed successfully, false if failed, null if skipped.
+    */
+-  async cacheAll(force = false) {
+-    // If we're offline, don't try
+-    if (lazy.Utils.isOffline) {
+-      return null;
+-    }
+-
+-    // Do nothing if local cache has some data and force is not true
+-    if (!force && (await this.cacheImpl.hasData())) {
+-      return null;
+-    }
+-
+-    // Save attachments in bulks.
+-    const BULK_SAVE_COUNT = 50;
+-
+-    const url =
+-      (await lazy.Utils.baseAttachmentsURL()) +
+-      `bundles/${this.bucketName}--${this.collectionName}.zip`;
+-    const tmpZipFilePath = PathUtils.join(
+-      PathUtils.tempDir,
+-      `${Services.uuid.generateUUID().toString().slice(1, -1)}.zip`
+-    );
+-    let allSuccess = true;
+-
+-    try {
+-      // 1. Download the zip archive to disk
+-      const resp = await lazy.Utils.fetch(url);
+-      if (!resp.ok) {
+-        throw new Downloader.DownloadBundleError(url, resp);
+-      }
+-
+-      const downloaded = await resp.arrayBuffer();
+-      await IOUtils.write(tmpZipFilePath, new Uint8Array(downloaded), {
+-        tmpPath: `${tmpZipFilePath}.tmp`,
+-      });
+-
+-      // 2. Read the zipped content
+-      const zipReader = Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(
+-        Ci.nsIZipReader
+-      );
+-
+-      const tmpZipFile = await IOUtils.getFile(tmpZipFilePath);
+-      zipReader.open(tmpZipFile);
+-
+-      const cacheEntries = [];
+-      const zipFiles = Array.from(zipReader.findEntries("*.meta.json"));
+-      allSuccess = !!zipFiles.length;
+-
+-      for (let i = 0; i < zipFiles.length; i++) {
+-        const lastLoop = i == zipFiles.length - 1;
+-        const entryName = zipFiles[i];
+-        try {
+-          // 3. Read the meta.json entry
+-          const recordZStream = zipReader.getInputStream(entryName);
+-          const recordDataLength = recordZStream.available();
+-          const recordStream = Cc[
+-            "@mozilla.org/scriptableinputstream;1"
+-          ].createInstance(Ci.nsIScriptableInputStream);
+-          recordStream.init(recordZStream);
+-          const recordBytes = recordStream.readBytes(recordDataLength);
+-          const recordBlob = new Blob([recordBytes], {
+-            type: "application/json",
+-          });
+-          const record = JSON.parse(await recordBlob.text());
+-          recordZStream.close();
+-          recordStream.close();
+-
+-          // 4. Read the attachment entry
+-          const zStream = zipReader.getInputStream(record.id);
+-          const dataLength = zStream.available();
+-          const stream = Cc[
+-            "@mozilla.org/scriptableinputstream;1"
+-          ].createInstance(Ci.nsIScriptableInputStream);
+-          stream.init(zStream);
+-          const fileBytes = stream.readBytes(dataLength);
+-          const blob = new Blob([fileBytes]);
+-
+-          cacheEntries.push([record.id, { record, blob }]);
+-
+-          stream.close();
+-          zStream.close();
+-        } catch (ex) {
+-          lazy.console.warn(
+-            `${this.bucketName}/${this.collectionName}: Unable to extract attachment of ${entryName}.`,
+-            ex
+-          );
+-          allSuccess = false;
+-        }
+-
+-        // 5. Save bulk to cache (last loop or reached count)
+-        if (lastLoop || cacheEntries.length == BULK_SAVE_COUNT) {
+-          try {
+-            await this.cacheImpl.setMultiple(cacheEntries);
+-          } catch (ex) {
+-            lazy.console.warn(
+-              `${this.bucketName}/${this.collectionName}: Unable to save attachments in cache`,
+-              ex
+-            );
+-            allSuccess = false;
+-          }
+-          cacheEntries.splice(0); // start new bulk.
+-        }
+-      }
+-    } catch (ex) {
+-      lazy.console.warn(
+-        `${this.bucketName}/${this.collectionName}: Unable to retrieve remote-settings attachment bundle.`,
+-        ex
+-      );
+-      return false;
+-    }
+-
+-    return allSuccess;
++  async cacheAll() {
++    // Cypher: bundles are downloaded from the server, which is never contacted.
++    return null;
+   }
+ 
+   /**
+@@ -334,13 +226,9 @@ export class Downloader {
+   // eslint-disable-next-line complexity
+   async #fetchAttachment(record, options) {
+     let {
+-      retries,
+-      checkHash,
+       attachmentId = record?.id,
+       fallbackToCache = false,
+       fallbackToDump = false,
+-      avoidDownload = false,
+-      cacheResult = true,
+     } = options || {};
+     if (!attachmentId) {
+       // Check for pre-condition. This should not happen, but it is explicitly
+@@ -350,6 +238,11 @@ export class Downloader {
+       );
+     }
+ 
++    // Cypher: never download, only return attachments from the cache or from
++    // the dumps packaged in the build.
++    const avoidDownload = true;
++    fallbackToDump = true;
++
+     if (!lazy.Utils.LOAD_DUMPS) {
+       if (fallbackToDump) {
+         lazy.console.warn(
+@@ -394,27 +287,8 @@ export class Downloader {
+ 
+     let errorIfAllFails;
+ 
+-    // There is no local version that matches the requested record.
+-    // Try to download the attachment specified in record.
+-    if (!avoidDownload && record && record.attachment) {
+-      try {
+-        const newBuffer = await this.downloadAsBytes(record, {
+-          retries,
+-          checkHash,
+-        });
+-        if (cacheResult) {
+-          const blob = new Blob([newBuffer]);
+-          // Store in cache but don't wait for it before returning.
+-          this.cacheImpl
+-            .set(attachmentId, { record, blob })
+-            .catch(e => console.error(e));
+-        }
+-        return { buffer: newBuffer, record, _source: "remote_match" };
+-      } catch (e) {
+-        // No network, corrupted content, etc.
+-        errorIfAllFails = e;
+-      }
+-    }
++    // Cypher: there is no local version that matches the requested record and
++    // the attachment is never downloaded from a server.
+ 
+     // Unable to find an attachment that matches the record. Consider falling
+     // back to local versions, even if their attachment hash do not match the
+@@ -517,51 +391,12 @@ export class Downloader {
+    * @returns {ArrayBuffer} the file content.
+    */
+   async downloadAsBytes(record, options = {}) {
+-    const {
+-      attachment: { location, hash, size },
+-    } = record;
+-
+-    let baseURL;
+-    try {
+-      baseURL = await lazy.Utils.baseAttachmentsURL();
+-    } catch (error) {
+-      throw new Downloader.ServerInfoError(error);
+-    }
+-
+-    const remoteFileUrl = baseURL + location;
+-
+-    const { retries = 3, checkHash = true } = options;
+-    let retried = 0;
+-    while (true) {
+-      try {
+-        const buffer = await this._fetchAttachment(remoteFileUrl);
+-        if (!checkHash) {
+-          return buffer;
+-        }
+-        if (
+-          await lazy.RemoteSettingsWorker.checkContentHash(buffer, size, hash)
+-        ) {
+-          return buffer;
+-        }
+-        // Content is corrupted.
+-        throw new Downloader.BadContentError(location);
+-      } catch (e) {
+-        if (retried >= retries) {
+-          throw e;
+-        }
+-      }
+-      retried++;
+-    }
+-  }
+-
+-  async _fetchAttachment(url) {
+-    const headers = new Headers();
+-    headers.set("Accept-Encoding", "gzip");
+-    const resp = await lazy.Utils.fetch(url, { headers });
+-    if (!resp.ok) {
+-      throw new Downloader.DownloadError(url, resp);
+-    }
+-    return resp.arrayBuffer();
++    // Cypher: never download, return the cached or bundled attachment.
++    const { buffer } = await this.get(record, {
++      ...options,
++      attachmentId: options.attachmentId ?? record.id,
++    });
++    return buffer;
+   }
+ 
+   async _readAttachmentCache(attachmentId) {
+diff --git a/services/settings/RemoteSettingsClient.sys.mjs b/services/settings/RemoteSettingsClient.sys.mjs
+index f84cdf9796..5ba2606af1 100644
+--- a/services/settings/RemoteSettingsClient.sys.mjs
++++ b/services/settings/RemoteSettingsClient.sys.mjs
+@@ -14,7 +14,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
+     "resource://gre/modules/components-utils/ClientEnvironment.sys.mjs",
+   Database: "resource://services-settings/Database.sys.mjs",
+   IDBHelpers: "resource://services-settings/IDBHelpers.sys.mjs",
+-  KintoHttpClient: "resource://services-common/kinto-http-client.sys.mjs",
+   ObjectUtils: "resource://gre/modules/ObjectUtils.sys.mjs",
+   RemoteSettingsWorker:
+     "resource://services-settings/RemoteSettingsWorker.sys.mjs",
+@@ -389,10 +388,8 @@ export class RemoteSettingsClient extends EventEmitter {
+   }
+ 
+   httpClient() {
+-    const api = new lazy.KintoHttpClient(lazy.Utils.SERVER_URL, {
+-      fetchFunc: lazy.Utils.fetch, // Use fetch() wrapper.
+-    });
+-    return api.bucket(this.bucketName).collection(this.collectionName);
++    // Cypher: Remote Settings is offline-only, there is no HTTP client.
++    throw new Error("Remote Settings network disabled in Cypher");
+   }
+ 
+   /**
+@@ -483,30 +480,10 @@ export class RemoteSettingsClient extends EventEmitter {
+               ? await this._importJSONDump()
+               : -1;
+             if (importedFromDump < 0) {
+-              // There is no JSON dump to load, force a synchronization from the server.
+-              // We don't want the "sync" event to be sent, since some consumers use `.get()`
+-              // in "sync" callbacks. See Bug 1761953
++              // Cypher: there is no JSON dump to load and we never pull from
++              // a server. The empty database falls back to an empty list below.
+               lazy.console.debug(
+-                `${this.identifier} Local DB is empty, pull data from server`
+-              );
+-              const waitedAt = ChromeUtils.now();
+-              const pulled = await lazy.RemoteSettings.pullStartupBundle();
+-              // If collection is not part of startup bundle, then sync it individually.
+-              if (!pulled.includes(this.identifier)) {
+-                lazy.console.debug(
+-                  `${this.identifier} was not part of startup bundle. Force a sync`
+-                );
+-                await this.sync({ loadDump: false, sendEvents: false });
+-              }
+-              ChromeUtils.addProfilerMarker(
+-                "remote-settings:get:sync",
+-                waitedAt,
+-                "get() with syncIfEmpty"
+-              );
+-
+-              const durationMilliseconds = ChromeUtils.now() - waitedAt;
+-              lazy.console.debug(
+-                `${this.identifier} Waited ${durationMilliseconds}ms for 'syncIfEmpty' in 'get()'`
++                `${this.identifier} Local DB is empty and no bundled dump available`
+               );
+             }
+             // Return `true` to indicate we don't need to `verifySignature`,
+@@ -651,29 +628,9 @@ export class RemoteSettingsClient extends EventEmitter {
+    * @param {object} options See #maybeSync() options.
+    */
+   async sync(options) {
+-    if (lazy.Utils.shouldSkipRemoteActivity) {
+-      lazy.console.debug(`${this.identifier} Skip remote sync.`);
+-      return;
+-    }
+-
+-    // We want to know which timestamp we are expected to obtain in order to leverage
+-    // cache busting. We don't provide ETag because we don't want a 304.
+-    const { changes } = await lazy.Utils.fetchLatestChanges(
+-      lazy.Utils.SERVER_URL,
+-      {
+-        filters: {
+-          collection: this.collectionName,
+-          bucket: this.bucketName,
+-        },
+-      }
+-    );
+-    if (changes.length === 0) {
+-      throw new RemoteSettingsClient.UnknownCollectionError(this.identifier);
+-    }
+-    // According to API, there will be one only (fail if not).
+-    const [{ last_modified: expectedTimestamp }] = changes;
+-
+-    await this.maybeSync(expectedTimestamp, { ...options, trigger: "forced" });
++    // Cypher: never contact a server. Only bring the local database to the
++    // state of the bundled dump (a no-op if there is local data already).
++    await this.maybeSync(null, { ...options, trigger: "forced" });
+   }
+ 
+   /**
+@@ -729,11 +686,6 @@ export class RemoteSettingsClient extends EventEmitter {
+     let reportStatus = null;
+     let thrownError = null;
+     try {
+-      // If network is offline, we can't synchronize.
+-      if (lazy.Utils.isOffline) {
+-        throw new RemoteSettingsClient.NetworkOfflineError();
+-      }
+-
+       // Read last timestamp and local data before sync.
+       let collectionLastModified = await this.db.getLastModified();
+       const hasLocalData = collectionLastModified !== null;
+@@ -766,6 +718,9 @@ export class RemoteSettingsClient extends EventEmitter {
+           console.error(e);
+         }
+       }
++      // Cypher: there is no server to compare with, the local data (either
++      // from a previous run or from the bundled dump) is always up-to-date.
++      expectedTimestamp = collectionLastModified;
+       let syncResult;
+       try {
+         // Is local timestamp up to date with the server?
+@@ -773,29 +728,6 @@ export class RemoteSettingsClient extends EventEmitter {
+           lazy.console.debug(`${this.identifier} local data is up-to-date`);
+           reportStatus = lazy.UptakeTelemetry.STATUS.UP_TO_DATE;
+ 
+-          // If the data is up-to-date but don't have metadata (records loaded from dump),
+-          // we fetch them and validate the signature immediately.
+-          if (this.verifySignature && lazy.ObjectUtils.isEmpty(localMetadata)) {
+-            lazy.console.debug(`${this.identifier} pull collection metadata`);
+-            const { metadata } = await this._fetchChangeset(
+-              expectedTimestamp,
+-              expectedTimestamp
+-            );
+-            await this.db.importChanges(metadata);
+-            // We don't bother validating the signature if the dump was just loaded. We do
+-            // if the dump was loaded at some other point (eg. from .get()).
+-            if (this.verifySignature && !importedFromDump.length) {
+-              lazy.console.debug(
+-                `${this.identifier} verify signature of local data`
+-              );
+-              await this.validateCollectionSignature(
+-                localRecords,
+-                collectionLastModified,
+-                metadata
+-              );
+-            }
+-          }
+-
+           // Since the data is up-to-date, if we didn't load any dump then we're done here.
+           if (!importedFromDump.length) {
+             return;
+@@ -1063,63 +995,10 @@ export class RemoteSettingsClient extends EventEmitter {
+    * @param {object} metadata
+    *   The collection metadata, that contains the signature payload.
+    */
+-  async validateCollectionSignature(records, timestamp, metadata) {
+-    if (
+-      !metadata?.signatures ||
+-      !Array.isArray(metadata.signatures) ||
+-      metadata.signatures.length === 0
+-    ) {
+-      throw new MissingSignatureError(this.identifier);
+-    }
+-
+-    if (!this._verifier) {
+-      this._verifier = Cc[
+-        "@mozilla.org/security/contentsignatureverifier;1"
+-      ].createInstance(Ci.nsIContentSignatureVerifier);
+-    }
+-
+-    // Merge remote records with local ones and serialize as canonical JSON.
+-    const serialized = await lazy.RemoteSettingsWorker.canonicalStringify(
+-      records,
+-      timestamp
+-    );
+-
+-    // Iterate over the list of signatures until we find a valid one.
+-    const thrownErrors = [];
+-    const { signatures } = metadata;
+-    for (const sig of signatures) {
+-      // This is a content-signature field from an autograph response.
+-      const { x5u, signature, mode } = sig;
+-      if (!x5u || !signature || (mode && mode !== "p384ecdsa")) {
+-        lazy.console.warn(
+-          `${this.identifier} ignore unsupported signature entry in metadata`
+-        );
+-        continue;
+-      }
+-      const certChain = await (await lazy.Utils.fetch(x5u)).text();
+-      lazy.console.debug(`${this.identifier} verify signature using ${x5u}`);
+-
+-      if (
+-        await this._verifier.asyncVerifyContentSignature(
+-          serialized,
+-          "p384ecdsa=" + signature,
+-          certChain,
+-          this.signerName,
+-          lazy.Utils.CERT_CHAIN_ROOT_IDENTIFIER
+-        )
+-      ) {
+-        // Signature is valid, exit!
+-        return;
+-      }
+-      // Try next signature.
+-      thrownErrors.push(
+-        new InvalidSignatureError(this.identifier, x5u, this.signerName)
+-      );
+-    }
+-
+-    // We know that the list of signatures is not empty, so if we are here
+-    // it means that none was valid, or that none was usable at all.
+-    throw thrownErrors[0] ?? new MissingSignatureError(this.identifier);
++  async validateCollectionSignature() {
++    // Cypher: data only comes from the build (dumps) or the local database,
++    // never from a server, so there is no signature chain to download and
++    // verify. This must never fetch the content-signature certificate chain.
+   }
+ 
+   /**
+@@ -1332,28 +1211,9 @@ export class RemoteSettingsClient extends EventEmitter {
+    * @param expectedTimestamp cache busting value
+    * @param since timestamp of last sync (optional)
+    */
+-  async _fetchChangeset(expectedTimestamp, since) {
+-    const client = this.httpClient();
+-    const {
+-      metadata,
+-      timestamp: remoteTimestamp,
+-      changes: remoteRecords,
+-    } = await client.execute(
+-      {
+-        path: `/buckets/${this.bucketName}/collections/${this.collectionName}/changeset`,
+-      },
+-      {
+-        query: {
+-          _expected: expectedTimestamp,
+-          _since: since,
+-        },
+-      }
+-    );
+-    return {
+-      remoteTimestamp,
+-      metadata,
+-      remoteRecords,
+-    };
++  async _fetchChangeset() {
++    // Cypher: Remote Settings is offline-only.
++    throw new Error("Remote Settings network disabled in Cypher");
+   }
+ 
+   /**
+diff --git a/services/settings/RemoteSettingsComponents.sys.mjs b/services/settings/RemoteSettingsComponents.sys.mjs
+index 1b08d66978..ecc9902946 100644
+--- a/services/settings/RemoteSettingsComponents.sys.mjs
++++ b/services/settings/RemoteSettingsComponents.sys.mjs
+@@ -2,22 +2,13 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+-const lazy = {};
+-
+-ChromeUtils.defineESModuleGetters(lazy, {
+-  RemoteSettings: "resource://services-settings/remote-settings.sys.mjs",
+-});
+-
+ export var RemoteSettingsTimer = function () {};
+ RemoteSettingsTimer.prototype = {
+   QueryInterface: ChromeUtils.generateQI(["nsITimerCallback"]),
+   classID: Components.ID("{5e756573-234a-49ea-bbe4-59ec7a70657d}"),
+   contractID: "@mozilla.org/services/settings;1",
+ 
+-  // By default, this timer fires once every 24 hours. See the "services.settings.poll_interval" pref.
+-  notify() {
+-    lazy.RemoteSettings.pollChanges({ trigger: "timer" }).catch(e =>
+-      console.error(e)
+-    );
+-  },
++  // Cypher: Remote Settings is offline-only. This timer is no longer registered
++  // (see servicesSettings.manifest) and polling is a no-op.
++  notify() {},
+ };
+diff --git a/services/settings/Utils.sys.mjs b/services/settings/Utils.sys.mjs
+index 76f69ab74e..2fdec2d8fd 100644
+--- a/services/settings/Utils.sys.mjs
++++ b/services/settings/Utils.sys.mjs
+@@ -3,7 +3,6 @@
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+ import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
+-import { ServiceRequest } from "resource://gre/modules/ServiceRequest.sys.mjs";
+ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
+ 
+ const lazy = {};
+@@ -48,42 +47,6 @@ ChromeUtils.defineLazyGetter(lazy, "isRunningTests", () => {
+   return false;
+ });
+ 
+-// Overriding the server URL is normally disabled on Beta and Release channels,
+-// except under some conditions.
+-ChromeUtils.defineLazyGetter(lazy, "allowServerURL", () => {
+-  if (!AppConstants.RELEASE_OR_BETA) {
+-    // Always allow to override the server URL on Nightly/DevEdition.
+-    return true;
+-  }
+-
+-  if (lazy.isRunningTests) {
+-    return true;
+-  }
+-
+-  if (Services.env.get("MOZ_REMOTE_SETTINGS_DEVTOOLS") === "1") {
+-    // Allow to override the server URL when using remote settings devtools.
+-    return true;
+-  }
+-
+-  // eslint-disable-next-line mozilla/valid-lazy
+-  if (AppConstants.REMOTE_SETTINGS_SERVER_URLS.includes(lazy.gServerURL)) {
+-    return true;
+-  }
+-
+-  log.warn("Ignoring preference override of remote settings server");
+-  log.warn(
+-    "Allow by setting MOZ_REMOTE_SETTINGS_DEVTOOLS=1 in the environment"
+-  );
+-  return false;
+-});
+-
+-XPCOMUtils.defineLazyPreferenceGetter(
+-  lazy,
+-  "gServerURL",
+-  "services.settings.server",
+-  AppConstants.REMOTE_SETTINGS_SERVER_URLS[0]
+-);
+-
+ XPCOMUtils.defineLazyPreferenceGetter(
+   lazy,
+   "gPreviewEnabled",
+@@ -95,14 +58,12 @@ function _isUndefined(value) {
+   return typeof value === "undefined";
+ }
+ 
+-const _cdnURLs = {};
++const NETWORK_DISABLED_MESSAGE = "Remote Settings network disabled in Cypher";
+ 
+ export var Utils = {
++  // Cypher: Remote Settings is offline-only, there is no server.
+   get SERVER_URL() {
+-    return lazy.allowServerURL
+-      ? // eslint-disable-next-line mozilla/valid-lazy
+-        lazy.gServerURL
+-      : AppConstants.REMOTE_SETTINGS_SERVER_URLS[0];
++    return "";
+   },
+ 
+   CHANGES_PATH: "/buckets/monitor/collections/changes/changeset",
+@@ -143,11 +104,8 @@ export var Utils = {
+   },
+ 
+   get LOAD_DUMPS() {
+-    // Load dumps only if pulling data from the production server, or in tests.
+-    return (
+-      AppConstants.REMOTE_SETTINGS_SERVER_URLS.includes(this.SERVER_URL) ||
+-      lazy.isRunningTests
+-    );
++    // Cypher: the packaged dumps are the only data source, always load them.
++    return true;
+   },
+ 
+   get PREVIEW_MODE() {
+@@ -225,77 +183,13 @@ export var Utils = {
+   },
+ 
+   /**
+-   * A wrapper around `ServiceRequest` that behaves like `fetch()`.
+-   *
+-   * Use this in order to leverage the `beConservative` flag, for
+-   * example to avoid using HTTP3 to fetch critical data.
++   * Cypher: network access is disabled. This used to be a wrapper around
++   * `ServiceRequest` that behaved like `fetch()`; it now always rejects.
+    *
+-   * @param input a resource
+-   * @param init request options
+-   * @returns a Response object
++   * @throws {Error} always.
+    */
+-  async fetch(input, init = {}) {
+-    return new Promise(function (resolve, reject) {
+-      const request = new ServiceRequest();
+-      function fallbackOrReject(err) {
+-        if (
+-          // At most one recursive Utils.fetch call (bypassProxy=false to true).
+-          bypassProxy ||
+-          Services.startup.shuttingDown ||
+-          Utils.isOffline ||
+-          !request.isProxied ||
+-          !request.bypassProxyEnabled
+-        ) {
+-          reject(err);
+-          return;
+-        }
+-        ServiceRequest.logProxySource(request.channel, "remote-settings");
+-        resolve(Utils.fetch(input, { ...init, bypassProxy: true }));
+-      }
+-
+-      request.onerror = () =>
+-        fallbackOrReject(new TypeError("NetworkError: Network request failed"));
+-      request.ontimeout = () =>
+-        fallbackOrReject(new TypeError("Timeout: Network request failed"));
+-      request.onabort = () =>
+-        fallbackOrReject(new DOMException("Aborted", "AbortError"));
+-      request.onload = () => {
+-        // Parse raw response headers into `Headers` object.
+-        const headers = new Headers();
+-        const rawHeaders = request.getAllResponseHeaders();
+-        rawHeaders
+-          .trim()
+-          .split(/[\r\n]+/)
+-          .forEach(line => {
+-            const parts = line.split(": ");
+-            const header = parts.shift();
+-            const value = parts.join(": ");
+-            headers.set(header, value);
+-          });
+-
+-        const responseAttributes = {
+-          status: request.status,
+-          statusText: request.statusText,
+-          url: request.responseURL,
+-          headers,
+-        };
+-        resolve(new Response(request.response, responseAttributes));
+-      };
+-
+-      const { method = "GET", headers = {}, bypassProxy = false } = init;
+-
+-      request.open(method, input, { bypassProxy });
+-      // By default, XMLHttpRequest converts the response based on the
+-      // Content-Type header, or UTF-8 otherwise. This may mangle binary
+-      // responses. Avoid that by requesting the raw bytes.
+-      request.responseType = "arraybuffer";
+-
+-      for (const [name, value] of Object.entries(headers)) {
+-        request.setRequestHeader(name, value);
+-      }
+-
+-      request.send();
+-    });
++  async fetch() {
++    throw new Error(NETWORK_DISABLED_MESSAGE);
+   },
+ 
+   /**
+@@ -315,20 +209,7 @@ export var Utils = {
+    * console.log(attachmentsURL);
+    */
+   async baseAttachmentsURL() {
+-    if (!_cdnURLs[Utils.SERVER_URL]) {
+-      const resp = await Utils.fetch(`${Utils.SERVER_URL}/`);
+-      const serverInfo = await resp.json();
+-      // Server capabilities expose attachments configuration.
+-      const {
+-        capabilities: {
+-          attachments: { base_url },
+-        },
+-      } = serverInfo;
+-      // Make sure the URL always has a trailing slash.
+-      _cdnURLs[Utils.SERVER_URL] =
+-        base_url + (base_url.endsWith("/") ? "" : "/");
+-    }
+-    return _cdnURLs[Utils.SERVER_URL];
++    throw new Error(NETWORK_DISABLED_MESSAGE);
+   },
+ 
+   /**
+@@ -428,87 +309,8 @@ export var Utils = {
+    *                                   by the server (eg. `"123456789"`).
+    * @param {object} filters
+    */
+-  async fetchLatestChanges(serverUrl, options = {}) {
+-    const { expectedTimestamp, lastEtag = "", filters = {} } = options;
+-
+-    let url = serverUrl + Utils.CHANGES_PATH;
+-    const params = {
+-      ...filters,
+-      _expected: expectedTimestamp ?? 0,
+-    };
+-    if (lastEtag != "") {
+-      params._since = lastEtag;
+-    }
+-    if (params) {
+-      url +=
+-        "?" +
+-        Object.entries(params)
+-          .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+-          .join("&");
+-    }
+-    const response = await Utils.fetch(url);
+-
+-    if (response.status >= 500) {
+-      throw new Error(`Server error ${response.status} ${response.statusText}`);
+-    }
+-
+-    const is404FromCustomServer =
+-      response.status == 404 &&
+-      Services.prefs.prefHasUserValue("services.settings.server");
+-
+-    const ct = response.headers.get("Content-Type");
+-    if (!is404FromCustomServer && (!ct || !ct.includes("application/json"))) {
+-      throw new Error(`Unexpected content-type "${ct}"`);
+-    }
+-
+-    let payload;
+-    try {
+-      payload = await response.json();
+-    } catch (e) {
+-      payload = e.message;
+-    }
+-
+-    if (!payload.hasOwnProperty("changes")) {
+-      // If the server is failing, the JSON response might not contain the
+-      // expected data. For example, real server errors (Bug 1259145)
+-      // or dummy local server for tests (Bug 1481348)
+-      if (!is404FromCustomServer) {
+-        throw new Error(
+-          `Server error ${url} ${response.status} ${
+-            response.statusText
+-          }: ${JSON.stringify(payload)}`
+-        );
+-      }
+-    }
+-
+-    const { changes = [], timestamp } = payload;
+-
+-    let serverTimeMillis = Date.parse(response.headers.get("Date"));
+-    // Since the response is served via a CDN, the Date header value could have been cached.
+-    const cacheAgeSeconds = response.headers.has("Age")
+-      ? parseInt(response.headers.get("Age"), 10)
+-      : 0;
+-    serverTimeMillis += cacheAgeSeconds * 1000;
+-
+-    // Age of data (time between publication and now).
+-    const ageSeconds = (serverTimeMillis - timestamp) / 1000;
+-
+-    // Check if the server asked the clients to back off.
+-    let backoffSeconds;
+-    if (response.headers.has("Backoff")) {
+-      const value = parseInt(response.headers.get("Backoff"), 10);
+-      if (!isNaN(value)) {
+-        backoffSeconds = value;
+-      }
+-    }
+-
+-    return {
+-      changes,
+-      timestamp,
+-      serverTimeMillis,
+-      backoffSeconds,
+-      ageSeconds,
+-    };
++  async fetchLatestChanges() {
++    throw new Error(NETWORK_DISABLED_MESSAGE);
+   },
+ 
+   /**
+@@ -573,30 +375,6 @@ export var Utils = {
+    *                 or if there is an error during the extraction and parsing of the changesets.
+    */
+   async fetchChangesetsBundle() {
+-    const tmpLz4File = await IOUtils.createUniqueFile(
+-      PathUtils.tempDir,
+-      "remote-settings-startup-bundle-"
+-    );
+-    try {
+-      const baseUrl = await Utils.baseAttachmentsURL();
+-      const bundleUrl = `${baseUrl}bundles/startup.json.mozlz4`;
+-      const bundleResp = await Utils.fetch(bundleUrl);
+-      if (!bundleResp.ok) {
+-        throw new Error(`Cannot fetch changeset bundle from ${bundleUrl}`);
+-      }
+-      // Write down the LZ4 in a temporary file.
+-      const downloaded = await bundleResp.arrayBuffer();
+-      await IOUtils.write(tmpLz4File, new Uint8Array(downloaded), {
+-        tmpPath: `${tmpLz4File}.tmp`,
+-      });
+-      // Decompress using LZ4
+-      const changesetsJson = await IOUtils.readUTF8(tmpLz4File, {
+-        decompress: true,
+-      });
+-      // Parse JSON from string
+-      return JSON.parse(changesetsJson);
+-    } finally {
+-      await IOUtils.remove(tmpLz4File, { ignoreAbsent: true });
+-    }
++    throw new Error(NETWORK_DISABLED_MESSAGE);
+   },
+ };
+diff --git a/services/settings/remote-settings.sys.mjs b/services/settings/remote-settings.sys.mjs
+index b180cfc850..7686d0fd3c 100644
+--- a/services/settings/remote-settings.sys.mjs
++++ b/services/settings/remote-settings.sys.mjs
+@@ -10,7 +10,6 @@ const lazy = {};
+ ChromeUtils.defineESModuleGetters(lazy, {
+   ClientEnvironmentBase:
+     "resource://gre/modules/components-utils/ClientEnvironment.sys.mjs",
+-  Database: "resource://services-settings/Database.sys.mjs",
+   FilterExpressions:
+     "resource://gre/modules/components-utils/FilterExpressions.sys.mjs",
+   pushBroadcastService: "resource://gre/modules/PushBroadcastService.sys.mjs",
+@@ -22,31 +21,17 @@ ChromeUtils.defineESModuleGetters(lazy, {
+ });
+ 
+ const PREF_SETTINGS_BRANCH = "services.settings.";
+-const PREF_SETTINGS_SERVER_BACKOFF = "server.backoff";
+ const PREF_SETTINGS_LAST_UPDATE = "last_update_seconds";
+ const PREF_SETTINGS_LAST_ETAG = "last_etag";
+-const PREF_SETTINGS_CLOCK_SKEW_SECONDS = "clock_skew_seconds";
+ const PREF_SETTINGS_SYNC_HISTORY_SIZE = "sync_history_size";
+ const PREF_SETTINGS_SYNC_HISTORY_ERROR_THRESHOLD =
+   "sync_history_error_threshold";
+ 
+ // Telemetry identifiers.
+-const TELEMETRY_SOURCE_POLL = "settings-changes-monitoring";
+ const TELEMETRY_SOURCE_SYNC = "settings-sync";
+ 
+-// Push broadcast id.
+-const BROADCAST_ID = "remote-settings/monitor_changes";
+-
+ // Signer to be used when not specified (see Ci.nsIContentSignatureVerifier).
+ const DEFAULT_SIGNER = "remote-settings.content-signature.mozilla.org";
+-const SIGNERS_BY_BUCKET = {
+-  "security-state": "onecrl.content-signature.mozilla.org",
+-  "security-state-preview": "onecrl.content-signature.mozilla.org",
+-  // All the other buckets use the default signer.
+-  // This mapping would have to be modified if a consumer relies on
+-  // changesets bundles and leverages a specific bucket and signer.
+-  // This is very (very) unlikely though.
+-};
+ 
+ ChromeUtils.defineLazyGetter(lazy, "gPrefs", () => {
+   return Services.prefs.getBranch(PREF_SETTINGS_BRANCH);
+@@ -66,13 +51,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
+   10
+ );
+ 
+-XPCOMUtils.defineLazyPreferenceGetter(
+-  lazy,
+-  "gPrefDestroyBrokenEnabled",
+-  PREF_SETTINGS_BRANCH + "destroy_broken_db_enabled",
+-  true
+-);
+-
+ /**
+  * cacheProxy returns an object Proxy that will memoize properties of the target.
+  *
+@@ -148,7 +126,6 @@ export async function jexlFilterCreator(environment, collectionName) {
+ 
+ function remoteSettingsFunction() {
+   const _clients = new Map();
+-  let _invalidatePolling = false;
+ 
+   // If not explicitly specified, use the default signer.
+   const defaultOptions = {
+@@ -173,9 +150,6 @@ function remoteSettingsFunction() {
+       });
+       // Store instance for later call.
+       _clients.set(collectionName, c);
+-      // Invalidate the polling status, since we want the new collection to
+-      // be taken into account.
+-      _invalidatePolling = true;
+       lazy.console.debug(`Instantiated new client ${c.identifier}`);
+     }
+     return _clients.get(collectionName);
+@@ -256,85 +230,9 @@ function remoteSettingsFunction() {
+    * @throws {Error} If the signature of any bundled changeset is invalid.
+    */
+   remoteSettings.pullStartupBundle = async () => {
+-    if (lazy.Utils.shouldSkipRemoteActivity) {
+-      return [];
+-    }
+-
+-    if (remoteSettings._ongoingExtractBundlePromise) {
+-      return await remoteSettings._ongoingExtractBundlePromise;
+-    }
+-
+-    const startedAt = new Date();
+-    let extractedAt;
+-    remoteSettings._ongoingExtractBundlePromise = (async () => {
+-      lazy.console.info("Download Remote Settings startup changesets bundle.");
+-
+-      let changesets;
+-      try {
+-        changesets = await lazy.Utils.fetchChangesetsBundle();
+-      } catch (e) {
+-        lazy.console.error(
+-          `Remote Settings startup changesets bundle could not be extracted (${e})`
+-        );
+-        return [];
+-      }
+-
+-      extractedAt = new Date();
+-      const pulled = [];
+-      for (const changeset of changesets) {
+-        const bucket = lazy.Utils.actualBucketName(changeset.metadata.bucket);
+-        const collection = changeset.metadata.id;
+-        const identifier = `${bucket}/${collection}`;
+-
+-        if (pulled.includes(identifier)) {
+-          // The startup bundles contain both main and preview changesets.
+-          // Importing both increases complexity down the line, and brings no value.
+-          // On preview mode, this will skip main, and vice-versa.
+-          continue;
+-        }
+-
+-        const { metadata, timestamp, changes: records } = changeset;
+-
+-        const signerName = SIGNERS_BY_BUCKET[bucket] || DEFAULT_SIGNER;
+-        const client = RemoteSettings(collection, {
+-          bucketName: bucket,
+-          signerName,
+-        });
+-        if (client.verifySignature) {
+-          lazy.console.debug(
+-            `${identifier}: Verify signature of bundled changeset`
+-          );
+-          try {
+-            await client.validateCollectionSignature(
+-              records,
+-              timestamp,
+-              metadata
+-            );
+-          } catch (e) {
+-            // Bundle content is not valid. Skip import.
+-            lazy.console.error(
+-              `${identifier}: Signature of bundled changeset is invalid: ${e}.`
+-            );
+-            continue;
+-          }
+-        }
+-        // Only import changes if the signature succeeds.
+-        await client.db.importChanges(metadata, timestamp, records, {
+-          clear: true,
+-        });
+-        lazy.console.debug(`${identifier} imported from changesets bundle`);
+-        pulled.push(identifier);
+-      }
+-      return pulled;
+-    })();
+-    const pulled = await RemoteSettings._ongoingExtractBundlePromise;
+-    const durationMilliseconds = new Date() - startedAt;
+-    const downloadMilliseconds = extractedAt - startedAt;
+-    const extractMilliseconds = durationMilliseconds - downloadMilliseconds;
+-    lazy.console.info(
+-      `Import of changesets bundle done (duration=${durationMilliseconds}ms, download=${downloadMilliseconds}ms, extraction=${extractMilliseconds}ms)`
+-    );
+-    return pulled;
++    // Cypher: the startup bundle is downloaded from the server, which is never
++    // contacted. Nothing is imported, collections load from the packaged dumps.
++    return [];
+   };
+ 
+   /**
+@@ -346,279 +244,8 @@ function remoteSettingsFunction() {
+    * @param {bool}   options.full              (optional) Ignore last polling status and fetch all changes (default: `false`)
+    * @returns {Promise} or throws error if something goes wrong.
+    */
+-  remoteSettings.pollChanges = async ({
+-    expectedTimestamp,
+-    trigger = "manual",
+-    full = false,
+-    // eslint-disable-next-line complexity
+-  } = {}) => {
+-    if (lazy.Utils.shouldSkipRemoteActivity) {
+-      return;
+-    }
+-    // When running in full mode, we ignore last polling status.
+-    if (full) {
+-      lazy.gPrefs.clearUserPref(PREF_SETTINGS_SERVER_BACKOFF);
+-      lazy.gPrefs.clearUserPref(PREF_SETTINGS_LAST_UPDATE);
+-      lazy.gPrefs.clearUserPref(PREF_SETTINGS_LAST_ETAG);
+-    }
+-
+-    let pollTelemetryArgs = {
+-      source: TELEMETRY_SOURCE_POLL,
+-      trigger,
+-    };
+-
+-    if (lazy.Utils.isOffline) {
+-      lazy.console.info("Network is offline. Give up.");
+-      await lazy.UptakeTelemetry.report(
+-        lazy.UptakeTelemetry.STATUS.NETWORK_OFFLINE_ERROR,
+-        pollTelemetryArgs
+-      );
+-      return;
+-    }
+-
+-    const startedAt = new Date();
+-
+-    // Check if the server backoff time is elapsed.
+-    if (lazy.gPrefs.prefHasUserValue(PREF_SETTINGS_SERVER_BACKOFF)) {
+-      const backoffReleaseTime = lazy.gPrefs.getStringPref(
+-        PREF_SETTINGS_SERVER_BACKOFF
+-      );
+-      const remainingMilliseconds =
+-        parseInt(backoffReleaseTime, 10) - Date.now();
+-      if (remainingMilliseconds > 0) {
+-        // Backoff time has not elapsed yet.
+-        await lazy.UptakeTelemetry.report(
+-          lazy.UptakeTelemetry.STATUS.BACKOFF,
+-          pollTelemetryArgs
+-        );
+-        throw new Error(
+-          `Server is asking clients to back off; retry in ${Math.ceil(
+-            remainingMilliseconds / 1000
+-          )}s.`
+-        );
+-      } else {
+-        lazy.gPrefs.clearUserPref(PREF_SETTINGS_SERVER_BACKOFF);
+-      }
+-    }
+-
+-    // When triggered from the daily timer, we try to recover a broken
+-    // sync state by destroying the local DB completely and retrying from scratch.
+-    if (
+-      lazy.gPrefDestroyBrokenEnabled &&
+-      trigger == "timer" &&
+-      (await isSynchronizationBroken())
+-    ) {
+-      // We don't want to destroy the local DB if the failures are related to
+-      // network or server errors though.
+-      const lastStatus = await lazy.gSyncHistory.last();
+-      const lastErrorClass =
+-        lazy.RemoteSettingsClient[lastStatus?.infos?.errorName] || Error;
+-      const isLocalError = !(
+-        lastErrorClass.prototype instanceof lazy.RemoteSettingsClient.APIError
+-      );
+-      if (isLocalError) {
+-        console.warn(
+-          "Synchronization has failed consistently. Destroy database."
+-        );
+-        // Clear the last ETag to refetch everything.
+-        lazy.gPrefs.clearUserPref(PREF_SETTINGS_LAST_ETAG);
+-        // Clear the history, to avoid re-destroying several times in a row.
+-        await lazy.gSyncHistory.clear().catch(error => console.error(error));
+-        // Delete the whole IndexedDB database.
+-        await lazy.Database.destroy().catch(error => console.error(error));
+-      } else {
+-        console.warn(
+-          `Synchronization is broken, but last error is ${lastStatus}`
+-        );
+-      }
+-    }
+-
+-    // Do we have the latest version already?
+-    // Every time we register a new client, we have to fetch the whole list again.
+-    const lastEtag = _invalidatePolling
+-      ? ""
+-      : lazy.gPrefs.getStringPref(PREF_SETTINGS_LAST_ETAG, "");
+-
+-    if (
+-      trigger == "startup" &&
+-      lastEtag &&
+-      expectedTimestamp &&
+-      lastEtag > expectedTimestamp
+-    ) {
+-      // startup trigger event can fire with a stale timestamp when clients reconnect to push
+-      await lazy.UptakeTelemetry.report(
+-        lazy.UptakeTelemetry.STATUS.STALE_EXPECTED,
+-        pollTelemetryArgs
+-      );
+-      return;
+-    }
+-
+-    lazy.console.info(`Start polling for changes (trigger=${trigger})`);
+-    Services.obs.notifyObservers(
+-      null,
+-      "remote-settings:changes-poll-start",
+-      JSON.stringify({ expectedTimestamp })
+-    );
+-
+-    let pollResult;
+-    try {
+-      pollResult = await lazy.Utils.fetchLatestChanges(lazy.Utils.SERVER_URL, {
+-        expectedTimestamp,
+-        lastEtag,
+-      });
+-    } catch (e) {
+-      // Report polling error to Uptake Telemetry.
+-      let reportStatus;
+-      if (/JSON\.parse/.test(e.message)) {
+-        reportStatus = lazy.UptakeTelemetry.STATUS.PARSE_ERROR;
+-      } else if (/content-type/.test(e.message)) {
+-        reportStatus = lazy.UptakeTelemetry.STATUS.CONTENT_ERROR;
+-      } else if (/Server/.test(e.message)) {
+-        reportStatus = lazy.UptakeTelemetry.STATUS.SERVER_ERROR;
+-        // If the server replied with bad request, clear the last ETag
+-        // value to unblock the next run of synchronization.
+-        lazy.gPrefs.clearUserPref(PREF_SETTINGS_LAST_ETAG);
+-      } else if (/Timeout/.test(e.message)) {
+-        reportStatus = lazy.UptakeTelemetry.STATUS.TIMEOUT_ERROR;
+-      } else if (/NetworkError/.test(e.message)) {
+-        reportStatus = lazy.UptakeTelemetry.STATUS.NETWORK_ERROR;
+-      } else {
+-        reportStatus = lazy.UptakeTelemetry.STATUS.UNKNOWN_ERROR;
+-      }
+-      await lazy.UptakeTelemetry.report(reportStatus, pollTelemetryArgs);
+-      // No need to go further.
+-      throw new Error(`Polling for changes failed: ${e.message}.`);
+-    }
+-
+-    const { serverTimeMillis, changes, timestamp, backoffSeconds, ageSeconds } =
+-      pollResult;
+-
+-    // Report age of server data in Telemetry.
+-    pollTelemetryArgs = { age: ageSeconds, ...pollTelemetryArgs };
+-
+-    // Report polling success to Uptake Telemetry.
+-    const reportStatus =
+-      changes.length === 0
+-        ? lazy.UptakeTelemetry.STATUS.UP_TO_DATE
+-        : lazy.UptakeTelemetry.STATUS.SUCCESS;
+-    await lazy.UptakeTelemetry.report(reportStatus, pollTelemetryArgs);
+-
+-    // Check if the server asked the clients to back off (for next poll).
+-    if (backoffSeconds) {
+-      lazy.console.info(
+-        "Server asks clients to backoff for ${backoffSeconds} seconds"
+-      );
+-      const backoffReleaseTime = Date.now() + backoffSeconds * 1000;
+-      lazy.gPrefs.setStringPref(
+-        PREF_SETTINGS_SERVER_BACKOFF,
+-        backoffReleaseTime
+-      );
+-    }
+-
+-    // Record new update time and the difference between local and server time.
+-    // Negative clockDifference means local time is behind server time
+-    // by the absolute of that value in seconds (positive means it's ahead)
+-    const clockDifference = Math.floor((Date.now() - serverTimeMillis) / 1000);
+-    lazy.gPrefs.setIntPref(PREF_SETTINGS_CLOCK_SKEW_SECONDS, clockDifference);
+-    const checkedServerTimeInSeconds = Math.round(serverTimeMillis / 1000);
+-    lazy.gPrefs.setIntPref(
+-      PREF_SETTINGS_LAST_UPDATE,
+-      checkedServerTimeInSeconds
+-    );
+-
+-    // Iterate through the collections version info and initiate a synchronization
+-    // on the related remote settings clients.
+-    let firstError;
+-    for (const change of changes) {
+-      const { bucket, collection, last_modified } = change;
+-
+-      const client = await _client(bucket, collection);
+-      if (!client) {
+-        // This collection has no associated client (eg. preview, other platform...)
+-        continue;
+-      }
+-      // Start synchronization! It will be a no-op if the specified `lastModified` equals
+-      // the one in the local database.
+-      try {
+-        await client.maybeSync(last_modified, { trigger });
+-
+-        // Save last time this client was successfully synced.
+-        Services.prefs.setIntPref(
+-          client.lastCheckTimePref,
+-          checkedServerTimeInSeconds
+-        );
+-      } catch (e) {
+-        lazy.console.error(e);
+-        if (!firstError) {
+-          firstError = e;
+-          firstError.details = change;
+-        }
+-      }
+-    }
+-
+-    // Polling is done.
+-    _invalidatePolling = false;
+-
+-    // Report total synchronization duration to Telemetry.
+-    const durationMilliseconds = new Date() - startedAt;
+-    const syncTelemetryArgs = {
+-      source: TELEMETRY_SOURCE_SYNC,
+-      duration: durationMilliseconds,
+-      timestamp,
+-      trigger,
+-    };
+-
+-    if (firstError) {
+-      // Report the global synchronization failure. Individual uptake reports will also have been sent for each collection.
+-      const status = lazy.UptakeTelemetry.STATUS.SYNC_ERROR;
+-      await lazy.UptakeTelemetry.report(status, syncTelemetryArgs);
+-      // Keep track of sync failure in history.
+-      await lazy.gSyncHistory
+-        .store(timestamp, status, {
+-          expectedTimestamp,
+-          errorName: firstError.name,
+-        })
+-        .catch(error => console.error(error));
+-      // Notify potential observers of the error.
+-      Services.obs.notifyObservers(
+-        { wrappedJSObject: { error: firstError } },
+-        "remote-settings:sync-error"
+-      );
+-
+-      // If synchronization has been consistently failing, send a specific signal.
+-      // See https://bugzilla.mozilla.org/show_bug.cgi?id=1729400
+-      // and https://bugzilla.mozilla.org/show_bug.cgi?id=1658597
+-      if (await isSynchronizationBroken()) {
+-        await lazy.UptakeTelemetry.report(
+-          lazy.UptakeTelemetry.STATUS.SYNC_BROKEN_ERROR,
+-          syncTelemetryArgs
+-        );
+-
+-        Services.obs.notifyObservers(
+-          { wrappedJSObject: { error: firstError } },
+-          "remote-settings:broken-sync-error"
+-        );
+-      }
+-
+-      // Rethrow the first observed error
+-      throw firstError;
+-    }
+-
+-    // Save current Etag for next poll.
+-    lazy.gPrefs.setStringPref(PREF_SETTINGS_LAST_ETAG, timestamp);
+-
+-    // Report the global synchronization success.
+-    const status = lazy.UptakeTelemetry.STATUS.SUCCESS;
+-    await lazy.UptakeTelemetry.report(status, syncTelemetryArgs);
+-    // Keep track of sync success in history.
+-    await lazy.gSyncHistory
+-      .store(timestamp, status)
+-      .catch(error => console.error(error));
+-
+-    lazy.console.info(
+-      `Polling for changes done (duration=${durationMilliseconds}ms)`
+-    );
+-    Services.obs.notifyObservers(null, "remote-settings:changes-poll-end");
++  remoteSettings.pollChanges = async () => {
++    // Cypher: Remote Settings is offline-only. Polling never contacts a server.
+   };
+ 
+   /**
+@@ -642,21 +269,12 @@ function remoteSettingsFunction() {
+    * known remote settings collections.
+    *
+    * @param {object} options
+-   * @param {boolean?} options.localOnly (optional) If set to `true`, do not contact the server.
++   * @param {boolean?} options.localOnly (ignored, the server is never contacted)
+    */
+-  remoteSettings.inspect = async (options = {}) => {
+-    const { localOnly = false } = options;
+-
++  remoteSettings.inspect = async () => {
++    // Cypher: the server is never contacted, `localOnly` is always in effect.
+     let changes = [];
+     let serverTimestamp = null;
+-    if (!localOnly) {
+-      // Make sure we fetch the latest server info, use a random cache bust value.
+-      const randomCacheBust = 99990000 + Math.floor(Math.random() * 9999);
+-      ({ changes, timestamp: serverTimestamp } =
+-        await lazy.Utils.fetchLatestChanges(lazy.Utils.SERVER_URL, {
+-          expected: randomCacheBust,
+-        }));
+-    }
+     const collections = await Promise.all(
+       changes.map(async change => {
+         const { bucket, collection, last_modified: remoteTimestamp } = change;
+@@ -744,27 +362,8 @@ function remoteSettingsFunction() {
+    * Startup function called from nsBrowserGlue.
+    */
+   remoteSettings.init = () => {
+-    lazy.console.info("Initialize Remote Settings");
+-    // Hook the Push broadcast and RemoteSettings polling.
+-    // When we start on a new profile there will be no ETag stored.
+-    // Use an arbitrary ETag that is guaranteed not to occur.
+-    // This will trigger a broadcast message but that's fine because we
+-    // will check the changes on each collection and retrieve only the
+-    // changes (e.g. nothing if we have a dump with the same data).
+-    const currentVersion = lazy.gPrefs.getStringPref(
+-      PREF_SETTINGS_LAST_ETAG,
+-      '"0"'
+-    );
+-
+-    const moduleInfo = {
+-      moduleURI: import.meta.url,
+-      symbolName: "remoteSettingsBroadcastHandler",
+-    };
+-    lazy.pushBroadcastService.addListener(
+-      BROADCAST_ID,
+-      currentVersion,
+-      moduleInfo
+-    );
++    // Cypher: no Push broadcast listener, no polling.
++    lazy.console.info("Initialize Remote Settings (offline only)");
+   };
+ 
+   return remoteSettings;
+diff --git a/services/settings/servicesSettings.manifest b/services/settings/servicesSettings.manifest
+index c9c2370d2c..97303f8c09 100644
+--- a/services/settings/servicesSettings.manifest
++++ b/services/settings/servicesSettings.manifest
+@@ -1,7 +1,2 @@
+ # Register resource aliases
+ resource services-settings resource://gre/modules/services-settings/
+-
+-# Schedule polling of remote settings changes
+-# (default 6H, max 24H)
+-# see syntax https://searchfox.org/mozilla-central/rev/cc280c4be94ff8cf64a27cc9b3d6831ffa49fa45/toolkit/components/timermanager/UpdateTimerManager.jsm#155
+-category update-timer RemoteSettingsComponents @mozilla.org/services/settings;1,getService,services-settings-poll-changes,services.settings.poll_interval,21600,86400
+-- 
+2.43.0
+

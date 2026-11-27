@@ -1,0 +1,1271 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 20:55:15 -0600
+Subject: [PATCH] Remove Firefox View
+
+Remove about:firefoxview, its toolbar button, menu item, quick action,
+FirefoxViewHandler and related entry points (AboutRedirector, actor
+registry, prefs, telemetry yaml). Keep the shared fxview components,
+controllers and assets in browser/components/firefoxview that the sidebar
+and about:opentabs still load.
+
+---
+ browser/app/profile/firefox.js                |    9 -
+ .../base/content/browser-menubar.inc.xhtml    |    2 -
+ browser/base/content/browser-menubar.js       |    3 -
+ browser/base/content/browser-sets.inc.xhtml   |    1 -
+ browser/base/content/browser-sets.js          |    3 -
+ browser/base/content/browser.js               |  151 ---
+ browser/base/content/browser.js.globals       |    2 -
+ browser/base/content/browser.xhtml            |    1 -
+ browser/base/content/macWindow.inc.xhtml      |    1 -
+ .../base/content/navigator-toolbox.inc.xhtml  |    8 -
+ browser/base/content/navigator-toolbox.js     |   10 -
+ browser/base/content/nonbrowser-mac.js        |    1 -
+ browser/components/AccountsGlue.sys.mjs       |   10 +-
+ browser/components/BrowserComponents.manifest |    2 -
+ .../components/DesktopActorRegistry.sys.mjs   |    1 -
+ browser/components/about/AboutRedirector.cpp  |    2 -
+ browser/components/about/components.conf      |    1 -
+ .../customizableui/CustomizableUI.sys.mjs     |   18 +-
+ .../components/firefoxview/card-container.css |  172 ---
+ .../components/firefoxview/card-container.mjs |  203 ----
+ browser/components/firefoxview/chats.mjs      |  265 ----
+ .../content/callout-tab-pickup-dark.svg       |    4 -
+ .../content/callout-tab-pickup.svg            |    4 -
+ .../firefoxview/content/empty-chat.svg        |    6 -
+ .../firefoxview/content/view-chats.svg        |    7 -
+ .../content/view-recentlyclosed.svg           |    7 -
+ .../components/firefoxview/firefoxview.html   |   99 --
+ .../components/firefoxview/firefoxview.mjs    |  195 ---
+ browser/components/firefoxview/history.css    |   70 --
+ browser/components/firefoxview/history.mjs    |  541 ---------
+ browser/components/firefoxview/jar.mn         |   23 -
+ browser/components/firefoxview/metrics.yaml   |  416 -------
+ browser/components/firefoxview/moz.build      |    8 -
+ .../firefoxview/opentabs-tab-list.css         |   32 -
+ .../firefoxview/opentabs-tab-list.mjs         |  571 ---------
+ .../firefoxview/opentabs-tab-row.css          |  119 --
+ browser/components/firefoxview/opentabs.mjs   | 1076 -----------------
+ .../components/firefoxview/recentbrowsing.mjs |   68 --
+ .../components/firefoxview/recentlyclosed.mjs |  474 --------
+ .../firefoxview/syncedtabs-tab-list.css       |   14 -
+ .../firefoxview/syncedtabs-tab-list.mjs       |  176 ---
+ browser/components/firefoxview/syncedtabs.mjs |  456 -------
+ .../browser/FirefoxViewTestUtils.sys.mjs      |  193 ---
+ .../firefoxview/tests/browser/browser.toml    |  100 --
+ ...rowser_dragDrop_after_opening_fxViewTab.js |  119 --
+ .../browser/browser_entrypoint_management.js  |   67 -
+ .../tests/browser/browser_firefoxview.js      |  113 --
+ ...browser_firefoxview_dragDrop_pinned_tab.js |  109 --
+ .../browser_firefoxview_general_telemetry.js  |  461 -------
+ .../browser/browser_firefoxview_navigation.js |  113 --
+ .../browser/browser_firefoxview_paused.js     |  398 ------
+ .../browser_firefoxview_search_telemetry.js   |  614 ----------
+ .../tests/browser/browser_firefoxview_tab.js  |  393 ------
+ .../browser_firefoxview_virtual_list.js       |  114 --
+ .../browser/browser_history_firefoxview.js    |  670 ----------
+ .../tests/browser/browser_opentabs_cards.js   |  405 -------
+ .../tests/browser/browser_opentabs_changes.js |  546 ---------
+ .../browser/browser_opentabs_firefoxview.js   |  758 ------------
+ .../tests/browser/browser_opentabs_more.js    |  151 ---
+ .../browser/browser_opentabs_pinned_tabs.js   |  476 --------
+ .../tests/browser/browser_opentabs_recency.js |  515 --------
+ .../tests/browser/browser_opentabs_search.js  |  133 --
+ .../browser/browser_opentabs_tab_favicons.js  |  156 ---
+ .../browser_opentabs_tab_indicators.js        |  294 -----
+ .../browser_recentlyclosed_firefoxview.js     |  608 ----------
+ .../browser/browser_reload_firefoxview.js     |   40 -
+ .../browser_syncedtabs_errors_firefoxview.js  |  439 -------
+ .../browser/browser_syncedtabs_firefoxview.js | 1033 ----------------
+ .../browser/browser_tab_close_last_tab.js     |   43 -
+ .../browser_tab_list_keyboard_navigation.js   |  334 -----
+ .../browser/browser_tab_on_close_warning.js   |   60 -
+ .../firefoxview/tests/browser/head.js         |  545 ---------
+ .../firefoxview/tests/chrome/chrome.toml      |    5 -
+ .../tests/chrome/test_card_container.html     |  123 --
+ .../tests/chrome/test_fxview_tab_list.html    |  457 -------
+ .../components/firefoxview/view-opentabs.css  |   45 -
+ .../firefoxview/view-syncedtabs.css           |  120 --
+ browser/components/firefoxview/viewpage.mjs   |  252 ----
+ .../migration/MigrationUtils.sys.mjs          |    4 -
+ .../sessionstore/SessionStore.sys.mjs         |   14 -
+ .../tabbrowser/content/browser-allTabsMenu.js |    6 +-
+ browser/components/tabbrowser/content/tab.js  |    4 +-
+ .../tabbrowser/content/tabbrowser.js          |   31 +-
+ .../urlbar/QuickActionsLoaderDefault.sys.mjs  |    8 -
+ browser/locales/en-US/browser/browser.ftl     |    7 -
+ browser/modules/URILoadingHelper.sys.mjs      |    5 +-
+ browser/themes/shared/icons/firefox-view.svg  |   29 -
+ browser/themes/shared/jar.inc.mn              |    1 -
+ browser/themes/shared/toolbarbutton-icons.css |    4 -
+ .../fxaccounts/FxAccountsWebChannel.sys.mjs   |   11 +-
+ toolkit/components/glean/metrics_index.py     |    1 -
+ .../lib/SpecialMessageActions.sys.mjs         |    4 -
+ .../SpecialMessageActionSchemas.json          |   12 -
+ .../SpecialMessageActionSchemas/index.md      |    6 -
+ toolkit/modules/BrowserUtils.sys.mjs          |    3 +-
+ 95 files changed, 15 insertions(+), 16369 deletions(-)
+ delete mode 100644 browser/components/firefoxview/card-container.css
+ delete mode 100644 browser/components/firefoxview/card-container.mjs
+ delete mode 100644 browser/components/firefoxview/chats.mjs
+ delete mode 100644 browser/components/firefoxview/content/callout-tab-pickup-dark.svg
+ delete mode 100644 browser/components/firefoxview/content/callout-tab-pickup.svg
+ delete mode 100644 browser/components/firefoxview/content/empty-chat.svg
+ delete mode 100644 browser/components/firefoxview/content/view-chats.svg
+ delete mode 100644 browser/components/firefoxview/content/view-recentlyclosed.svg
+ delete mode 100644 browser/components/firefoxview/firefoxview.html
+ delete mode 100644 browser/components/firefoxview/firefoxview.mjs
+ delete mode 100644 browser/components/firefoxview/history.css
+ delete mode 100644 browser/components/firefoxview/history.mjs
+ delete mode 100644 browser/components/firefoxview/metrics.yaml
+ delete mode 100644 browser/components/firefoxview/opentabs-tab-list.css
+ delete mode 100644 browser/components/firefoxview/opentabs-tab-list.mjs
+ delete mode 100644 browser/components/firefoxview/opentabs-tab-row.css
+ delete mode 100644 browser/components/firefoxview/opentabs.mjs
+ delete mode 100644 browser/components/firefoxview/recentbrowsing.mjs
+ delete mode 100644 browser/components/firefoxview/recentlyclosed.mjs
+ delete mode 100644 browser/components/firefoxview/syncedtabs-tab-list.css
+ delete mode 100644 browser/components/firefoxview/syncedtabs-tab-list.mjs
+ delete mode 100644 browser/components/firefoxview/syncedtabs.mjs
+ delete mode 100644 browser/components/firefoxview/tests/browser/FirefoxViewTestUtils.sys.mjs
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser.toml
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_dragDrop_after_opening_fxViewTab.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_entrypoint_management.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_firefoxview.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_firefoxview_dragDrop_pinned_tab.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_firefoxview_general_telemetry.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_firefoxview_navigation.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_firefoxview_paused.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_firefoxview_search_telemetry.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_firefoxview_tab.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_firefoxview_virtual_list.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_history_firefoxview.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_opentabs_cards.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_opentabs_changes.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_opentabs_firefoxview.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_opentabs_more.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_opentabs_pinned_tabs.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_opentabs_recency.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_opentabs_search.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_opentabs_tab_favicons.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_opentabs_tab_indicators.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_recentlyclosed_firefoxview.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_reload_firefoxview.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_syncedtabs_errors_firefoxview.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_syncedtabs_firefoxview.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_tab_close_last_tab.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_tab_list_keyboard_navigation.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/browser_tab_on_close_warning.js
+ delete mode 100644 browser/components/firefoxview/tests/browser/head.js
+ delete mode 100644 browser/components/firefoxview/tests/chrome/chrome.toml
+ delete mode 100644 browser/components/firefoxview/tests/chrome/test_card_container.html
+ delete mode 100644 browser/components/firefoxview/tests/chrome/test_fxview_tab_list.html
+ delete mode 100644 browser/components/firefoxview/view-opentabs.css
+ delete mode 100644 browser/components/firefoxview/view-syncedtabs.css
+ delete mode 100644 browser/components/firefoxview/viewpage.mjs
+ delete mode 100644 browser/themes/shared/icons/firefox-view.svg
+
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+index 3b7516de29..31aa7c2e21 100644
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -1105,8 +1105,6 @@ pref("browser.tabs.dragDrop.selectTab.delayMS", 350);
+ pref("browser.tabs.dragDrop.pinInteractionCue.delayMS", 500);
+ pref("browser.tabs.dragDrop.moveOverThresholdPercent", 80);
+ 
+-pref("browser.tabs.firefox-view.logLevel", "Warn");
+-
+ // Special case to use search term when making a group from a single page search
+ pref("browser.tabs.groups.smart.searchTopicEnabled", true);
+ 
+@@ -1665,7 +1663,6 @@ pref("services.sync.prefs.sync.browser.contentblocking.features.strict", true);
+ pref("services.sync.prefs.sync.browser.crashReports.unsubmittedCheck.autoSubmit2", true);
+ pref("services.sync.prefs.sync.browser.ctrlTab.sortByRecentlyUsed", true);
+ pref("services.sync.prefs.sync.browser.download.useDownloadDir", true);
+-pref("services.sync.prefs.sync.browser.firefox-view.feature-tour", true);
+ pref("services.sync.prefs.sync.browser.formfill.enable", true);
+ pref("services.sync.prefs.sync.browser.link.open_newwindow", true);
+ pref("services.sync.prefs.sync.browser.menu.showViewImageInfo", true);
+@@ -3338,12 +3335,6 @@ pref("browser.firefoxbridge.extensionOrigins",
+ // Turn on interaction measurements
+ pref("browser.places.interactions.enabled", true);
+ 
+-// If the user has seen the Firefox View feature tour this value reflects
+-// the id of the last screen they saw and whether they completed the tour
+-pref("browser.firefox-view.feature-tour", "{\"screen\":\"FIREFOX_VIEW_SPOTLIGHT\",\"complete\":false}");
+-// Number of times the user visited about:firefoxview via the button/hidden tab in the past 30 days
+-pref("browser.firefox-view.button-clicks", "{\"count\":0,\"lastCountTime\":\"\"}");
+-
+ // Enables virtual list functionality in Firefox View.
+ pref("browser.firefox-view.virtual-list.enabled", true);
+ 
+diff --git a/browser/base/content/browser-menubar.inc.xhtml b/browser/base/content/browser-menubar.inc.xhtml
+index 88df8e623f..c5f821c212 100644
+--- a/browser/base/content/browser-menubar.inc.xhtml
++++ b/browser/base/content/browser-menubar.inc.xhtml
+@@ -367,8 +367,6 @@
+                         hidden="true"
+                         data-l10n-id="menu-tools-fxa-re-auth"/>
+ 
+-              <menuitem id="menu_openFirefoxView"
+-                        data-l10n-id="menu-tools-firefox-view"/>
+               <menuseparator id="devToolsSeparator"/>
+               <menu id="browserToolsMenu" data-l10n-id="menu-tools-browser-tools">
+                 <menupopup id="menuWebDeveloperPopup">
+diff --git a/browser/base/content/browser-menubar.js b/browser/base/content/browser-menubar.js
+index dd4050f1b3..01299a6b5d 100644
+--- a/browser/base/content/browser-menubar.js
++++ b/browser/base/content/browser-menubar.js
+@@ -60,9 +60,6 @@ document.addEventListener(
+         case "sync-reauthitem":
+           gSync.openSignInAgainPage("menubar");
+           break;
+-        case "menu_openFirefoxView":
+-          FirefoxViewHandler.openTab();
+-          break;
+         case "hiddenUndoCloseWindow":
+           SessionWindowUI.undoCloseWindow(0);
+           break;
+diff --git a/browser/base/content/browser-sets.inc.xhtml b/browser/base/content/browser-sets.inc.xhtml
+index e641e51992..c858477ed6 100644
+--- a/browser/base/content/browser-sets.inc.xhtml
++++ b/browser/base/content/browser-sets.inc.xhtml
+@@ -103,7 +103,6 @@
+     <command id="Tools:Downloads" />
+     <command id="Tools:Addons" />
+     <command id="cmd_openUnifiedExtensionsPanel" />
+-    <command id="Tools:ChatsHistory" />
+     <command id="Tools:ClassicWindow" />
+     <command id="Tools:Sanitize" />
+     <command id="Tools:PrivateBrowsing" />
+diff --git a/browser/base/content/browser-sets.js b/browser/base/content/browser-sets.js
+index eae40f0d39..ac1c84d4b5 100644
+--- a/browser/base/content/browser-sets.js
++++ b/browser/base/content/browser-sets.js
+@@ -255,9 +255,6 @@ document.addEventListener(
+           case "Tools:ClassicWindow":
+             OpenBrowserWindow();
+             break;
+-          case "Tools:ChatsHistory":
+-            FirefoxViewHandler.openTab("chats");
+-            break;
+           case "Tools:Sanitize":
+             Sanitizer.showUI(window);
+             break;
+diff --git a/browser/base/content/browser.js b/browser/base/content/browser.js
+index dd69948cef..7f7bf614fa 100644
+--- a/browser/base/content/browser.js
++++ b/browser/base/content/browser.js
+@@ -93,8 +93,6 @@ ChromeUtils.defineESModuleGetters(this, {
+   SubDialog: "resource://gre/modules/SubDialog.sys.mjs",
+   SubDialogManager: "resource://gre/modules/SubDialog.sys.mjs",
+   TabCrashHandler: "resource:///modules/ContentCrashHandlers.sys.mjs",
+-  TabsSetupFlowManager:
+-    "resource:///modules/firefox-view-tabs-setup-manager.sys.mjs",
+   TaskbarTabsChrome:
+     "resource:///modules/taskbartabs/TaskbarTabsChrome.sys.mjs",
+   TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.sys.mjs",
+@@ -701,7 +699,6 @@ var gPageIcons = {
+ var gInitialPages = [
+   "about:blank",
+   "about:home",
+-  "about:firefoxview",
+   "about:newtab",
+   "about:opentabs",
+   "about:privatebrowsing",
+@@ -4764,151 +4761,3 @@ var ConfirmationHint = {
+     }
+   },
+ };
+-
+-var FirefoxViewHandler = {
+-  tab: null,
+-  BUTTON_ID: "firefox-view-button",
+-  get button() {
+-    return document.getElementById(this.BUTTON_ID);
+-  },
+-  init() {
+-    CustomizableUI.addListener(this);
+-
+-    ChromeUtils.defineESModuleGetters(this, {
+-      SyncedTabs: "resource://services-sync/SyncedTabs.sys.mjs",
+-    });
+-  },
+-  uninit() {
+-    CustomizableUI.removeListener(this);
+-  },
+-  onWidgetRemoved(aWidgetId) {
+-    if (aWidgetId == this.BUTTON_ID && this.tab) {
+-      gBrowser.removeTab(this.tab);
+-    }
+-  },
+-  onWidgetAdded(aWidgetId) {
+-    if (aWidgetId === this.BUTTON_ID) {
+-      this.button.removeAttribute("open");
+-    }
+-  },
+-  openTab(section) {
+-    if (!CustomizableUI.getPlacementOfWidget(this.BUTTON_ID)) {
+-      CustomizableUI.addWidgetToArea(
+-        this.BUTTON_ID,
+-        CustomizableUI.AREA_TABSTRIP,
+-        CustomizableUI.getPlacementOfWidget("tabbrowser-tabs").position
+-      );
+-    }
+-    let viewURL = "about:firefoxview";
+-    if (section) {
+-      viewURL = `${viewURL}#${section}`;
+-    }
+-    // Need to account for navigation to Firefox View pages
+-    if (
+-      this.tab &&
+-      this.tab.linkedBrowser.currentURI.spec.split("#")[0] != viewURL
+-    ) {
+-      gBrowser.removeTab(this.tab);
+-      this.tab = null;
+-    }
+-    if (!this.tab) {
+-      this.tab = gBrowser.addTrustedTab(viewURL);
+-      this.tab.addEventListener("TabClose", this, { once: true });
+-      gBrowser.tabContainer.addEventListener("TabSelect", this);
+-      window.addEventListener("activate", this);
+-      gBrowser.hideTab(this.tab);
+-      this.button.setAttribute("aria-controls", this.tab.linkedPanel);
+-    }
+-    // we put this here to avoid a race condition that would occur
+-    // if this was called in response to "TabSelect"
+-    this._closeDeviceConnectedTab();
+-    gBrowser.selectedTab = this.tab;
+-  },
+-  openToolbarMouseEvent(event, section) {
+-    if (event?.type == "mousedown" && event?.button != 0) {
+-      return;
+-    }
+-    this.openTab(section);
+-  },
+-  handleEvent(e) {
+-    switch (e.type) {
+-      case "TabSelect": {
+-        const selected = e.target == this.tab;
+-        this.button?.toggleAttribute("open", selected);
+-        this.button?.setAttribute("aria-pressed", selected);
+-        this._recordViewIfTabSelected();
+-        this._onTabForegrounded();
+-        // If Fx View is opened, add temporary style to make first available tab focusable
+-        // When Fx View is closed, remove temporary -moz-user-focus style from first available tab
+-        gBrowser.visibleTabs[0].style.MozUserFocus =
+-          e.target == this.tab ? "normal" : "";
+-        break;
+-      }
+-      case "TabClose":
+-        this.tab = null;
+-        gBrowser.tabContainer.removeEventListener("TabSelect", this);
+-        this.button?.removeAttribute("aria-controls");
+-        break;
+-      case "activate":
+-        this._onTabForegrounded();
+-        break;
+-    }
+-  },
+-  _closeDeviceConnectedTab() {
+-    if (!TabsSetupFlowManager.didFxaTabOpen) {
+-      return;
+-    }
+-    // close the tab left behind after a user pairs a device and
+-    // is redirected back to the Firefox View tab
+-    const fxaRoot = Services.prefs.getCharPref(
+-      "identity.fxaccounts.remote.root"
+-    );
+-    const fxDeviceConnectedTab = gBrowser.tabs.find(tab =>
+-      tab.linkedBrowser.currentURI.displaySpec.startsWith(
+-        `${fxaRoot}pair/auth/complete`
+-      )
+-    );
+-
+-    if (!fxDeviceConnectedTab) {
+-      return;
+-    }
+-
+-    if (gBrowser.tabs.length <= 2) {
+-      // if its the only tab besides the Firefox View tab,
+-      // open a new tab first so the browser doesn't close
+-      gBrowser.addTrustedTab("about:newtab");
+-    }
+-    gBrowser.removeTab(fxDeviceConnectedTab);
+-    TabsSetupFlowManager.didFxaTabOpen = false;
+-  },
+-  _onTabForegrounded() {
+-    if (this.tab?.selected) {
+-      this.SyncedTabs.syncTabs();
+-    }
+-  },
+-  _recordViewIfTabSelected() {
+-    if (this.tab?.selected) {
+-      const PREF_NAME = "browser.firefox-view.button-clicks";
+-      const MAX_DAYS_COUNT = 30 * 24 * 60 * 60 * 1000;
+-      let buttonClicksData = JSON.parse(
+-        Services.prefs.getStringPref(
+-          PREF_NAME,
+-          '{"count":0,"lastCountTime":""}'
+-        )
+-      );
+-      let { count, lastCountTime } = buttonClicksData;
+-      // Record telemetry
+-      Glean.firefoxviewNext.tabSelectedToolbarbutton.record();
+-
+-      if (Math.round(Date.now()) - lastCountTime >= MAX_DAYS_COUNT) {
+-        // reset count every 30 days
+-        count = 0;
+-      } else {
+-        count++;
+-      }
+-      buttonClicksData.lastCountTime = Math.round(Date.now());
+-      buttonClicksData.count = count;
+-      Services.prefs.setStringPref(PREF_NAME, JSON.stringify(buttonClicksData));
+-    }
+-  },
+-};
+diff --git a/browser/base/content/browser.js.globals b/browser/base/content/browser.js.globals
+index f7b2417436..89957fde22 100644
+--- a/browser/base/content/browser.js.globals
++++ b/browser/base/content/browser.js.globals
+@@ -78,7 +78,6 @@
+   "TabDialogBox",
+   "gDialogBox",
+   "ConfirmationHint",
+-  "FirefoxViewHandler",
+   "AMTelemetry",
+   "AboutNewTab",
+   "AboutReaderParent",
+@@ -133,7 +132,6 @@
+   "SubDialog",
+   "SubDialogManager",
+   "TabCrashHandler",
+-  "TabsSetupFlowManager",
+   "TaskbarTabsChrome",
+   "TelemetryEnvironment",
+   "UITour",
+diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
+index 1cdfc03c85..0fcdbf4b86 100644
+--- a/browser/base/content/browser.xhtml
++++ b/browser/base/content/browser.xhtml
+@@ -61,7 +61,6 @@
+   <link rel="localization" href="browser/browserContext.ftl"/>
+   <link rel="localization" href="browser/browserSets.ftl"/>
+   <link rel="localization" href="browser/firefoxRelay.ftl"/>
+-  <link rel="localization" href="browser/firefoxView.ftl"/>
+   <link rel="localization" href="browser/identityCredentialNotification.ftl" />
+   <link rel="localization" href="browser/menubar.ftl"/>
+   <link rel="localization" href="browser/openTabs.ftl"/>
+diff --git a/browser/base/content/macWindow.inc.xhtml b/browser/base/content/macWindow.inc.xhtml
+index 73340000c3..d7ff993ee9 100644
+--- a/browser/base/content/macWindow.inc.xhtml
++++ b/browser/base/content/macWindow.inc.xhtml
+@@ -11,7 +11,6 @@
+ <linkset>
+   <html:link rel="localization" href="branding/brand.ftl"/>
+   <html:link rel="localization" href="browser/browserSets.ftl"/>
+-  <html:link rel="localization" href="browser/firefoxView.ftl"/>
+   <html:link rel="localization" href="browser/menubar.ftl"/>
+   <html:link rel="localization" href="browser/screenshots.ftl"/>
+   <html:link rel="localization" href="toolkit/branding/brandings.ftl"/>
+diff --git a/browser/base/content/navigator-toolbox.inc.xhtml b/browser/base/content/navigator-toolbox.inc.xhtml
+index 811eab5a6d..101ce0e68a 100644
+--- a/browser/base/content/navigator-toolbox.inc.xhtml
++++ b/browser/base/content/navigator-toolbox.inc.xhtml
+@@ -36,14 +36,6 @@
+     <hbox flex="1" align="end" class="toolbar-items">
+       <toolbartabstop/>
+       <hbox id="TabsToolbar-customization-target" flex="1">
+-        <toolbarbutton id="firefox-view-button"
+-                       class="toolbarbutton-1 chromeclass-toolbar-additional"
+-                       data-l10n-id="toolbar-button-firefox-view-2"
+-                       role="button"
+-                       aria-pressed="false"
+-                       cui-areatype="toolbar"
+-                       removable="true"/>
+-
+         <tabs id="tabbrowser-tabs"
+               is="tabbrowser-tabs"
+               aria-multiselectable="true"
+diff --git a/browser/base/content/navigator-toolbox.js b/browser/base/content/navigator-toolbox.js
+index 09d56346cb..1a8bc18ef3 100644
+--- a/browser/base/content/navigator-toolbox.js
++++ b/browser/base/content/navigator-toolbox.js
+@@ -41,7 +41,6 @@ document.addEventListener(
+ 
+     function onCommand(event) {
+       let element = event.target.closest(`
+-        #firefox-view-button,
+         .content-analysis-indicator,
+         #bookmarks-toolbar-button,
+         #PlacesToolbar,
+@@ -56,10 +55,6 @@ document.addEventListener(
+       }
+ 
+       switch (element.id) {
+-        case "firefox-view-button":
+-          FirefoxViewHandler.openTab();
+-          break;
+-
+         case "bookmarks-toolbar-button":
+           PlacesToolbarHelper.onPlaceholderCommand();
+           break;
+@@ -104,7 +99,6 @@ document.addEventListener(
+ 
+     function onMouseDown(event) {
+       let element = event.target.closest(`
+-        #firefox-view-button,
+         #alltabs-button,
+         #pageActionButton,
+         #downloads-button,
+@@ -117,10 +111,6 @@ document.addEventListener(
+       }
+ 
+       switch (element.id) {
+-        case "firefox-view-button":
+-          FirefoxViewHandler.openToolbarMouseEvent(event);
+-          break;
+-
+         case "alltabs-button":
+           gTabsPanel.showAllTabsPanel(event, "alltabs-button");
+           break;
+diff --git a/browser/base/content/nonbrowser-mac.js b/browser/base/content/nonbrowser-mac.js
+index 191e4de77c..c9b56f6028 100644
+--- a/browser/base/content/nonbrowser-mac.js
++++ b/browser/base/content/nonbrowser-mac.js
+@@ -42,7 +42,6 @@ var NonBrowserWindow = {
+       "Browser:BookmarkAllTabs",
+       "View:PageInfo",
+       "History:UndoCloseTab",
+-      "menu_openFirefoxView",
+     ];
+     var element;
+ 
+diff --git a/browser/components/AccountsGlue.sys.mjs b/browser/components/AccountsGlue.sys.mjs
+index 8ff63ea9fb..41ce443cc1 100644
+--- a/browser/components/AccountsGlue.sys.mjs
++++ b/browser/components/AccountsGlue.sys.mjs
+@@ -333,13 +333,9 @@ export const AccountsGlue = {
+       if (topic != "alertclickcallback") {
+         return;
+       }
+-      let win =
+-        lazy.BrowserWindowTracker.getTopWindow({ private: false }) ??
+-        (await lazy.BrowserWindowTracker.promiseOpenWindow());
+-      // We don't want to open a new tab, instead use the handler
+-      // to switch to the existing view
+-      if (win) {
+-        win.FirefoxViewHandler.openTab("recentlyclosed");
++      // Firefox View is gone; make sure a window exists but open nothing.
++      if (!lazy.BrowserWindowTracker.getTopWindow({ private: false })) {
++        await lazy.BrowserWindowTracker.promiseOpenWindow();
+       }
+     };
+ 
+diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
+index b51e71820d..5bf2d3f4b0 100644
+--- a/browser/components/BrowserComponents.manifest
++++ b/browser/components/BrowserComponents.manifest
+@@ -37,7 +37,6 @@ category browser-window-domcontentloaded-tabbrowser chrome://browser/content/tab
+ category browser-window-domcontentloaded resource:///modules/BrowserWindowTracker.sys.mjs BrowserWindowTracker.track
+ category browser-window-domcontentloaded moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs CustomizableUI.handleNewBrowserWindow
+ category browser-window-domcontentloaded chrome://browser/content/browser-addons.js gUnifiedExtensions.init
+-category browser-window-domcontentloaded chrome://browser/content/browser.js FirefoxViewHandler.init
+ 
+ category browser-window-load-before-sessionstore-init chrome://browser/content/browser-captivePortal.js CaptivePortalWatcher.init
+ category browser-window-load-before-sessionstore-init resource:///modules/ZoomUI.sys.mjs ZoomUI.init
+@@ -85,7 +84,6 @@ category browser-window-unload chrome://browser/content/browser-toolbarKeyNav.js
+ category browser-window-unload chrome://browser/content/browser.js#Win10TabletModeUpdater Win10TabletModeUpdater.uninit
+ category browser-window-unload chrome://browser/content/browser.js#CombinedStopReload CombinedStopReload.uninit
+ category browser-window-unload chrome://browser/content/browser-addons.js gUnifiedExtensions.uninit
+-category browser-window-unload chrome://browser/content/browser.js#FirefoxViewHandler FirefoxViewHandler.uninit
+ category browser-window-unload moz-src:///browser/components/tabbrowser/NewTabPagePreloading.sys.mjs NewTabPagePreloading.removePreloadedBrowser
+ 
+ # The category below is specific to Tabbrowser destruction. For consumers that need to uninitialize during
+diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
+index 5388e1ed9a..44b3b30897 100644
+--- a/browser/components/DesktopActorRegistry.sys.mjs
++++ b/browser/components/DesktopActorRegistry.sys.mjs
+@@ -417,7 +417,6 @@ let JSWINDOWACTORS = {
+       "chrome://browser/content/sidebar/sidebar-customize.html",
+       "chrome://browser/content/sidebar/sidebar-syncedtabs.html",
+       "chrome://browser/content/sidebar/sidebar-opentabs.html",
+-      "about:firefoxview",
+       "about:editprofile",
+       "about:deleteprofile",
+       "about:newprofile",
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+index 78f040d0b2..1c217602d6 100644
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -69,8 +69,6 @@ static const RedirEntry kRedirMap[] = {
+          nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+          nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+          nsIAboutModule::IS_SECURE_CHROME_UI},
+-    {"firefoxview", "chrome://browser/content/firefoxview/firefoxview.html",
+-     nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
+     {"opentabs", "chrome://browser/content/tabbrowser/opentabs.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
+index f000b58833..da19d2d051 100644
+--- a/browser/components/about/components.conf
++++ b/browser/components/about/components.conf
+@@ -10,7 +10,6 @@ pages = [
+     'keyboard',
+     'logins',
+     'loginsimportreport',
+-    'firefoxview',
+     'opentabs',
+     'policies',
+     'preferences',
+diff --git a/browser/components/customizableui/CustomizableUI.sys.mjs b/browser/components/customizableui/CustomizableUI.sys.mjs
+index e78f8ed8b0..741296346e 100644
+--- a/browser/components/customizableui/CustomizableUI.sys.mjs
++++ b/browser/components/customizableui/CustomizableUI.sys.mjs
+@@ -354,10 +354,7 @@ var CustomizableUIInternal = {
+         type: CustomizableUI.TYPE_TOOLBAR,
+         overflowable: true,
+         defaultPlacements: navbarPlacements,
+-        verticalTabsDefaultPlacements: [
+-          "firefox-view-button",
+-          "alltabs-button",
+-        ],
++        verticalTabsDefaultPlacements: ["alltabs-button"],
+         defaultCollapsed: false,
+       },
+       true
+@@ -380,7 +377,6 @@ var CustomizableUIInternal = {
+       {
+         type: CustomizableUI.TYPE_TOOLBAR,
+         defaultPlacements: [
+-          "firefox-view-button",
+           "tabbrowser-tabs",
+           "new-tab-button",
+           "alltabs-button",
+@@ -731,18 +727,6 @@ var CustomizableUIInternal = {
+       }
+     }
+ 
+-    // Add firefox-view if not present
+-    if (currentVersion < 18) {
+-      let tabstripPlacements =
+-        gSavedState.placements[CustomizableUI.AREA_TABSTRIP];
+-      if (
+-        tabstripPlacements &&
+-        !tabstripPlacements.includes("firefox-view-button")
+-      ) {
+-        tabstripPlacements.unshift("firefox-view-button");
+-      }
+-    }
+-
+     // Unified Extensions addon button migration, which puts any browser action
+     // buttons in the overflow menu into the addons panel instead.
+     if (currentVersion < 19) {
+diff --git a/browser/components/firefoxview/card-container.css b/browser/components/firefoxview/card-container.css
+deleted file mode 100644
+index 1153217164..0000000000
+diff --git a/browser/components/firefoxview/card-container.mjs b/browser/components/firefoxview/card-container.mjs
+deleted file mode 100644
+index 7967758d51..0000000000
+diff --git a/browser/components/firefoxview/chats.mjs b/browser/components/firefoxview/chats.mjs
+deleted file mode 100644
+index ba9d938db2..0000000000
+diff --git a/browser/components/firefoxview/content/callout-tab-pickup-dark.svg b/browser/components/firefoxview/content/callout-tab-pickup-dark.svg
+deleted file mode 100644
+index b38684c38a..0000000000
+diff --git a/browser/components/firefoxview/content/callout-tab-pickup.svg b/browser/components/firefoxview/content/callout-tab-pickup.svg
+deleted file mode 100644
+index 1ccc36dcc8..0000000000
+diff --git a/browser/components/firefoxview/content/empty-chat.svg b/browser/components/firefoxview/content/empty-chat.svg
+deleted file mode 100644
+index d72dffefb0..0000000000
+diff --git a/browser/components/firefoxview/content/view-chats.svg b/browser/components/firefoxview/content/view-chats.svg
+deleted file mode 100644
+index 930a0d281c..0000000000
+diff --git a/browser/components/firefoxview/content/view-recentlyclosed.svg b/browser/components/firefoxview/content/view-recentlyclosed.svg
+deleted file mode 100644
+index 7cac65ac58..0000000000
+diff --git a/browser/components/firefoxview/firefoxview.html b/browser/components/firefoxview/firefoxview.html
+deleted file mode 100644
+index 193efcab43..0000000000
+diff --git a/browser/components/firefoxview/firefoxview.mjs b/browser/components/firefoxview/firefoxview.mjs
+deleted file mode 100644
+index 81a58a10a5..0000000000
+diff --git a/browser/components/firefoxview/history.css b/browser/components/firefoxview/history.css
+deleted file mode 100644
+index 11594da1dc..0000000000
+diff --git a/browser/components/firefoxview/history.mjs b/browser/components/firefoxview/history.mjs
+deleted file mode 100644
+index accea8a258..0000000000
+diff --git a/browser/components/firefoxview/jar.mn b/browser/components/firefoxview/jar.mn
+index 5c11a1a866..1a741eb19a 100644
+--- a/browser/components/firefoxview/jar.mn
++++ b/browser/components/firefoxview/jar.mn
+@@ -3,17 +3,6 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ browser.jar:
+-    content/browser/firefoxview/card-container.css
+-    content/browser/firefoxview/card-container.mjs
+-    content/browser/firefoxview/firefoxview.html
+-    content/browser/firefoxview/firefoxview.mjs
+-    content/browser/firefoxview/history.css
+-    content/browser/firefoxview/history.mjs
+-    content/browser/firefoxview/opentabs.mjs
+-    content/browser/firefoxview/view-opentabs.css
+-    content/browser/firefoxview/syncedtabs.mjs
+-    content/browser/firefoxview/view-syncedtabs.css
+-    content/browser/firefoxview/recentbrowsing.mjs
+     content/browser/firefoxview/firefoxview.css
+     content/browser/firefoxview/fxview-empty-state.css
+     content/browser/firefoxview/fxview-empty-state.mjs
+@@ -22,19 +11,7 @@ browser.jar:
+     content/browser/firefoxview/fxview-tab-list.css
+     content/browser/firefoxview/fxview-tab-list.mjs
+     content/browser/firefoxview/fxview-tab-row.css
+-    content/browser/firefoxview/opentabs-tab-list.css
+-    content/browser/firefoxview/opentabs-tab-list.mjs
+-    content/browser/firefoxview/opentabs-tab-row.css
+-    content/browser/firefoxview/syncedtabs-tab-list.css
+-    content/browser/firefoxview/syncedtabs-tab-list.mjs
+-    content/browser/firefoxview/recentlyclosed.mjs
+-    content/browser/firefoxview/viewpage.mjs
+     content/browser/firefoxview/history-empty.svg (content/history-empty.svg)
+     content/browser/firefoxview/synced-tabs-empty.svg (content/synced-tabs-empty.svg)
+     content/browser/firefoxview/synced-tabs-error.svg (content/synced-tabs-error.svg)
+-    content/browser/callout-tab-pickup.svg (content/callout-tab-pickup.svg)
+-    content/browser/callout-tab-pickup-dark.svg (content/callout-tab-pickup-dark.svg)
+-    content/browser/firefoxview/empty-chat.svg (content/empty-chat.svg)
+-    content/browser/firefoxview/view-chats.svg (content/view-chats.svg)
+     content/browser/firefoxview/view-opentabs.svg (content/view-opentabs.svg)
+-    content/browser/firefoxview/view-recentlyclosed.svg (content/view-recentlyclosed.svg)
+diff --git a/browser/components/firefoxview/metrics.yaml b/browser/components/firefoxview/metrics.yaml
+deleted file mode 100644
+index 64ac619f74..0000000000
+diff --git a/browser/components/firefoxview/moz.build b/browser/components/firefoxview/moz.build
+index 808e38fc66..a21ae2bcc5 100644
+--- a/browser/components/firefoxview/moz.build
++++ b/browser/components/firefoxview/moz.build
+@@ -10,11 +10,3 @@ with Files("**"):
+ EXTRA_JS_MODULES += [
+     "*.sys.mjs",
+ ]
+-
+-TESTING_JS_MODULES += [
+-    "tests/browser/FirefoxViewTestUtils.sys.mjs",
+-]
+-
+-BROWSER_CHROME_MANIFESTS += ["tests/browser/browser.toml"]
+-
+-MOCHITEST_CHROME_MANIFESTS += ["tests/chrome/chrome.toml"]
+diff --git a/browser/components/firefoxview/opentabs-tab-list.css b/browser/components/firefoxview/opentabs-tab-list.css
+deleted file mode 100644
+index 9245a0fada..0000000000
+diff --git a/browser/components/firefoxview/opentabs-tab-list.mjs b/browser/components/firefoxview/opentabs-tab-list.mjs
+deleted file mode 100644
+index a29a0371fd..0000000000
+diff --git a/browser/components/firefoxview/opentabs-tab-row.css b/browser/components/firefoxview/opentabs-tab-row.css
+deleted file mode 100644
+index 4506b8b471..0000000000
+diff --git a/browser/components/firefoxview/opentabs.mjs b/browser/components/firefoxview/opentabs.mjs
+deleted file mode 100644
+index 9c91e289a7..0000000000
+diff --git a/browser/components/firefoxview/recentbrowsing.mjs b/browser/components/firefoxview/recentbrowsing.mjs
+deleted file mode 100644
+index 57ed188b8a..0000000000
+diff --git a/browser/components/firefoxview/recentlyclosed.mjs b/browser/components/firefoxview/recentlyclosed.mjs
+deleted file mode 100644
+index dd423d28fa..0000000000
+diff --git a/browser/components/firefoxview/syncedtabs-tab-list.css b/browser/components/firefoxview/syncedtabs-tab-list.css
+deleted file mode 100644
+index 37c1926239..0000000000
+diff --git a/browser/components/firefoxview/syncedtabs-tab-list.mjs b/browser/components/firefoxview/syncedtabs-tab-list.mjs
+deleted file mode 100644
+index 451b66c022..0000000000
+diff --git a/browser/components/firefoxview/syncedtabs.mjs b/browser/components/firefoxview/syncedtabs.mjs
+deleted file mode 100644
+index 405f019e0f..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/FirefoxViewTestUtils.sys.mjs b/browser/components/firefoxview/tests/browser/FirefoxViewTestUtils.sys.mjs
+deleted file mode 100644
+index 75e8011fae..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser.toml b/browser/components/firefoxview/tests/browser/browser.toml
+deleted file mode 100644
+index 24d5921b3f..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_dragDrop_after_opening_fxViewTab.js b/browser/components/firefoxview/tests/browser/browser_dragDrop_after_opening_fxViewTab.js
+deleted file mode 100644
+index 57e37de949..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_entrypoint_management.js b/browser/components/firefoxview/tests/browser/browser_entrypoint_management.js
+deleted file mode 100644
+index 0ea90aede4..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_firefoxview.js b/browser/components/firefoxview/tests/browser/browser_firefoxview.js
+deleted file mode 100644
+index ddc982f059..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_firefoxview_dragDrop_pinned_tab.js b/browser/components/firefoxview/tests/browser/browser_firefoxview_dragDrop_pinned_tab.js
+deleted file mode 100644
+index a2969cef8d..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_firefoxview_general_telemetry.js b/browser/components/firefoxview/tests/browser/browser_firefoxview_general_telemetry.js
+deleted file mode 100644
+index 6722f3dd22..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_firefoxview_navigation.js b/browser/components/firefoxview/tests/browser/browser_firefoxview_navigation.js
+deleted file mode 100644
+index bf9f9e2329..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_firefoxview_paused.js b/browser/components/firefoxview/tests/browser/browser_firefoxview_paused.js
+deleted file mode 100644
+index 142c69e438..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_firefoxview_search_telemetry.js b/browser/components/firefoxview/tests/browser/browser_firefoxview_search_telemetry.js
+deleted file mode 100644
+index 7caa39051f..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_firefoxview_tab.js b/browser/components/firefoxview/tests/browser/browser_firefoxview_tab.js
+deleted file mode 100644
+index 729b6e10c1..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_firefoxview_virtual_list.js b/browser/components/firefoxview/tests/browser/browser_firefoxview_virtual_list.js
+deleted file mode 100644
+index ddf8f8500a..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_history_firefoxview.js b/browser/components/firefoxview/tests/browser/browser_history_firefoxview.js
+deleted file mode 100644
+index a421364f60..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_opentabs_cards.js b/browser/components/firefoxview/tests/browser/browser_opentabs_cards.js
+deleted file mode 100644
+index 4ae208473c..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_opentabs_changes.js b/browser/components/firefoxview/tests/browser/browser_opentabs_changes.js
+deleted file mode 100644
+index c9e841fd46..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_opentabs_firefoxview.js b/browser/components/firefoxview/tests/browser/browser_opentabs_firefoxview.js
+deleted file mode 100644
+index 27969808cd..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_opentabs_more.js b/browser/components/firefoxview/tests/browser/browser_opentabs_more.js
+deleted file mode 100644
+index fd25348699..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_opentabs_pinned_tabs.js b/browser/components/firefoxview/tests/browser/browser_opentabs_pinned_tabs.js
+deleted file mode 100644
+index ca2ac55aa9..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_opentabs_recency.js b/browser/components/firefoxview/tests/browser/browser_opentabs_recency.js
+deleted file mode 100644
+index 78e0ff066b..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_opentabs_search.js b/browser/components/firefoxview/tests/browser/browser_opentabs_search.js
+deleted file mode 100644
+index fa96ab4510..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_opentabs_tab_favicons.js b/browser/components/firefoxview/tests/browser/browser_opentabs_tab_favicons.js
+deleted file mode 100644
+index c3ecf6daac..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_opentabs_tab_indicators.js b/browser/components/firefoxview/tests/browser/browser_opentabs_tab_indicators.js
+deleted file mode 100644
+index dd4708af58..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_recentlyclosed_firefoxview.js b/browser/components/firefoxview/tests/browser/browser_recentlyclosed_firefoxview.js
+deleted file mode 100644
+index ae2a4b3c9e..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_reload_firefoxview.js b/browser/components/firefoxview/tests/browser/browser_reload_firefoxview.js
+deleted file mode 100644
+index 5e6771d2ab..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_syncedtabs_errors_firefoxview.js b/browser/components/firefoxview/tests/browser/browser_syncedtabs_errors_firefoxview.js
+deleted file mode 100644
+index 12554916ad..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_syncedtabs_firefoxview.js b/browser/components/firefoxview/tests/browser/browser_syncedtabs_firefoxview.js
+deleted file mode 100644
+index f85944988a..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_tab_close_last_tab.js b/browser/components/firefoxview/tests/browser/browser_tab_close_last_tab.js
+deleted file mode 100644
+index e7aed1c429..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_tab_list_keyboard_navigation.js b/browser/components/firefoxview/tests/browser/browser_tab_list_keyboard_navigation.js
+deleted file mode 100644
+index 2e84f89f50..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/browser_tab_on_close_warning.js b/browser/components/firefoxview/tests/browser/browser_tab_on_close_warning.js
+deleted file mode 100644
+index a63a55163a..0000000000
+diff --git a/browser/components/firefoxview/tests/browser/head.js b/browser/components/firefoxview/tests/browser/head.js
+deleted file mode 100644
+index f4347272a4..0000000000
+diff --git a/browser/components/firefoxview/tests/chrome/chrome.toml b/browser/components/firefoxview/tests/chrome/chrome.toml
+deleted file mode 100644
+index 3edeefd4a9..0000000000
+diff --git a/browser/components/firefoxview/tests/chrome/test_card_container.html b/browser/components/firefoxview/tests/chrome/test_card_container.html
+deleted file mode 100644
+index f8a7987fbc..0000000000
+diff --git a/browser/components/firefoxview/tests/chrome/test_fxview_tab_list.html b/browser/components/firefoxview/tests/chrome/test_fxview_tab_list.html
+deleted file mode 100644
+index 3141c5d640..0000000000
+diff --git a/browser/components/firefoxview/view-opentabs.css b/browser/components/firefoxview/view-opentabs.css
+deleted file mode 100644
+index 08c070e873..0000000000
+diff --git a/browser/components/firefoxview/view-syncedtabs.css b/browser/components/firefoxview/view-syncedtabs.css
+deleted file mode 100644
+index 6c81604f29..0000000000
+diff --git a/browser/components/firefoxview/viewpage.mjs b/browser/components/firefoxview/viewpage.mjs
+deleted file mode 100644
+index 36f416b0c7..0000000000
+diff --git a/browser/components/migration/MigrationUtils.sys.mjs b/browser/components/migration/MigrationUtils.sys.mjs
+index bbc1a1ebcf..55711771ad 100644
+--- a/browser/components/migration/MigrationUtils.sys.mjs
++++ b/browser/components/migration/MigrationUtils.sys.mjs
+@@ -175,7 +175,6 @@ class MigrationUtils {
+         "about:settings",
+         "chrome://browser/content/migration/migration-dialog-window.html",
+         "chrome://browser/content/spotlight.html",
+-        "about:firefoxview",
+       ],
+       remoteTypes: ["parent", "privilegedabout"],
+     });
+@@ -1137,9 +1136,6 @@ class MigrationUtils {
+ 
+     /** Migration is being started from about:preferences */
+     PREFERENCES: "preferences",
+-
+-    /** Migration is being started from about:firefoxview */
+-    FIREFOX_VIEW: "firefox_view",
+   });
+ 
+   /**
+diff --git a/browser/components/sessionstore/SessionStore.sys.mjs b/browser/components/sessionstore/SessionStore.sys.mjs
+index eeefb1b993..b14e12a988 100644
+--- a/browser/components/sessionstore/SessionStore.sys.mjs
++++ b/browser/components/sessionstore/SessionStore.sys.mjs
+@@ -3507,10 +3507,6 @@ var SessionStoreInternal = {
+     if (!isPrivateWindow && tabState.isPrivate) {
+       return;
+     }
+-    if (aTab == aWindow.FirefoxViewHandler.tab) {
+-      return;
+-    }
+-
+     let permanentKey = aTab.linkedBrowser.permanentKey;
+ 
+     let tabData = {
+@@ -5801,9 +5797,6 @@ var SessionStoreInternal = {
+ 
+     // update the internal state data for this window
+     for (let tab of tabs) {
+-      if (tab == aWindow.FirefoxViewHandler.tab) {
+-        continue;
+-      }
+       let tabData = lazy.TabState.collect(tab, TAB_CUSTOM_VALUES.get(tab));
+       tabMap.set(tab, tabData);
+       tabsData.push(tabData);
+@@ -5821,13 +5814,6 @@ var SessionStoreInternal = {
+       winData.splitViews.push(splitViewData);
+     }
+     let selectedIndex = tabbrowser.tabbox.selectedIndex + 1;
+-    // We don't store the Firefox View tab in Session Store, so if it was the last selected "tab" when
+-    // a window is closed, point to the first item in the tab strip instead (it will never be the Firefox View tab,
+-    // since it's only inserted into the tab strip after it's selected).
+-    if (aWindow.FirefoxViewHandler.tab?.selected) {
+-      selectedIndex = 1;
+-      winData.title = tabbrowser.tabs[0].label;
+-    }
+     winData.selected = selectedIndex;
+ 
+     this._updateWindowFeatures(aWindow);
+diff --git a/browser/components/tabbrowser/content/browser-allTabsMenu.js b/browser/components/tabbrowser/content/browser-allTabsMenu.js
+index 7bd67ff15d..d160a4cb29 100644
+--- a/browser/components/tabbrowser/content/browser-allTabsMenu.js
++++ b/browser/components/tabbrowser/content/browser-allTabsMenu.js
+@@ -41,10 +41,7 @@ var gTabsPanel = {
+   },
+ 
+   hasHiddenTabsExcludingFxView() {
+-    // Exclude Firefox View, see Bug 1880138.
+-    return gBrowser.tabs.some(
+-      tab => tab.hidden && tab != FirefoxViewHandler.tab
+-    );
++    return gBrowser.tabs.some(tab => tab.hidden);
+   },
+ 
+   init() {
+@@ -184,7 +181,6 @@ var gTabsPanel = {
+     this.hiddenTabsPopup = new TabsPanel({
+       view: this.hiddenTabsView,
+       containerNode: this.hiddenTabsViewTabs,
+-      filterFn: tab => tab != FirefoxViewHandler.tab,
+       onlyHiddenTabs: true,
+     });
+ 
+diff --git a/browser/components/tabbrowser/content/tab.js b/browser/components/tabbrowser/content/tab.js
+index 8f2ebf3a0b..efe9a62348 100644
+--- a/browser/components/tabbrowser/content/tab.js
++++ b/browser/components/tabbrowser/content/tab.js
+@@ -214,9 +214,7 @@
+     }
+ 
+     get isOpen() {
+-      return (
+-        this.isConnected && !this.closing && this != FirefoxViewHandler.tab
+-      );
++      return this.isConnected && !this.closing;
+     }
+ 
+     get visible() {
+diff --git a/browser/components/tabbrowser/content/tabbrowser.js b/browser/components/tabbrowser/content/tabbrowser.js
+index 1b0b0d7918..5cb749b166 100644
+--- a/browser/components/tabbrowser/content/tabbrowser.js
++++ b/browser/components/tabbrowser/content/tabbrowser.js
+@@ -1108,7 +1108,7 @@
+       aTab,
+       { telemetrySource = this.TabMetrics.METRIC_SOURCE.UNKNOWN } = {}
+     ) {
+-      if (aTab.pinned || aTab == FirefoxViewHandler.tab) {
++      if (aTab.pinned) {
+         return;
+       }
+ 
+@@ -4848,8 +4848,6 @@
+               ) + 1;
+           } else if (previousTab.visible) {
+             elementIndex = previousTab.elementIndex + 1;
+-          } else if (previousTab == FirefoxViewHandler.tab) {
+-            elementIndex = 0;
+           }
+ 
+           if (lastRelatedTab) {
+@@ -6168,23 +6166,10 @@
+           this.selectedTab = newTab;
+         } else {
+           allTabsUnloaded = true;
+-          // all tabs are unloaded - show Firefox View if it's present, otherwise open a new tab
+-          // Firefox View counts as present if its tab is already open, or if the button
+-          // is visible, so as to not do this in private browsing mode or if the user
+-          // has removed the button from their toolbar (bug 1946432, bug 1989429)
+-          let firefoxViewAvailable =
+-            FirefoxViewHandler.tab &&
+-            FirefoxViewHandler.button?.checkVisibility({
+-              checkVisibilityCSS: true,
+-              visibilityProperty: true,
+-            });
+-          if (firefoxViewAvailable) {
+-            FirefoxViewHandler.openTab("opentabs");
+-          } else {
+-            this.selectedTab = this.addTrustedTab(BROWSER_NEW_TAB_URL, {
+-              skipAnimation: true,
+-            });
+-          }
++          // all tabs are unloaded - open a new tab
++          this.selectedTab = this.addTrustedTab(BROWSER_NEW_TAB_URL, {
++            skipAnimation: true,
++          });
+         }
+       }
+       let memoryUsageBeforeUnload = await getTotalMemoryUsage();
+@@ -6244,10 +6229,6 @@
+       if (!aTab.selected) {
+         return null;
+       }
+-      if (FirefoxViewHandler.tab) {
+-        aExcludeTabs.push(FirefoxViewHandler.tab);
+-      }
+-
+       let excludeTabs = new Set(aExcludeTabs);
+ 
+       // If this tab has a successor, it should be selectable, since
+@@ -6721,7 +6702,7 @@
+     }
+ 
+     showTab(aTab) {
+-      if (!aTab.hidden || aTab == FirefoxViewHandler.tab) {
++      if (!aTab.hidden) {
+         return;
+       }
+       aTab.removeAttribute("hidden");
+diff --git a/browser/components/urlbar/QuickActionsLoaderDefault.sys.mjs b/browser/components/urlbar/QuickActionsLoaderDefault.sys.mjs
+index 588b24eefb..378327af55 100644
+--- a/browser/components/urlbar/QuickActionsLoaderDefault.sys.mjs
++++ b/browser/components/urlbar/QuickActionsLoaderDefault.sys.mjs
+@@ -125,14 +125,6 @@ const DEFAULT_ACTIONS = {
+       "https://support.mozilla.org/products/firefox?as=u&utm_source=inproduct"
+     ),
+   },
+-  firefoxview: {
+-    l10nCommands: ["quickactions-cmd-firefoxview"],
+-    icon: "chrome://browser/skin/firefox-view.svg",
+-    label: "quickactions-firefoxview",
+-    onPick: (_queryContext, controller) => {
+-      controller.browserWindow.FirefoxViewHandler.openTab();
+-    },
+-  },
+   inspect: {
+     l10nCommands: ["quickactions-cmd-inspector2"],
+     icon: "chrome://devtools/skin/images/open-inspector.svg",
+diff --git a/browser/locales/en-US/browser/browser.ftl b/browser/locales/en-US/browser/browser.ftl
+index 3543751eae..e5e4fb41f6 100644
+--- a/browser/locales/en-US/browser/browser.ftl
++++ b/browser/locales/en-US/browser/browser.ftl
+@@ -292,13 +292,6 @@ quickactions-cmd-downloads = downloads
+ quickactions-extensions = Manage extensions
+ quickactions-cmd-extensions2 = extensions, addons, add-ons
+ 
+-# Opens Firefox View
+-quickactions-firefoxview = Open { -firefoxview-brand-name }
+-# English is using "view" and "open view", since the feature name is
+-# "Firefox View". If you have translated the name in your language, you
+-# should use a word related to the existing translation.
+-quickactions-cmd-firefoxview = open { -firefoxview-brand-name }, { -firefoxview-brand-name }, open view, view
+-
+ # Opens SUMO home page
+ quickactions-help = { -brand-product-name } help
+ quickactions-cmd-help = help, support
+diff --git a/browser/modules/URILoadingHelper.sys.mjs b/browser/modules/URILoadingHelper.sys.mjs
+index c1b010fe0e..c58b0e8d52 100644
+--- a/browser/modules/URILoadingHelper.sys.mjs
++++ b/browser/modules/URILoadingHelper.sys.mjs
+@@ -545,10 +545,7 @@ export const URILoadingHelper = {
+       // page. If a load request bounces off for the currently selected tab,
+       // we'll open a new tab instead.
+       let tab = w.gBrowser.getTabForBrowser(targetBrowser);
+-      if (tab == w.FirefoxViewHandler.tab) {
+-        where = "tab";
+-        targetBrowser = null;
+-      } else if (
++      if (
+         params.userContextId != null &&
+         params.userContextId !==
+           targetBrowser.browsingContext.originAttributes.userContextId
+diff --git a/browser/themes/shared/icons/firefox-view.svg b/browser/themes/shared/icons/firefox-view.svg
+deleted file mode 100644
+index ed203a8b5c..0000000000
+diff --git a/browser/themes/shared/jar.inc.mn b/browser/themes/shared/jar.inc.mn
+index bf01af9bc9..29e4d5819f 100644
+--- a/browser/themes/shared/jar.inc.mn
++++ b/browser/themes/shared/jar.inc.mn
+@@ -214,7 +214,6 @@
+   skin/classic/browser/edit-cut.svg                   (../shared/icons/edit-cut.svg)
+   skin/classic/browser/edit-paste.svg                 (../shared/icons/edit-paste.svg)
+   skin/classic/browser/fingerprint.svg                (../shared/icons/fingerprint.svg)
+-  skin/classic/browser/firefox-view.svg               (../shared/icons/firefox-view.svg)
+   skin/classic/browser/flame.svg                      (../shared/icons/flame.svg)
+   skin/classic/browser/forget.svg                     (../shared/icons/forget.svg)
+   skin/classic/browser/forward.svg                    (../shared/icons/forward.svg)
+diff --git a/browser/themes/shared/toolbarbutton-icons.css b/browser/themes/shared/toolbarbutton-icons.css
+index 90a4d5d72b..ef9853b0c7 100644
+--- a/browser/themes/shared/toolbarbutton-icons.css
++++ b/browser/themes/shared/toolbarbutton-icons.css
+@@ -307,10 +307,6 @@
+   list-style-image: url("chrome://browser/skin/circle-check-dotted.svg");
+ }
+ 
+-#firefox-view-button {
+-  list-style-image: url("chrome://browser/skin/firefox-view.svg");
+-}
+-
+ .content-analysis-indicator {
+   -moz-context-properties: fill, stroke;
+   stroke: var(--toolbarbutton-icon-fill);
+diff --git a/services/fxaccounts/FxAccountsWebChannel.sys.mjs b/services/fxaccounts/FxAccountsWebChannel.sys.mjs
+index 9590673014..66826325f8 100644
+--- a/services/fxaccounts/FxAccountsWebChannel.sys.mjs
++++ b/services/fxaccounts/FxAccountsWebChannel.sys.mjs
+@@ -386,7 +386,7 @@ FxAccountsWebChannel.prototype = {
+         }
+         break;
+       case COMMAND_FIREFOX_VIEW:
+-        this._helpers.openFirefoxView(browser, data.entryPoint);
++        // Firefox View has been removed; acknowledge without opening anything.
+         this._channel.send(
+           { command, messageId: message.messageId, data: { ok: true } },
+           sendingContext
+@@ -994,15 +994,6 @@ FxAccountsWebChannelHelpers.prototype = {
+     });
+   },
+ 
+-  /**
+-   * Open Firefox View in the browser's window
+-   *
+-   * @param {object} browser the browser in whose window we'll open Firefox View
+-   */
+-  openFirefoxView(browser) {
+-    browser.documentGlobal.FirefoxViewHandler.openTab("syncedtabs");
+-  },
+-
+   /**
+    * If a user signs in using a different account, the data from the
+    * previous account and the new account will be merged. Ask the user
+diff --git a/toolkit/components/glean/metrics_index.py b/toolkit/components/glean/metrics_index.py
+index b850480722..ac2b72d98c 100644
+--- a/toolkit/components/glean/metrics_index.py
++++ b/toolkit/components/glean/metrics_index.py
+@@ -120,7 +120,6 @@ firefox_desktop_metrics = [
+     "browser/components/customkeys/metrics.yaml",
+     "browser/components/downloads/metrics.yaml",
+     "browser/components/extensions/metrics.yaml",
+-    "browser/components/firefoxview/metrics.yaml",
+     "browser/components/metrics.yaml",
+     "browser/components/migration/metrics.yaml",
+     "browser/components/newtab/metrics.yaml",
+diff --git a/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs b/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs
+index da88e3c19c..7884095fa3 100644
+--- a/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs
++++ b/toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs
+@@ -347,7 +347,6 @@ export const SpecialMessageActions = {
+       "browser.startup.page",
+       "browser.startup.windowsLaunchOnLogin.disableLaunchOnLoginPrompt",
+       "browser.privateWindowSeparation.enabled",
+-      "browser.firefox-view.feature-tour",
+       "browser.pdfjs.feature-tour",
+       "browser.newtab.feature-tour",
+       "cookiebanners.service.mode",
+@@ -776,9 +775,6 @@ export const SpecialMessageActions = {
+         );
+         break;
+       }
+-      case "OPEN_FIREFOX_VIEW":
+-        window.FirefoxViewHandler.openTab();
+-        break;
+       case "OPEN_TAB_IN_SPLITVIEW": {
+         Services.prefs.setBoolPref("browser.tabs.splitView.enabled", true);
+         let newTab = window.gBrowser.addTrustedTab("about:opentabs");
+diff --git a/toolkit/components/messaging-system/schemas/SpecialMessageActionSchemas/SpecialMessageActionSchemas.json b/toolkit/components/messaging-system/schemas/SpecialMessageActionSchemas/SpecialMessageActionSchemas.json
+index 8120eadef5..9b9eebdc32 100644
+--- a/toolkit/components/messaging-system/schemas/SpecialMessageActionSchemas/SpecialMessageActionSchemas.json
++++ b/toolkit/components/messaging-system/schemas/SpecialMessageActionSchemas/SpecialMessageActionSchemas.json
+@@ -97,18 +97,6 @@
+           "additionalProperties": false,
+           "description": "Opens an about: page in Firefox"
+         },
+-        {
+-          "type": "object",
+-          "properties": {
+-            "type": {
+-              "type": "string",
+-              "enum": ["OPEN_FIREFOX_VIEW"]
+-            }
+-          },
+-          "required": ["type"],
+-          "additionalProperties": false,
+-          "description": "Opens the Firefox View pseudo-pinned-tab"
+-        },
+         {
+           "type": "object",
+           "properties": {
+diff --git a/toolkit/components/messaging-system/schemas/SpecialMessageActionSchemas/index.md b/toolkit/components/messaging-system/schemas/SpecialMessageActionSchemas/index.md
+index 86b8a790df..266a3cf7af 100644
+--- a/toolkit/components/messaging-system/schemas/SpecialMessageActionSchemas/index.md
++++ b/toolkit/components/messaging-system/schemas/SpecialMessageActionSchemas/index.md
+@@ -21,12 +21,6 @@ For CFRs, you should add the action `type` in `action` and any additional parame
+ 
+ Opens the applications menu.
+ 
+-### `OPEN_FIREFOX_VIEW`
+-
+-* args: (none)
+-
+-Opens the Firefox View pseudo-tab.
+-
+ ### `OPEN_PRIVATE_BROWSER_WINDOW`
+ 
+ * args: (none)
+diff --git a/toolkit/modules/BrowserUtils.sys.mjs b/toolkit/modules/BrowserUtils.sys.mjs
+index faef1dc1ee..38100cb3a6 100644
+--- a/toolkit/modules/BrowserUtils.sys.mjs
++++ b/toolkit/modules/BrowserUtils.sys.mjs
+@@ -329,8 +329,7 @@ export var BrowserUtils = {
+     return (
+       !location.startsWith("about:preferences") &&
+       !location.startsWith("about:settings") &&
+-      !location.startsWith("about:logins") &&
+-      !location.startsWith("about:firefoxview")
++      !location.startsWith("about:logins")
+     );
+   },
+ 
+-- 
+2.43.0
+

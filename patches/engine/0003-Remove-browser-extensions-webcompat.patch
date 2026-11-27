@@ -1,0 +1,1896 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: cliffmccarthy <codeberg.git@cliffmccarthy.net>
+Date: Mon, 3 Aug 2026 16:48:19 -0500
+Subject: [PATCH] Remove browser/extensions/webcompat
+
+- This extension consists mostly of code that is designed for specific
+  sites on the web.  This creates a dependency in the browser on the
+  concrete implementation of specific sites, rather than depending on
+  an abstract interface, as the browser should.
+- Web sites may change, and there is no practical way to know whether
+  these workarounds still address the problem they were intended to,
+  or whether the problem still exists.
+---
+ browser/extensions/moz.build                  |   1 -
+ .../about-compat/AboutCompat.sys.mjs          |  35 -
+ .../webcompat/about-compat/aboutCompat.css    | 163 ----
+ .../webcompat/about-compat/aboutCompat.html   |  38 -
+ .../webcompat/about-compat/aboutCompat.js     | 332 --------
+ .../webcompat/about-compat/aboutPage.js       |  42 -
+ .../webcompat/about-compat/aboutPage.json     |   6 -
+ .../about-compat/aboutPageProcessScript.js    |  32 -
+ browser/extensions/webcompat/codegen.py       | 734 ------------------
+ browser/extensions/webcompat/components.conf  |  15 -
+ .../interventions/1081239-cmbchina.com.json   |  17 -
+ .../1280834-bankofamerica.com.json            |  21 -
+ .../1287715-littlealchemy2.com.json           |  17 -
+ .../interventions/1385206-rakuten.co.jp.json  |  15 -
+ .../1448747-FastClick_breakage.json           |  65 --
+ .../interventions/1457335-histography.io.json |  17 -
+ .../data/interventions/1509873-zmags.com.json |  15 -
+ .../data/interventions/1574522-enuri.com.json |  15 -
+ .../1574564-ceskatelevize.cz.json             |  15 -
+ .../1575000-apply.lloydsbank.co.uk.json       |  18 -
+ .../interventions/1579159-m.tailieu.vn.json   |  18 -
+ .../interventions/1598198-galaxy.store.json   |  19 -
+ .../1610026-www.mobilesuica.com.json          |  15 -
+ .../interventions/1610344-directv.com.co.json |  22 -
+ .../1622063-wp1-ext.usps.gov.json             |  15 -
+ .../1646791-santanderbank.com.json            |  19 -
+ .../1651292-www.jp.square-enix.com.json       |  15 -
+ .../data/interventions/1665720-lffl.org.json  |  15 -
+ .../interventions/1704673-app.xiaomi.com.json |  15 -
+ ...9653-Office_365_email_handling_prompt.json |  27 -
+ .../1712807-www.dealnews.com.json             |  15 -
+ .../1719859-saxoinvestor.fr.json              |  15 -
+ .../1724868-news.yahoo.co.jp.json             |  29 -
+ .../interventions/1728450-directv.com.json    |  15 -
+ .../1729435-milkbarstore.com.json             |  18 -
+ .../1741234-patient.alphalabs.ca.json         |  18 -
+ ..._issues_with_Firefox_versions_over_99.json |  27 -
+ .../1743627-renaud-bray.com.json              |  15 -
+ .../interventions/1743751-slrclub.com.json    |  15 -
+ .../1743754-workflow.base.vn.json             |  15 -
+ .../1769762-tiktok.com_broken_comments.json   |  17 -
+ .../1770962-coldwellbankerhomes.com.json      |  18 -
+ .../1771200-animalplanet.com.json             |  15 -
+ ...ites_relying_on_window.InstallTrigger.json |  27 -
+ .../interventions/1779059-lazada.co.id.json   |  15 -
+ .../1779908-play.google.com.json              |  27 -
+ .../1784361-coldwellbankerhomes.com.json      |  15 -
+ .../1793475-www.unitedwifi.com.json           |  15 -
+ ...1799968-www.samsung.com_scrolling_fix.json |  17 -
+ .../interventions/1799980-healow.com.json     |  17 -
+ .../interventions/1800880-clipchamp.com.json  |  15 -
+ .../data/interventions/1813177-rbi.org.json   |  15 -
+ .../1815733-Office_365_Outlook_locations.json |  25 -
+ ...36-All_international_Nintendo_domains.json |  48 --
+ .../1818818-FastClick_breakage_legacy.json    |  25 -
+ .../1823785-elearning.dmv.ca.gov.json         |  15 -
+ .../data/interventions/1830307-cnn.com.json   |  18 -
+ .../interventions/1830739-Casino_sites.json   |  90 ---
+ .../1836872-docs.google.com.json              |  27 -
+ .../interventions/1841730-www.korg.com.json   |  20 -
+ .../1842437-YouTube_back_forward_fix.json     |  21 -
+ .../1842767-passport.bilibili.com.json        |  15 -
+ .../interventions/1845299-Google_Slides.json  |  18 -
+ .../data/interventions/1847971-ebay.com.json  |  17 -
+ .../data/interventions/1848849-theaa.com.json |  18 -
+ .../interventions/1850998-chaturbate.com.json |  17 -
+ ..._there_being_no_window.InstallTrigger.json |  19 -
+ .../interventions/1855014-eksiseyler.com.json |  17 -
+ .../1860417-www.samsung.com_images_fix.json   |  17 -
+ .../interventions/1865004-digimart.net.json   |  15 -
+ .../1865007-portal.circle.ms.json             |  15 -
+ .../interventions/1873166-nsandi.com.json     |  18 -
+ .../interventions/1878024-g1.globo.com.json   |  17 -
+ .../interventions/1884779-memurlar.net.json   |  15 -
+ .../1886293-Future_PLC_websites.json          |  33 -
+ .../1886566-quezoncity.gov.ph.json            |  27 -
+ .../1886616-www.six-group.com.json            |  19 -
+ .../interventions/1889520-avizia.com.json     |  15 -
+ .../data/interventions/1891016-usps.com.json  |  18 -
+ .../interventions/1892073-snapchat.com.json   |  16 -
+ .../interventions/1894308-dingtalk.com.json   |  15 -
+ .../interventions/1895051-www.zhihu.com.json  |  18 -
+ ...2-hackgreensdr.org_and_websdr.78dx.ru.json |  15 -
+ .../data/interventions/1895997-e.seb.lt.json  |  15 -
+ .../1896354-my.rhinoshield.fr.json            |  15 -
+ .../interventions/1896361-Meta_Messenger.json |  19 -
+ ...le.com_legacy_group_calls_exploratory.json |  21 -
+ .../interventions/1896571-gracobaby.ca.json   |  21 -
+ .../1897724-app.homewyse.com.json             |  15 -
+ .../interventions/1898638-gmbinder.com.json   |  15 -
+ .../1898895-eslatam.trygalaxy.com.json        |  15 -
+ .../interventions/1898898-app.libry.jp.json   |  15 -
+ .../1898904-indigo.shireburn.com.json         |  15 -
+ .../interventions/1898909-remotasks.com.json  |  15 -
+ .../1898911-forms.ontariodrugbenefit.ca.json  |  15 -
+ .../1898915-locator.dhl.com.json              |  18 -
+ .../1898916-smartmirror.link.json             |  15 -
+ .../interventions/1898917-sekowf.wns.com.json |  15 -
+ .../data/interventions/1898919-bmo.com.json   |  15 -
+ .../1898923-trade-in.vodafone.com.json        |  15 -
+ .../1898926-dgslms.aduacademy.in.json         |  15 -
+ .../1898929-app.sessionlinkpro.com.json       |  21 -
+ .../1898930-hrmis2.eghrmis.gov.my.json        |  15 -
+ .../1898931-facturador.afip.gob.ar.json       |  15 -
+ .../interventions/1898932-account.gov.il.json |  15 -
+ .../data/interventions/1898934-tza.red.json   |  15 -
+ .../1898935-mysunlife.sunlife.com.hk.json     |  15 -
+ .../interventions/1898936-app.stormx.io.json  |  15 -
+ .../1898937-goodyearfiaetrc.com.json          |  15 -
+ .../1898938-conference.amwell.com.json        |  15 -
+ .../1898939-smartgpseco.com.json              |  15 -
+ .../1898940-my.southerncross.co.nz.json       |  15 -
+ .../1898941-events.webinar.ru.json            |  15 -
+ .../1898943-carelink.minimed.eu.json          |  15 -
+ .../interventions/1898944-copyleaks.com.json  |  21 -
+ .../interventions/1898946-transcrib.io.json   |  17 -
+ .../1898947-onp.cloud.waterloo.ca.json        |  15 -
+ .../interventions/1898949-my.murj.com.json    |  15 -
+ .../interventions/1898951-hexagame.io.json    |  15 -
+ .../1898952-digits.t-mobile.com.json          |  17 -
+ .../data/interventions/1898953-oirsa.org.json |  15 -
+ .../1898960-hrm.online.comarch.pl.json        |  15 -
+ ...898963-england.nhs.attendanywhere.com.json |  15 -
+ .../1898970-watch.tonton.com.my.json          |  15 -
+ .../1898978-gts-pro.iyuno.com.json            |  15 -
+ .../1898983-elibrary.ferc.gov.json            |  17 -
+ .../1898988-prudential.com.hk.json            |  19 -
+ .../data/interventions/1898989-mymsc.com.json |  15 -
+ .../1898996-oculus.com_and_meta.com.json      |  18 -
+ .../1899047-enjoy.point.auone.jp.json         |  15 -
+ .../1899049-bcbs.pinpointglobal.com.json      |  15 -
+ .../interventions/1899052-watch.indee.tv.json |  15 -
+ .../1899053-www.free4talk.com.json            |  18 -
+ .../1899054-icorrectproof.com.json            |  18 -
+ .../1899055-www.yourtexasbenefits.com.json    |  15 -
+ .../data/interventions/1899057-onvue.com.json |  15 -
+ .../1899059-bankmandiri.co.id.json            |  21 -
+ .../1899060-wbte.drcedirect.com.json          |  15 -
+ .../1899061-admissions.nid.edu.json           |  15 -
+ .../1899063-onlinestep.pgc.edu.json           |  18 -
+ .../1899066-bookcreator.com.json              |  15 -
+ .../1899067-game.granbluefantasy.jp.json      |  15 -
+ .../1899072-passpoint.boingo.com.json         |  19 -
+ .../interventions/1899829-animeflv.net.json   |  18 -
+ .../interventions/1899831-zencastr.com.json   |  20 -
+ .../interventions/1899923-findmy.tokyo.json   |  15 -
+ .../1899929-selecionases.saude.pe.gov.br.json |  15 -
+ .../interventions/1899930-africanews.com.json |  18 -
+ .../1899932-ct-tc.apps.cic.gc.ca.json         |  15 -
+ ...945-nytimes.com_Modern_Love_Questions.json |  15 -
+ .../1902367-seller.kuajingmaihuo.com.json     |  15 -
+ .../interventions/1902379-adl.edu.tw.json     |  17 -
+ .../1902382-flash.puffin.com.json             |  15 -
+ .../interventions/1902385-bithumb.com.json    |  18 -
+ .../1902388-clinic.platomedical.com.json      |  18 -
+ .../1902389-store.91app.com.json              |  15 -
+ .../interventions/1902390-app.rnova.org.json  |  15 -
+ .../1902396-clinicaonline.co.il.json          |  15 -
+ .../data/interventions/1902397-e-src.net.json |  15 -
+ .../1902398-cloud-login.sigmacare.com.json    |  18 -
+ .../interventions/1902399-recochoku.jp.json   |  20 -
+ .../interventions/1902400-sales-crowd.jp.json |  15 -
+ .../1902403-musicstore.auone.jp.json          |  15 -
+ .../1902404-pss.perodua.com.my.json           |  15 -
+ .../1902405-soffice.11st.co.kr.json           |  18 -
+ .../interventions/1902406-sp.hi.co.kr.json    |  17 -
+ .../1902407-www.sigadoc.mt.gov.br.json        |  17 -
+ .../interventions/1902408-mgr.knowbe.jp.json  |  15 -
+ .../1902411-agent.foundi.info.json            |  15 -
+ .../1902412-esampark.wondercement.com.json    |  15 -
+ .../interventions/1902413-ibanka.seb.lv.json  |  15 -
+ .../data/interventions/1902414-e.seb.ee.json  |  15 -
+ .../1902415-kaigetsu.staysee.jp.json          |  18 -
+ .../1902416-acionafacil.com.br.json           |  15 -
+ .../interventions/1902419-jamsune.com.json    |  18 -
+ .../interventions/1902450-hilokal.com.json    |  15 -
+ .../1902454-onvideo.kuaishou.com.json         |  15 -
+ .../interventions/1902457-www.vpropel.in.json |  15 -
+ .../1902459-coupangplay.com.json              |  15 -
+ .../1902463-stage.metareal.com.json           |  15 -
+ .../1902464-workhub.transcribeme.com.json     |  15 -
+ .../interventions/1902474-lg.jio.com.json     |  15 -
+ ...elle_and_Desjardins_General_insurance.json |  23 -
+ .../data/interventions/1902496-be.bim.mx.json |  15 -
+ .../1902497-englishtest.duolingo.com.json     |  15 -
+ .../interventions/1902501-ads.tiktok.com.json |  15 -
+ .../interventions/1902506-mp3cut.net.json     |  15 -
+ .../1902507_1-riverside.com_riverside.fm.json |  24 -
+ ...7_2-riverside.com_riverside.fm_studio.json |  19 -
+ ...-riverside.com_riverside.fm_dashboard.json |  19 -
+ .../data/interventions/1902508-goto.com.json  |  19 -
+ .../1902520-www.keisan.nta.go.jp.json         |  25 -
+ .../1902527-app.gather.town.json              |  15 -
+ .../1903480-ace7.acecombat.jp.json            |  17 -
+ .../data/interventions/1904141-mega.nz.json   |  19 -
+ .../1904371-viewer-ebook.books.com.tw.json    |  15 -
+ .../interventions/1904411-frankfred.com.json  |  15 -
+ .../1904412-steamcommunity.com.json           |  15 -
+ .../1904417-watch.sling.com.json              |  15 -
+ .../1905069-one.geekie.com.br.json            |  17 -
+ .../interventions/1905235-atracker.pro.json   |  15 -
+ .../interventions/1905607-10play.com.au.json  |  15 -
+ .../1905885-playlist-manager.com.json         |  15 -
+ .../1906630-watch.foxtel.com.au.json          |  15 -
+ .../1908636-xmgl.ccccltd.cn.json              |  15 -
+ .../1911243-tsu-results.rf.gd.json            |  18 -
+ .../data/interventions/1911253-qq.com.json    |  21 -
+ .../data/interventions/1912923-class.com.json |  23 -
+ ...9-createEncodedStreams_shim_test-page.json |  19 -
+ ...1913668-workbench.researchallofus.org.json |  18 -
+ .../data/interventions/1913720-CitrusLab.json |  19 -
+ .../interventions/1913744-confetti.buzz.json  |  15 -
+ .../1913759-playblackdesert.com.json          |  15 -
+ .../interventions/1914327-media.qdnd.vn.json  |  15 -
+ .../interventions/1914565-myassurity.com.json |  15 -
+ .../1916900-vuemotion.santacasaba.org.br.json |  15 -
+ .../1918604-g1.globo.com_Caca_Palavras.json   |  18 -
+ .../interventions/1918995-calculator.net.json |  18 -
+ .../1919263-www.nbcsports.com.json            |  17 -
+ .../1922498-ilgeniodellapizza.com.json        |  17 -
+ .../data/interventions/1923656-ipmph.com.json |  15 -
+ .../interventions/1924334-neopets.com.json    |  18 -
+ ...contractorinduction.colesgroup.com.au.json |  15 -
+ .../1925508-developer.apple.com.json          |  21 -
+ .../1926501-iwebv2.thebankersbank.com.json    |  15 -
+ .../interventions/1926564-app.phase.com.json  |  15 -
+ .../interventions/1928605-votermaps.org.json  |  18 -
+ .../1928941-oasis.decart.ai.json              |  18 -
+ .../1930440-online.singaporepools.com.json    |  21 -
+ .../interventions/1931538-buzzfeed.com.json   |  21 -
+ .../1933169-next.goalplan.com.json            |  15 -
+ .../1933910-www.tiktok.com_tiktokstudio.json  |  15 -
+ .../1933929-toei-anim.co.jp.json              |  21 -
+ .../data/interventions/1934189-fdj.fr.json    |  15 -
+ .../1934518-app.fullcodemedical.com.json      |  15 -
+ .../data/interventions/1934567-port8.fi.json  |  18 -
+ .../1934908-www.cbsnews.com.json              |  18 -
+ .../interventions/1935598-testbook.com.json   |  15 -
+ .../interventions/1936429-diadora.com.json    |  18 -
+ .../interventions/1939248-rosasthai.com.json  |  17 -
+ .../interventions/1939697-paypal.com.json     |  15 -
+ .../1941530-climate.rutgers.edu.json          |  18 -
+ .../interventions/1942292-beterbed.nl.json    |  27 -
+ .../interventions/1943289-livestorm.co.json   |  19 -
+ .../interventions/1943898-www.capital.gr.json |  17 -
+ .../interventions/1943987-andisearch.com.json |  18 -
+ .../interventions/1943993-arenti.net.json     |  15 -
+ .../interventions/1944039-webcartop.jp.json   |  15 -
+ .../data/interventions/1944219-zoom.us.json   |  16 -
+ .../1944518-app.powerbi.com.json              |  33 -
+ .../interventions/1944727-linkedin.com.json   |  21 -
+ .../1945019-order.mealkeyway.com.json         |  19 -
+ .../1945438-tiktok.com_extra_scrollbars.json  |  27 -
+ .../data/interventions/1945561-webex.com.json |  15 -
+ .../interventions/1946409-www.lush.com.json   |  18 -
+ ...443-aliexpress.com_bundle_deals_pages.json |  15 -
+ .../interventions/1947105-pexels.com.json     |  18 -
+ .../interventions/1947979-www.shazam.com.json |  27 -
+ .../1949466-lapalabradeldia.com.json          |  18 -
+ .../interventions/1950053-omegleapp.me.json   |  18 -
+ .../data/interventions/1950100-aylak.com.json |  15 -
+ .../1950282-f1tv.formula1.com.json            |  33 -
+ .../1950807-sus.softadmin.se.json             |  15 -
+ .../interventions/1951055-calcoastcu.org.json |  18 -
+ .../1951675-byod.airindia.com.json            |  15 -
+ .../1953077-Nintendo_movie_guidebook.json     |  18 -
+ .../1953091-slc-ut-us.avolvecloud.com.json    |  15 -
+ .../interventions/1954002-advancedmd.com.json |  18 -
+ .../data/interventions/1954144-td.com.json    |  18 -
+ .../1954427-eolno.nokas.com.json              |  15 -
+ .../interventions/1954533-copaair.com.json    |  21 -
+ .../1955529-kancelaria.kros.sk.json           |  15 -
+ .../interventions/1955932-coopvoce.it.json    |  18 -
+ ...-m.youtube.com_picture-in-picture_fix.json |  17 -
+ .../data/interventions/1957887-midi.city.json |  15 -
+ .../1959046-angeljackets.com.json             |  15 -
+ .../interventions/1959117-cesupils.lv.json    |  15 -
+ .../interventions/1959444-m.modanisa.com.json |  15 -
+ .../1959598-signal-tech.com.json              |  17 -
+ .../1960294-firstenergycorp.com.json          |  18 -
+ .../1962587-virtualvisit.telushealth.com.json |  15 -
+ .../1962642-hoanghamobile.com.json            |  15 -
+ .../1962644-www.coles.com.au.json             |  15 -
+ .../interventions/1962654-go.idnow.de.json    |  15 -
+ .../interventions/1963270-app.kosmi.io.json   |  28 -
+ .../1964947-dotnetfiddle.net.json             |  15 -
+ .../interventions/1966330-salling.dk.json     |  18 -
+ .../interventions/1966377-nvidia.com.json     |  18 -
+ .../interventions/1966585-hiskin.care.json    |  18 -
+ .../interventions/1967694-onlyfaucet.com.json |  15 -
+ .../1968187-authface.liquid-auth.com.json     |  15 -
+ .../1970810-camper-van-week-end.fr.json       |  17 -
+ .../1972511-cmyportal.tkc.co.jp.json          |  15 -
+ .../1973019-mitsukoshi.mistore.jp.json        |  15 -
+ .../1973976-iweather.gov.vn.json              |  21 -
+ .../1975651-comic.k-manga.jp.json             |  17 -
+ .../data/interventions/1975652-gree.jp.json   |  15 -
+ .../interventions/1975926-kuruma-news.jp.json |  15 -
+ .../interventions/1975927-trafficnews.jp.json |  15 -
+ .../interventions/1977195-wattpad.com.json    |  15 -
+ .../1978572-store.renishaw.com.json           |  18 -
+ .../1980129-app.simplenote.com.json           |  15 -
+ .../1980382-www.fidrec.com.sg.json            |  18 -
+ .../1980629-truepicvision.com.json            |  15 -
+ .../interventions/1981995-mygeha.com.json     |  18 -
+ .../interventions/1982295-hall.ssjj.cn.json   |  18 -
+ .../interventions/1982626-store.sony.jp.json  |  15 -
+ ...82880-yoshinoya-mini-web.starboss.biz.json |  15 -
+ .../1983538-incontrol.landrover.com.json      |  17 -
+ .../1983778-daotranslate.com.json             |  15 -
+ .../1984434-fxnetworkspressroom.com.json      |  15 -
+ .../data/interventions/1986438-gamma.app.json |  20 -
+ ...8133-labs-aws.popcap.com_facebook_bj2.json |  15 -
+ .../interventions/1989241-useinsider.com.json |  15 -
+ .../1989975-idp.infocert.it.json              |  15 -
+ .../1992402-ehssrisk.sai360.net.json          |  15 -
+ .../1993201-portal.pilot.ly.json              |  15 -
+ .../interventions/1993452-www.lee.in.json     |  18 -
+ .../interventions/1993453-www.dockers.in.json |  18 -
+ .../1993454-www.wrangler.in.json              |  18 -
+ .../1994062-managetrips.jetblue.com.json      |  18 -
+ ...62-MSTP+MSTG_on_window_shim_test-page.json |  19 -
+ .../1994704-avlguest.justice.nsw.gov.au.json  |  18 -
+ .../interventions/1995452-polymarket.com.json |  27 -
+ .../data/interventions/1996137-trip.com.json  |  15 -
+ .../1996823-rogers.com_and_fido.ca.json       |  27 -
+ .../interventions/1997575-perplexity.ai.json  |  23 -
+ .../1997883-pwa.samsungglobalgoals.com.json   |  15 -
+ .../interventions/1998361-doctolib.de.json    |  19 -
+ .../interventions/1999198-anime-bit.ru.json   |  17 -
+ ...9770-configuraraparelhos.claro.com.br.json |  18 -
+ .../2000529-top.cafe.daum.net.json            |  15 -
+ .../interventions/2000558-www.jal.co.jp.json  |  18 -
+ .../2000906-teams.microsoft.com.json          |  22 -
+ .../interventions/2001936-larksuite.com.json  |  15 -
+ .../interventions/2002012-bbs.colg.cn.json    |  15 -
+ .../data/interventions/2003019-jw.org.json    |  18 -
+ .../interventions/2003815-crea-tv.jp.json     |  20 -
+ .../data/interventions/2003826-tjoy.jp.json   |  18 -
+ .../2004025-chatbot.weixin.qq.com.json        |  15 -
+ .../interventions/2004610-character.ai.json   |  18 -
+ .../interventions/2004679-paybill.com.json    |  15 -
+ .../2005520-portal.adtpulse.com.json          |  18 -
+ .../interventions/2006036-fbo.fubon.com.json  |  24 -
+ .../data/interventions/2008115-pge.com.json   |  18 -
+ .../interventions/2009174-otr.oregon.gov.json |  15 -
+ .../2009358-stgguaiba.com.br.json             |  18 -
+ .../2009380-circuitdesremparts.com.json       |  18 -
+ .../interventions/2010102-osmosis.org.json    |  18 -
+ .../2010794-ipn2.paymentus.com.json           |  19 -
+ .../interventions/2011819-ogcrush.com.json    |  19 -
+ .../2011862-copilot.zenwork.com.json          |  18 -
+ .../interventions/2011898-vanguard.com.json   |  18 -
+ .../interventions/2012708-myordbok.com.json   |  18 -
+ .../2012760-snowplowmap.a2gov.org.json        |  18 -
+ .../interventions/2012789-zoopla.co.uk.json   |  17 -
+ .../interventions/2013856-4gamer.net.json     |  15 -
+ .../data/interventions/2013906-tibi.be.json   |  15 -
+ .../interventions/2014713-javalab.org.json    |  15 -
+ .../interventions/2015723-bchydro.com.json    |  15 -
+ .../interventions/2015962-usbank.com.json     |  18 -
+ .../interventions/2016030-prodamus.ru.json    |  18 -
+ .../2018641-cloudplay.jiogames.com.json       |  15 -
+ .../2018892-museumofpragueai.com.json         |  24 -
+ .../interventions/2019231-setmore.com.json    |  17 -
+ .../2019543-showroom-live.com.json            |  15 -
+ ...Eurocontrol_Network_Operations_Portal.json |  19 -
+ .../2021019-rudder.taleez.com.json            |  21 -
+ .../interventions/2021850-aladhan.com.json    |  17 -
+ .../2023905-clw.westminster.gov.uk.json       |  15 -
+ .../2024684-gueval2.digimoolyankan.com.json   |  15 -
+ ...025249-infyspringboard.onwingspan.com.json |  18 -
+ .../interventions/2029246-discord.com.json    |  22 -
+ .../2029349-form.cellosign.co.json            |  15 -
+ 374 files changed, 7823 deletions(-)
+ delete mode 100644 browser/extensions/webcompat/about-compat/AboutCompat.sys.mjs
+ delete mode 100644 browser/extensions/webcompat/about-compat/aboutCompat.css
+ delete mode 100644 browser/extensions/webcompat/about-compat/aboutCompat.html
+ delete mode 100644 browser/extensions/webcompat/about-compat/aboutCompat.js
+ delete mode 100644 browser/extensions/webcompat/about-compat/aboutPage.js
+ delete mode 100644 browser/extensions/webcompat/about-compat/aboutPage.json
+ delete mode 100644 browser/extensions/webcompat/about-compat/aboutPageProcessScript.js
+ delete mode 100644 browser/extensions/webcompat/codegen.py
+ delete mode 100644 browser/extensions/webcompat/components.conf
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1081239-cmbchina.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1280834-bankofamerica.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1287715-littlealchemy2.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1385206-rakuten.co.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1448747-FastClick_breakage.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1457335-histography.io.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1509873-zmags.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1574522-enuri.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1574564-ceskatelevize.cz.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1575000-apply.lloydsbank.co.uk.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1579159-m.tailieu.vn.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1598198-galaxy.store.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1610026-www.mobilesuica.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1610344-directv.com.co.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1622063-wp1-ext.usps.gov.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1646791-santanderbank.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1651292-www.jp.square-enix.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1665720-lffl.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1704673-app.xiaomi.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1709653-Office_365_email_handling_prompt.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1712807-www.dealnews.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1719859-saxoinvestor.fr.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1724868-news.yahoo.co.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1728450-directv.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1729435-milkbarstore.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1741234-patient.alphalabs.ca.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1743429-Sites_with_issues_with_Firefox_versions_over_99.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1743627-renaud-bray.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1743751-slrclub.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1743754-workflow.base.vn.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1769762-tiktok.com_broken_comments.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1770962-coldwellbankerhomes.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1771200-animalplanet.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1774005-Sites_relying_on_window.InstallTrigger.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1779059-lazada.co.id.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1779908-play.google.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1784361-coldwellbankerhomes.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1793475-www.unitedwifi.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1799968-www.samsung.com_scrolling_fix.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1799980-healow.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1800880-clipchamp.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1813177-rbi.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1815733-Office_365_Outlook_locations.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1815836-All_international_Nintendo_domains.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1818818-FastClick_breakage_legacy.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1823785-elearning.dmv.ca.gov.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1830307-cnn.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1830739-Casino_sites.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1836872-docs.google.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1841730-www.korg.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1842437-YouTube_back_forward_fix.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1842767-passport.bilibili.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1845299-Google_Slides.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1847971-ebay.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1848849-theaa.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1850998-chaturbate.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1854165-Sites_relying_on_there_being_no_window.InstallTrigger.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1855014-eksiseyler.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1860417-www.samsung.com_images_fix.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1865004-digimart.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1865007-portal.circle.ms.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1873166-nsandi.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1878024-g1.globo.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1884779-memurlar.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1886293-Future_PLC_websites.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1886566-quezoncity.gov.ph.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1886616-www.six-group.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1889520-avizia.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1891016-usps.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1892073-snapchat.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1894308-dingtalk.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1895051-www.zhihu.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1895672-hackgreensdr.org_and_websdr.78dx.ru.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1895997-e.seb.lt.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1896354-my.rhinoshield.fr.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1896361-Meta_Messenger.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1896424-meet.google.com_legacy_group_calls_exploratory.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1896571-gracobaby.ca.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1897724-app.homewyse.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898638-gmbinder.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898895-eslatam.trygalaxy.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898898-app.libry.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898904-indigo.shireburn.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898909-remotasks.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898911-forms.ontariodrugbenefit.ca.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898915-locator.dhl.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898916-smartmirror.link.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898917-sekowf.wns.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898919-bmo.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898923-trade-in.vodafone.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898926-dgslms.aduacademy.in.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898929-app.sessionlinkpro.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898930-hrmis2.eghrmis.gov.my.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898931-facturador.afip.gob.ar.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898932-account.gov.il.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898934-tza.red.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898935-mysunlife.sunlife.com.hk.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898936-app.stormx.io.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898937-goodyearfiaetrc.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898938-conference.amwell.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898939-smartgpseco.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898940-my.southerncross.co.nz.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898941-events.webinar.ru.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898943-carelink.minimed.eu.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898944-copyleaks.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898946-transcrib.io.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898947-onp.cloud.waterloo.ca.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898949-my.murj.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898951-hexagame.io.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898952-digits.t-mobile.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898953-oirsa.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898960-hrm.online.comarch.pl.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898963-england.nhs.attendanywhere.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898970-watch.tonton.com.my.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898978-gts-pro.iyuno.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898983-elibrary.ferc.gov.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898988-prudential.com.hk.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898989-mymsc.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1898996-oculus.com_and_meta.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899047-enjoy.point.auone.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899049-bcbs.pinpointglobal.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899052-watch.indee.tv.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899053-www.free4talk.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899054-icorrectproof.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899055-www.yourtexasbenefits.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899057-onvue.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899059-bankmandiri.co.id.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899060-wbte.drcedirect.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899061-admissions.nid.edu.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899063-onlinestep.pgc.edu.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899066-bookcreator.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899067-game.granbluefantasy.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899072-passpoint.boingo.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899829-animeflv.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899831-zencastr.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899923-findmy.tokyo.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899929-selecionases.saude.pe.gov.br.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899930-africanews.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899932-ct-tc.apps.cic.gc.ca.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1899945-nytimes.com_Modern_Love_Questions.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902367-seller.kuajingmaihuo.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902379-adl.edu.tw.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902382-flash.puffin.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902385-bithumb.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902388-clinic.platomedical.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902389-store.91app.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902390-app.rnova.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902396-clinicaonline.co.il.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902397-e-src.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902398-cloud-login.sigmacare.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902399-recochoku.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902400-sales-crowd.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902403-musicstore.auone.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902404-pss.perodua.com.my.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902405-soffice.11st.co.kr.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902406-sp.hi.co.kr.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902407-www.sigadoc.mt.gov.br.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902408-mgr.knowbe.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902411-agent.foundi.info.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902412-esampark.wondercement.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902413-ibanka.seb.lv.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902414-e.seb.ee.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902415-kaigetsu.staysee.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902416-acionafacil.com.br.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902419-jamsune.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902450-hilokal.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902454-onvideo.kuaishou.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902457-www.vpropel.in.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902459-coupangplay.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902463-stage.metareal.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902464-workhub.transcribeme.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902474-lg.jio.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902478-La_Personnelle_and_Desjardins_General_insurance.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902496-be.bim.mx.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902497-englishtest.duolingo.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902501-ads.tiktok.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902506-mp3cut.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902507_1-riverside.com_riverside.fm.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902507_2-riverside.com_riverside.fm_studio.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902507_3-riverside.com_riverside.fm_dashboard.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902508-goto.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902520-www.keisan.nta.go.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1902527-app.gather.town.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1903480-ace7.acecombat.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1904141-mega.nz.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1904371-viewer-ebook.books.com.tw.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1904411-frankfred.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1904412-steamcommunity.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1904417-watch.sling.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1905069-one.geekie.com.br.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1905235-atracker.pro.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1905607-10play.com.au.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1905885-playlist-manager.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1906630-watch.foxtel.com.au.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1908636-xmgl.ccccltd.cn.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1911243-tsu-results.rf.gd.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1911253-qq.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1912923-class.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1913599-createEncodedStreams_shim_test-page.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1913668-workbench.researchallofus.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1913720-CitrusLab.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1913744-confetti.buzz.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1913759-playblackdesert.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1914327-media.qdnd.vn.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1914565-myassurity.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1916900-vuemotion.santacasaba.org.br.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1918604-g1.globo.com_Caca_Palavras.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1918995-calculator.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1919263-www.nbcsports.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1922498-ilgeniodellapizza.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1923656-ipmph.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1924334-neopets.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1924441-contractorinduction.colesgroup.com.au.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1925508-developer.apple.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1926501-iwebv2.thebankersbank.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1926564-app.phase.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1928605-votermaps.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1928941-oasis.decart.ai.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1930440-online.singaporepools.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1931538-buzzfeed.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1933169-next.goalplan.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1933910-www.tiktok.com_tiktokstudio.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1933929-toei-anim.co.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1934189-fdj.fr.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1934518-app.fullcodemedical.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1934567-port8.fi.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1934908-www.cbsnews.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1935598-testbook.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1936429-diadora.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1939248-rosasthai.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1939697-paypal.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1941530-climate.rutgers.edu.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1942292-beterbed.nl.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1943289-livestorm.co.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1943898-www.capital.gr.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1943987-andisearch.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1943993-arenti.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1944039-webcartop.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1944219-zoom.us.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1944518-app.powerbi.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1944727-linkedin.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1945019-order.mealkeyway.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1945438-tiktok.com_extra_scrollbars.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1945561-webex.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1946409-www.lush.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1946443-aliexpress.com_bundle_deals_pages.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1947105-pexels.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1947979-www.shazam.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1949466-lapalabradeldia.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1950053-omegleapp.me.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1950100-aylak.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1950282-f1tv.formula1.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1950807-sus.softadmin.se.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1951055-calcoastcu.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1951675-byod.airindia.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1953077-Nintendo_movie_guidebook.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1953091-slc-ut-us.avolvecloud.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1954002-advancedmd.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1954144-td.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1954427-eolno.nokas.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1954533-copaair.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1955529-kancelaria.kros.sk.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1955932-coopvoce.it.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1956165-m.youtube.com_picture-in-picture_fix.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1957887-midi.city.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1959046-angeljackets.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1959117-cesupils.lv.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1959444-m.modanisa.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1959598-signal-tech.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1960294-firstenergycorp.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1962587-virtualvisit.telushealth.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1962642-hoanghamobile.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1962644-www.coles.com.au.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1962654-go.idnow.de.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1963270-app.kosmi.io.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1964947-dotnetfiddle.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1966330-salling.dk.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1966377-nvidia.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1966585-hiskin.care.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1967694-onlyfaucet.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1968187-authface.liquid-auth.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1970810-camper-van-week-end.fr.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1972511-cmyportal.tkc.co.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1973019-mitsukoshi.mistore.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1973976-iweather.gov.vn.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1975651-comic.k-manga.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1975652-gree.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1975926-kuruma-news.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1975927-trafficnews.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1977195-wattpad.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1978572-store.renishaw.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1980129-app.simplenote.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1980382-www.fidrec.com.sg.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1980629-truepicvision.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1981995-mygeha.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1982295-hall.ssjj.cn.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1982626-store.sony.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1982880-yoshinoya-mini-web.starboss.biz.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1983538-incontrol.landrover.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1983778-daotranslate.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1984434-fxnetworkspressroom.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1986438-gamma.app.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1988133-labs-aws.popcap.com_facebook_bj2.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1989241-useinsider.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1989975-idp.infocert.it.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1992402-ehssrisk.sai360.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1993201-portal.pilot.ly.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1993452-www.lee.in.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1993453-www.dockers.in.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1993454-www.wrangler.in.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1994062-managetrips.jetblue.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1994562-MSTP+MSTG_on_window_shim_test-page.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1994704-avlguest.justice.nsw.gov.au.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1995452-polymarket.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1996137-trip.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1996823-rogers.com_and_fido.ca.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1997575-perplexity.ai.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1997883-pwa.samsungglobalgoals.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1998361-doctolib.de.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1999198-anime-bit.ru.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/1999770-configuraraparelhos.claro.com.br.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2000529-top.cafe.daum.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2000558-www.jal.co.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2000906-teams.microsoft.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2001936-larksuite.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2002012-bbs.colg.cn.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2003019-jw.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2003815-crea-tv.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2003826-tjoy.jp.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2004025-chatbot.weixin.qq.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2004610-character.ai.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2004679-paybill.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2005520-portal.adtpulse.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2006036-fbo.fubon.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2008115-pge.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2009174-otr.oregon.gov.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2009358-stgguaiba.com.br.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2009380-circuitdesremparts.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2010102-osmosis.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2010794-ipn2.paymentus.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2011819-ogcrush.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2011862-copilot.zenwork.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2011898-vanguard.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2012708-myordbok.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2012760-snowplowmap.a2gov.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2012789-zoopla.co.uk.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2013856-4gamer.net.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2013906-tibi.be.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2014713-javalab.org.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2015723-bchydro.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2015962-usbank.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2016030-prodamus.ru.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2018641-cloudplay.jiogames.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2018892-museumofpragueai.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2019231-setmore.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2019543-showroom-live.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2020285-Eurocontrol_Network_Operations_Portal.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2021019-rudder.taleez.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2021850-aladhan.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2023905-clw.westminster.gov.uk.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2024684-gueval2.digimoolyankan.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2025249-infyspringboard.onwingspan.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2029246-discord.com.json
+ delete mode 100644 browser/extensions/webcompat/data/interventions/2029349-form.cellosign.co.json
+
+diff --git a/browser/extensions/moz.build b/browser/extensions/moz.build
+index 780cf23b9c..3558fd70d3 100644
+--- a/browser/extensions/moz.build
++++ b/browser/extensions/moz.build
+@@ -5,7 +5,6 @@
+ DIRS += [
+     "formautofill",
+     "ipp-activator",
+-    "webcompat",
+     "pictureinpicture",
+     "search-detection",
+     "newtab",
+diff --git a/browser/extensions/webcompat/about-compat/AboutCompat.sys.mjs b/browser/extensions/webcompat/about-compat/AboutCompat.sys.mjs
+deleted file mode 100644
+index bedcdd668d..0000000000
+diff --git a/browser/extensions/webcompat/about-compat/aboutCompat.css b/browser/extensions/webcompat/about-compat/aboutCompat.css
+deleted file mode 100644
+index 53f792ceab..0000000000
+diff --git a/browser/extensions/webcompat/about-compat/aboutCompat.html b/browser/extensions/webcompat/about-compat/aboutCompat.html
+deleted file mode 100644
+index 461a0fb5cb..0000000000
+diff --git a/browser/extensions/webcompat/about-compat/aboutCompat.js b/browser/extensions/webcompat/about-compat/aboutCompat.js
+deleted file mode 100644
+index d3b3c107cb..0000000000
+diff --git a/browser/extensions/webcompat/about-compat/aboutPage.js b/browser/extensions/webcompat/about-compat/aboutPage.js
+deleted file mode 100644
+index 9eb25b37f5..0000000000
+diff --git a/browser/extensions/webcompat/about-compat/aboutPage.json b/browser/extensions/webcompat/about-compat/aboutPage.json
+deleted file mode 100644
+index 42e6114188..0000000000
+diff --git a/browser/extensions/webcompat/about-compat/aboutPageProcessScript.js b/browser/extensions/webcompat/about-compat/aboutPageProcessScript.js
+deleted file mode 100644
+index 2fcc0a85f1..0000000000
+diff --git a/browser/extensions/webcompat/codegen.py b/browser/extensions/webcompat/codegen.py
+deleted file mode 100644
+index b0843b2818..0000000000
+diff --git a/browser/extensions/webcompat/components.conf b/browser/extensions/webcompat/components.conf
+deleted file mode 100644
+index 22f4a8643b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1081239-cmbchina.com.json b/browser/extensions/webcompat/data/interventions/1081239-cmbchina.com.json
+deleted file mode 100644
+index 5765c8a363..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1280834-bankofamerica.com.json b/browser/extensions/webcompat/data/interventions/1280834-bankofamerica.com.json
+deleted file mode 100644
+index 289c236f0c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1287715-littlealchemy2.com.json b/browser/extensions/webcompat/data/interventions/1287715-littlealchemy2.com.json
+deleted file mode 100644
+index 97c9e7fc24..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1385206-rakuten.co.jp.json b/browser/extensions/webcompat/data/interventions/1385206-rakuten.co.jp.json
+deleted file mode 100644
+index 5dea005081..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1448747-FastClick_breakage.json b/browser/extensions/webcompat/data/interventions/1448747-FastClick_breakage.json
+deleted file mode 100644
+index 3a17cee5b0..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1457335-histography.io.json b/browser/extensions/webcompat/data/interventions/1457335-histography.io.json
+deleted file mode 100644
+index f925a7504b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1509873-zmags.com.json b/browser/extensions/webcompat/data/interventions/1509873-zmags.com.json
+deleted file mode 100644
+index 375e4e5483..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1574522-enuri.com.json b/browser/extensions/webcompat/data/interventions/1574522-enuri.com.json
+deleted file mode 100644
+index 203383446e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1574564-ceskatelevize.cz.json b/browser/extensions/webcompat/data/interventions/1574564-ceskatelevize.cz.json
+deleted file mode 100644
+index 5c0d4087a9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1575000-apply.lloydsbank.co.uk.json b/browser/extensions/webcompat/data/interventions/1575000-apply.lloydsbank.co.uk.json
+deleted file mode 100644
+index d388207be8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1579159-m.tailieu.vn.json b/browser/extensions/webcompat/data/interventions/1579159-m.tailieu.vn.json
+deleted file mode 100644
+index d82dc735ce..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1598198-galaxy.store.json b/browser/extensions/webcompat/data/interventions/1598198-galaxy.store.json
+deleted file mode 100644
+index 211590bbed..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1610026-www.mobilesuica.com.json b/browser/extensions/webcompat/data/interventions/1610026-www.mobilesuica.com.json
+deleted file mode 100644
+index 34a188ddf4..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1610344-directv.com.co.json b/browser/extensions/webcompat/data/interventions/1610344-directv.com.co.json
+deleted file mode 100644
+index 3c735ada24..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1622063-wp1-ext.usps.gov.json b/browser/extensions/webcompat/data/interventions/1622063-wp1-ext.usps.gov.json
+deleted file mode 100644
+index 14c7a4ddee..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1646791-santanderbank.com.json b/browser/extensions/webcompat/data/interventions/1646791-santanderbank.com.json
+deleted file mode 100644
+index 103b3ad5a7..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1651292-www.jp.square-enix.com.json b/browser/extensions/webcompat/data/interventions/1651292-www.jp.square-enix.com.json
+deleted file mode 100644
+index 2f8867a1e3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1665720-lffl.org.json b/browser/extensions/webcompat/data/interventions/1665720-lffl.org.json
+deleted file mode 100644
+index 4fe26ef4f6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1704673-app.xiaomi.com.json b/browser/extensions/webcompat/data/interventions/1704673-app.xiaomi.com.json
+deleted file mode 100644
+index af7039ca57..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1709653-Office_365_email_handling_prompt.json b/browser/extensions/webcompat/data/interventions/1709653-Office_365_email_handling_prompt.json
+deleted file mode 100644
+index 4ae95f2dad..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1712807-www.dealnews.com.json b/browser/extensions/webcompat/data/interventions/1712807-www.dealnews.com.json
+deleted file mode 100644
+index 2bcb3256b5..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1719859-saxoinvestor.fr.json b/browser/extensions/webcompat/data/interventions/1719859-saxoinvestor.fr.json
+deleted file mode 100644
+index 232213a3a8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1724868-news.yahoo.co.jp.json b/browser/extensions/webcompat/data/interventions/1724868-news.yahoo.co.jp.json
+deleted file mode 100644
+index 062445cf6a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1728450-directv.com.json b/browser/extensions/webcompat/data/interventions/1728450-directv.com.json
+deleted file mode 100644
+index 54a5ed60a0..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1729435-milkbarstore.com.json b/browser/extensions/webcompat/data/interventions/1729435-milkbarstore.com.json
+deleted file mode 100644
+index 48e1592fac..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1741234-patient.alphalabs.ca.json b/browser/extensions/webcompat/data/interventions/1741234-patient.alphalabs.ca.json
+deleted file mode 100644
+index 051a009230..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1743429-Sites_with_issues_with_Firefox_versions_over_99.json b/browser/extensions/webcompat/data/interventions/1743429-Sites_with_issues_with_Firefox_versions_over_99.json
+deleted file mode 100644
+index b2f890b72a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1743627-renaud-bray.com.json b/browser/extensions/webcompat/data/interventions/1743627-renaud-bray.com.json
+deleted file mode 100644
+index 83e74f0a5b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1743751-slrclub.com.json b/browser/extensions/webcompat/data/interventions/1743751-slrclub.com.json
+deleted file mode 100644
+index 5702297f90..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1743754-workflow.base.vn.json b/browser/extensions/webcompat/data/interventions/1743754-workflow.base.vn.json
+deleted file mode 100644
+index 25f4bc749f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1769762-tiktok.com_broken_comments.json b/browser/extensions/webcompat/data/interventions/1769762-tiktok.com_broken_comments.json
+deleted file mode 100644
+index e9939bf92a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1770962-coldwellbankerhomes.com.json b/browser/extensions/webcompat/data/interventions/1770962-coldwellbankerhomes.com.json
+deleted file mode 100644
+index b35beda29b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1771200-animalplanet.com.json b/browser/extensions/webcompat/data/interventions/1771200-animalplanet.com.json
+deleted file mode 100644
+index 6e71c5b141..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1774005-Sites_relying_on_window.InstallTrigger.json b/browser/extensions/webcompat/data/interventions/1774005-Sites_relying_on_window.InstallTrigger.json
+deleted file mode 100644
+index f6bf7de8ac..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1779059-lazada.co.id.json b/browser/extensions/webcompat/data/interventions/1779059-lazada.co.id.json
+deleted file mode 100644
+index 3325514ef9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1779908-play.google.com.json b/browser/extensions/webcompat/data/interventions/1779908-play.google.com.json
+deleted file mode 100644
+index 0633302ea2..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1784361-coldwellbankerhomes.com.json b/browser/extensions/webcompat/data/interventions/1784361-coldwellbankerhomes.com.json
+deleted file mode 100644
+index 66c008b14d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1793475-www.unitedwifi.com.json b/browser/extensions/webcompat/data/interventions/1793475-www.unitedwifi.com.json
+deleted file mode 100644
+index ff61237fa9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1799968-www.samsung.com_scrolling_fix.json b/browser/extensions/webcompat/data/interventions/1799968-www.samsung.com_scrolling_fix.json
+deleted file mode 100644
+index 0b99436635..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1799980-healow.com.json b/browser/extensions/webcompat/data/interventions/1799980-healow.com.json
+deleted file mode 100644
+index 9e4b99ea0b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1800880-clipchamp.com.json b/browser/extensions/webcompat/data/interventions/1800880-clipchamp.com.json
+deleted file mode 100644
+index c4d47069b6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1813177-rbi.org.json b/browser/extensions/webcompat/data/interventions/1813177-rbi.org.json
+deleted file mode 100644
+index c850b28f6b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1815733-Office_365_Outlook_locations.json b/browser/extensions/webcompat/data/interventions/1815733-Office_365_Outlook_locations.json
+deleted file mode 100644
+index a66e7c2c50..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1815836-All_international_Nintendo_domains.json b/browser/extensions/webcompat/data/interventions/1815836-All_international_Nintendo_domains.json
+deleted file mode 100644
+index fd7232a4ee..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1818818-FastClick_breakage_legacy.json b/browser/extensions/webcompat/data/interventions/1818818-FastClick_breakage_legacy.json
+deleted file mode 100644
+index 30129d4d8e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1823785-elearning.dmv.ca.gov.json b/browser/extensions/webcompat/data/interventions/1823785-elearning.dmv.ca.gov.json
+deleted file mode 100644
+index 715c07dbe2..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1830307-cnn.com.json b/browser/extensions/webcompat/data/interventions/1830307-cnn.com.json
+deleted file mode 100644
+index f0bf3eb3d5..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1830739-Casino_sites.json b/browser/extensions/webcompat/data/interventions/1830739-Casino_sites.json
+deleted file mode 100644
+index b1848df520..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1836872-docs.google.com.json b/browser/extensions/webcompat/data/interventions/1836872-docs.google.com.json
+deleted file mode 100644
+index c28b81956b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1841730-www.korg.com.json b/browser/extensions/webcompat/data/interventions/1841730-www.korg.com.json
+deleted file mode 100644
+index 0234e527b0..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1842437-YouTube_back_forward_fix.json b/browser/extensions/webcompat/data/interventions/1842437-YouTube_back_forward_fix.json
+deleted file mode 100644
+index 4b80a077af..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1842767-passport.bilibili.com.json b/browser/extensions/webcompat/data/interventions/1842767-passport.bilibili.com.json
+deleted file mode 100644
+index c0064f20f2..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1845299-Google_Slides.json b/browser/extensions/webcompat/data/interventions/1845299-Google_Slides.json
+deleted file mode 100644
+index 6be1fafad1..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1847971-ebay.com.json b/browser/extensions/webcompat/data/interventions/1847971-ebay.com.json
+deleted file mode 100644
+index 13de245a4f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1848849-theaa.com.json b/browser/extensions/webcompat/data/interventions/1848849-theaa.com.json
+deleted file mode 100644
+index d42635f28e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1850998-chaturbate.com.json b/browser/extensions/webcompat/data/interventions/1850998-chaturbate.com.json
+deleted file mode 100644
+index 344f33d87b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1854165-Sites_relying_on_there_being_no_window.InstallTrigger.json b/browser/extensions/webcompat/data/interventions/1854165-Sites_relying_on_there_being_no_window.InstallTrigger.json
+deleted file mode 100644
+index 731ac72390..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1855014-eksiseyler.com.json b/browser/extensions/webcompat/data/interventions/1855014-eksiseyler.com.json
+deleted file mode 100644
+index 1ee1d3fdcf..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1860417-www.samsung.com_images_fix.json b/browser/extensions/webcompat/data/interventions/1860417-www.samsung.com_images_fix.json
+deleted file mode 100644
+index 786dbf561c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1865004-digimart.net.json b/browser/extensions/webcompat/data/interventions/1865004-digimart.net.json
+deleted file mode 100644
+index fbc3e629a5..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1865007-portal.circle.ms.json b/browser/extensions/webcompat/data/interventions/1865007-portal.circle.ms.json
+deleted file mode 100644
+index 8bd46df684..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1873166-nsandi.com.json b/browser/extensions/webcompat/data/interventions/1873166-nsandi.com.json
+deleted file mode 100644
+index c19195d446..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1878024-g1.globo.com.json b/browser/extensions/webcompat/data/interventions/1878024-g1.globo.com.json
+deleted file mode 100644
+index d6b2d3a7ab..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1884779-memurlar.net.json b/browser/extensions/webcompat/data/interventions/1884779-memurlar.net.json
+deleted file mode 100644
+index b539d4ec5d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1886293-Future_PLC_websites.json b/browser/extensions/webcompat/data/interventions/1886293-Future_PLC_websites.json
+deleted file mode 100644
+index 933dab5b45..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1886566-quezoncity.gov.ph.json b/browser/extensions/webcompat/data/interventions/1886566-quezoncity.gov.ph.json
+deleted file mode 100644
+index 8e3b77ecdf..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1886616-www.six-group.com.json b/browser/extensions/webcompat/data/interventions/1886616-www.six-group.com.json
+deleted file mode 100644
+index 0a5fe13656..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1889520-avizia.com.json b/browser/extensions/webcompat/data/interventions/1889520-avizia.com.json
+deleted file mode 100644
+index 8daa7a78ca..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1891016-usps.com.json b/browser/extensions/webcompat/data/interventions/1891016-usps.com.json
+deleted file mode 100644
+index 1e841570bf..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1892073-snapchat.com.json b/browser/extensions/webcompat/data/interventions/1892073-snapchat.com.json
+deleted file mode 100644
+index 52974bf0c8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1894308-dingtalk.com.json b/browser/extensions/webcompat/data/interventions/1894308-dingtalk.com.json
+deleted file mode 100644
+index 5957600872..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1895051-www.zhihu.com.json b/browser/extensions/webcompat/data/interventions/1895051-www.zhihu.com.json
+deleted file mode 100644
+index ae6649bc27..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1895672-hackgreensdr.org_and_websdr.78dx.ru.json b/browser/extensions/webcompat/data/interventions/1895672-hackgreensdr.org_and_websdr.78dx.ru.json
+deleted file mode 100644
+index 9afcca201d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1895997-e.seb.lt.json b/browser/extensions/webcompat/data/interventions/1895997-e.seb.lt.json
+deleted file mode 100644
+index 6b82f453cb..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1896354-my.rhinoshield.fr.json b/browser/extensions/webcompat/data/interventions/1896354-my.rhinoshield.fr.json
+deleted file mode 100644
+index fceeb52604..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1896361-Meta_Messenger.json b/browser/extensions/webcompat/data/interventions/1896361-Meta_Messenger.json
+deleted file mode 100644
+index c6391295e2..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1896424-meet.google.com_legacy_group_calls_exploratory.json b/browser/extensions/webcompat/data/interventions/1896424-meet.google.com_legacy_group_calls_exploratory.json
+deleted file mode 100644
+index 104ec32b17..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1896571-gracobaby.ca.json b/browser/extensions/webcompat/data/interventions/1896571-gracobaby.ca.json
+deleted file mode 100644
+index ad8d8fcb2b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1897724-app.homewyse.com.json b/browser/extensions/webcompat/data/interventions/1897724-app.homewyse.com.json
+deleted file mode 100644
+index 705110b356..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898638-gmbinder.com.json b/browser/extensions/webcompat/data/interventions/1898638-gmbinder.com.json
+deleted file mode 100644
+index d79dbfbb39..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898895-eslatam.trygalaxy.com.json b/browser/extensions/webcompat/data/interventions/1898895-eslatam.trygalaxy.com.json
+deleted file mode 100644
+index 21f0550443..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898898-app.libry.jp.json b/browser/extensions/webcompat/data/interventions/1898898-app.libry.jp.json
+deleted file mode 100644
+index 05fd121056..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898904-indigo.shireburn.com.json b/browser/extensions/webcompat/data/interventions/1898904-indigo.shireburn.com.json
+deleted file mode 100644
+index 7c2e46b329..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898909-remotasks.com.json b/browser/extensions/webcompat/data/interventions/1898909-remotasks.com.json
+deleted file mode 100644
+index 8f66f1cc46..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898911-forms.ontariodrugbenefit.ca.json b/browser/extensions/webcompat/data/interventions/1898911-forms.ontariodrugbenefit.ca.json
+deleted file mode 100644
+index 9213901827..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898915-locator.dhl.com.json b/browser/extensions/webcompat/data/interventions/1898915-locator.dhl.com.json
+deleted file mode 100644
+index 2f7c1bccc4..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898916-smartmirror.link.json b/browser/extensions/webcompat/data/interventions/1898916-smartmirror.link.json
+deleted file mode 100644
+index 68b38b94bd..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898917-sekowf.wns.com.json b/browser/extensions/webcompat/data/interventions/1898917-sekowf.wns.com.json
+deleted file mode 100644
+index 3f89405dea..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898919-bmo.com.json b/browser/extensions/webcompat/data/interventions/1898919-bmo.com.json
+deleted file mode 100644
+index 6b41b41fb9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898923-trade-in.vodafone.com.json b/browser/extensions/webcompat/data/interventions/1898923-trade-in.vodafone.com.json
+deleted file mode 100644
+index 0e79e7d677..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898926-dgslms.aduacademy.in.json b/browser/extensions/webcompat/data/interventions/1898926-dgslms.aduacademy.in.json
+deleted file mode 100644
+index ba7bee4029..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898929-app.sessionlinkpro.com.json b/browser/extensions/webcompat/data/interventions/1898929-app.sessionlinkpro.com.json
+deleted file mode 100644
+index 421583836c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898930-hrmis2.eghrmis.gov.my.json b/browser/extensions/webcompat/data/interventions/1898930-hrmis2.eghrmis.gov.my.json
+deleted file mode 100644
+index 60099d8c61..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898931-facturador.afip.gob.ar.json b/browser/extensions/webcompat/data/interventions/1898931-facturador.afip.gob.ar.json
+deleted file mode 100644
+index f364239a7e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898932-account.gov.il.json b/browser/extensions/webcompat/data/interventions/1898932-account.gov.il.json
+deleted file mode 100644
+index a6ece7e8c7..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898934-tza.red.json b/browser/extensions/webcompat/data/interventions/1898934-tza.red.json
+deleted file mode 100644
+index 1708b86500..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898935-mysunlife.sunlife.com.hk.json b/browser/extensions/webcompat/data/interventions/1898935-mysunlife.sunlife.com.hk.json
+deleted file mode 100644
+index 2794d4a48b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898936-app.stormx.io.json b/browser/extensions/webcompat/data/interventions/1898936-app.stormx.io.json
+deleted file mode 100644
+index fb87212b7b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898937-goodyearfiaetrc.com.json b/browser/extensions/webcompat/data/interventions/1898937-goodyearfiaetrc.com.json
+deleted file mode 100644
+index f6a420a8d1..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898938-conference.amwell.com.json b/browser/extensions/webcompat/data/interventions/1898938-conference.amwell.com.json
+deleted file mode 100644
+index 253ef6651d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898939-smartgpseco.com.json b/browser/extensions/webcompat/data/interventions/1898939-smartgpseco.com.json
+deleted file mode 100644
+index 11b6f1355e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898940-my.southerncross.co.nz.json b/browser/extensions/webcompat/data/interventions/1898940-my.southerncross.co.nz.json
+deleted file mode 100644
+index fb7cabc372..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898941-events.webinar.ru.json b/browser/extensions/webcompat/data/interventions/1898941-events.webinar.ru.json
+deleted file mode 100644
+index 0f8381aa06..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898943-carelink.minimed.eu.json b/browser/extensions/webcompat/data/interventions/1898943-carelink.minimed.eu.json
+deleted file mode 100644
+index 72cd06cafe..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898944-copyleaks.com.json b/browser/extensions/webcompat/data/interventions/1898944-copyleaks.com.json
+deleted file mode 100644
+index f5709b9b02..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898946-transcrib.io.json b/browser/extensions/webcompat/data/interventions/1898946-transcrib.io.json
+deleted file mode 100644
+index 083e4beafa..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898947-onp.cloud.waterloo.ca.json b/browser/extensions/webcompat/data/interventions/1898947-onp.cloud.waterloo.ca.json
+deleted file mode 100644
+index 31da7cc577..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898949-my.murj.com.json b/browser/extensions/webcompat/data/interventions/1898949-my.murj.com.json
+deleted file mode 100644
+index 7e8279dd85..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898951-hexagame.io.json b/browser/extensions/webcompat/data/interventions/1898951-hexagame.io.json
+deleted file mode 100644
+index 6623043062..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898952-digits.t-mobile.com.json b/browser/extensions/webcompat/data/interventions/1898952-digits.t-mobile.com.json
+deleted file mode 100644
+index 9db506a70c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898953-oirsa.org.json b/browser/extensions/webcompat/data/interventions/1898953-oirsa.org.json
+deleted file mode 100644
+index f636b18cba..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898960-hrm.online.comarch.pl.json b/browser/extensions/webcompat/data/interventions/1898960-hrm.online.comarch.pl.json
+deleted file mode 100644
+index f4ac7f2533..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898963-england.nhs.attendanywhere.com.json b/browser/extensions/webcompat/data/interventions/1898963-england.nhs.attendanywhere.com.json
+deleted file mode 100644
+index 096e5b96a8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898970-watch.tonton.com.my.json b/browser/extensions/webcompat/data/interventions/1898970-watch.tonton.com.my.json
+deleted file mode 100644
+index 85ffeec889..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898978-gts-pro.iyuno.com.json b/browser/extensions/webcompat/data/interventions/1898978-gts-pro.iyuno.com.json
+deleted file mode 100644
+index ee23b2cef1..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898983-elibrary.ferc.gov.json b/browser/extensions/webcompat/data/interventions/1898983-elibrary.ferc.gov.json
+deleted file mode 100644
+index 8cc232d273..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898988-prudential.com.hk.json b/browser/extensions/webcompat/data/interventions/1898988-prudential.com.hk.json
+deleted file mode 100644
+index 5558367f90..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898989-mymsc.com.json b/browser/extensions/webcompat/data/interventions/1898989-mymsc.com.json
+deleted file mode 100644
+index 31e1deb360..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1898996-oculus.com_and_meta.com.json b/browser/extensions/webcompat/data/interventions/1898996-oculus.com_and_meta.com.json
+deleted file mode 100644
+index ea93c047bb..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899047-enjoy.point.auone.jp.json b/browser/extensions/webcompat/data/interventions/1899047-enjoy.point.auone.jp.json
+deleted file mode 100644
+index 3a05370e24..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899049-bcbs.pinpointglobal.com.json b/browser/extensions/webcompat/data/interventions/1899049-bcbs.pinpointglobal.com.json
+deleted file mode 100644
+index 6ccc7ee026..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899052-watch.indee.tv.json b/browser/extensions/webcompat/data/interventions/1899052-watch.indee.tv.json
+deleted file mode 100644
+index 48fefd3ad8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899053-www.free4talk.com.json b/browser/extensions/webcompat/data/interventions/1899053-www.free4talk.com.json
+deleted file mode 100644
+index c2d7f8477c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899054-icorrectproof.com.json b/browser/extensions/webcompat/data/interventions/1899054-icorrectproof.com.json
+deleted file mode 100644
+index 733d1e34a6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899055-www.yourtexasbenefits.com.json b/browser/extensions/webcompat/data/interventions/1899055-www.yourtexasbenefits.com.json
+deleted file mode 100644
+index 00a2c775ac..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899057-onvue.com.json b/browser/extensions/webcompat/data/interventions/1899057-onvue.com.json
+deleted file mode 100644
+index d14624312b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899059-bankmandiri.co.id.json b/browser/extensions/webcompat/data/interventions/1899059-bankmandiri.co.id.json
+deleted file mode 100644
+index b91f11d8b8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899060-wbte.drcedirect.com.json b/browser/extensions/webcompat/data/interventions/1899060-wbte.drcedirect.com.json
+deleted file mode 100644
+index 396cf8a3c1..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899061-admissions.nid.edu.json b/browser/extensions/webcompat/data/interventions/1899061-admissions.nid.edu.json
+deleted file mode 100644
+index 18290f01b8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899063-onlinestep.pgc.edu.json b/browser/extensions/webcompat/data/interventions/1899063-onlinestep.pgc.edu.json
+deleted file mode 100644
+index bf80e92842..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899066-bookcreator.com.json b/browser/extensions/webcompat/data/interventions/1899066-bookcreator.com.json
+deleted file mode 100644
+index a968d63634..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899067-game.granbluefantasy.jp.json b/browser/extensions/webcompat/data/interventions/1899067-game.granbluefantasy.jp.json
+deleted file mode 100644
+index d01c649db9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899072-passpoint.boingo.com.json b/browser/extensions/webcompat/data/interventions/1899072-passpoint.boingo.com.json
+deleted file mode 100644
+index cdd76509d0..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899829-animeflv.net.json b/browser/extensions/webcompat/data/interventions/1899829-animeflv.net.json
+deleted file mode 100644
+index 809def8484..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899831-zencastr.com.json b/browser/extensions/webcompat/data/interventions/1899831-zencastr.com.json
+deleted file mode 100644
+index 7007bc6c49..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899923-findmy.tokyo.json b/browser/extensions/webcompat/data/interventions/1899923-findmy.tokyo.json
+deleted file mode 100644
+index 8771bd2da1..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899929-selecionases.saude.pe.gov.br.json b/browser/extensions/webcompat/data/interventions/1899929-selecionases.saude.pe.gov.br.json
+deleted file mode 100644
+index 4c005c478e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899930-africanews.com.json b/browser/extensions/webcompat/data/interventions/1899930-africanews.com.json
+deleted file mode 100644
+index 89a67fd5fe..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899932-ct-tc.apps.cic.gc.ca.json b/browser/extensions/webcompat/data/interventions/1899932-ct-tc.apps.cic.gc.ca.json
+deleted file mode 100644
+index 7c588b2fe3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1899945-nytimes.com_Modern_Love_Questions.json b/browser/extensions/webcompat/data/interventions/1899945-nytimes.com_Modern_Love_Questions.json
+deleted file mode 100644
+index 51bdd43a6b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902367-seller.kuajingmaihuo.com.json b/browser/extensions/webcompat/data/interventions/1902367-seller.kuajingmaihuo.com.json
+deleted file mode 100644
+index d9df93c3fc..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902379-adl.edu.tw.json b/browser/extensions/webcompat/data/interventions/1902379-adl.edu.tw.json
+deleted file mode 100644
+index 1e16965911..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902382-flash.puffin.com.json b/browser/extensions/webcompat/data/interventions/1902382-flash.puffin.com.json
+deleted file mode 100644
+index d2311a1b0a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902385-bithumb.com.json b/browser/extensions/webcompat/data/interventions/1902385-bithumb.com.json
+deleted file mode 100644
+index 2ac375b41e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902388-clinic.platomedical.com.json b/browser/extensions/webcompat/data/interventions/1902388-clinic.platomedical.com.json
+deleted file mode 100644
+index 510fe4f8b1..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902389-store.91app.com.json b/browser/extensions/webcompat/data/interventions/1902389-store.91app.com.json
+deleted file mode 100644
+index bc70af8046..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902390-app.rnova.org.json b/browser/extensions/webcompat/data/interventions/1902390-app.rnova.org.json
+deleted file mode 100644
+index 9547858364..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902396-clinicaonline.co.il.json b/browser/extensions/webcompat/data/interventions/1902396-clinicaonline.co.il.json
+deleted file mode 100644
+index 7684bf413a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902397-e-src.net.json b/browser/extensions/webcompat/data/interventions/1902397-e-src.net.json
+deleted file mode 100644
+index 93115b0300..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902398-cloud-login.sigmacare.com.json b/browser/extensions/webcompat/data/interventions/1902398-cloud-login.sigmacare.com.json
+deleted file mode 100644
+index 449380c8bb..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902399-recochoku.jp.json b/browser/extensions/webcompat/data/interventions/1902399-recochoku.jp.json
+deleted file mode 100644
+index d0d4e23edd..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902400-sales-crowd.jp.json b/browser/extensions/webcompat/data/interventions/1902400-sales-crowd.jp.json
+deleted file mode 100644
+index f0f798f1a2..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902403-musicstore.auone.jp.json b/browser/extensions/webcompat/data/interventions/1902403-musicstore.auone.jp.json
+deleted file mode 100644
+index 01d6660f87..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902404-pss.perodua.com.my.json b/browser/extensions/webcompat/data/interventions/1902404-pss.perodua.com.my.json
+deleted file mode 100644
+index 964fab87e7..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902405-soffice.11st.co.kr.json b/browser/extensions/webcompat/data/interventions/1902405-soffice.11st.co.kr.json
+deleted file mode 100644
+index 0e56600725..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902406-sp.hi.co.kr.json b/browser/extensions/webcompat/data/interventions/1902406-sp.hi.co.kr.json
+deleted file mode 100644
+index 760928b31b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902407-www.sigadoc.mt.gov.br.json b/browser/extensions/webcompat/data/interventions/1902407-www.sigadoc.mt.gov.br.json
+deleted file mode 100644
+index e1147f6390..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902408-mgr.knowbe.jp.json b/browser/extensions/webcompat/data/interventions/1902408-mgr.knowbe.jp.json
+deleted file mode 100644
+index 37a5f2f84e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902411-agent.foundi.info.json b/browser/extensions/webcompat/data/interventions/1902411-agent.foundi.info.json
+deleted file mode 100644
+index f552b6345c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902412-esampark.wondercement.com.json b/browser/extensions/webcompat/data/interventions/1902412-esampark.wondercement.com.json
+deleted file mode 100644
+index 8b512f3f90..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902413-ibanka.seb.lv.json b/browser/extensions/webcompat/data/interventions/1902413-ibanka.seb.lv.json
+deleted file mode 100644
+index 0994c1944f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902414-e.seb.ee.json b/browser/extensions/webcompat/data/interventions/1902414-e.seb.ee.json
+deleted file mode 100644
+index eb2c1be57f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902415-kaigetsu.staysee.jp.json b/browser/extensions/webcompat/data/interventions/1902415-kaigetsu.staysee.jp.json
+deleted file mode 100644
+index 7ee8a69721..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902416-acionafacil.com.br.json b/browser/extensions/webcompat/data/interventions/1902416-acionafacil.com.br.json
+deleted file mode 100644
+index eab4a6c1ec..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902419-jamsune.com.json b/browser/extensions/webcompat/data/interventions/1902419-jamsune.com.json
+deleted file mode 100644
+index a8c5001822..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902450-hilokal.com.json b/browser/extensions/webcompat/data/interventions/1902450-hilokal.com.json
+deleted file mode 100644
+index 31ce69db09..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902454-onvideo.kuaishou.com.json b/browser/extensions/webcompat/data/interventions/1902454-onvideo.kuaishou.com.json
+deleted file mode 100644
+index bec0f88304..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902457-www.vpropel.in.json b/browser/extensions/webcompat/data/interventions/1902457-www.vpropel.in.json
+deleted file mode 100644
+index e3f6c2d8b8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902459-coupangplay.com.json b/browser/extensions/webcompat/data/interventions/1902459-coupangplay.com.json
+deleted file mode 100644
+index afe77855b6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902463-stage.metareal.com.json b/browser/extensions/webcompat/data/interventions/1902463-stage.metareal.com.json
+deleted file mode 100644
+index 7238a326b0..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902464-workhub.transcribeme.com.json b/browser/extensions/webcompat/data/interventions/1902464-workhub.transcribeme.com.json
+deleted file mode 100644
+index 35714503fd..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902474-lg.jio.com.json b/browser/extensions/webcompat/data/interventions/1902474-lg.jio.com.json
+deleted file mode 100644
+index 073b76c591..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902478-La_Personnelle_and_Desjardins_General_insurance.json b/browser/extensions/webcompat/data/interventions/1902478-La_Personnelle_and_Desjardins_General_insurance.json
+deleted file mode 100644
+index c790da55f5..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902496-be.bim.mx.json b/browser/extensions/webcompat/data/interventions/1902496-be.bim.mx.json
+deleted file mode 100644
+index 919f2caad6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902497-englishtest.duolingo.com.json b/browser/extensions/webcompat/data/interventions/1902497-englishtest.duolingo.com.json
+deleted file mode 100644
+index bf107e285a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902501-ads.tiktok.com.json b/browser/extensions/webcompat/data/interventions/1902501-ads.tiktok.com.json
+deleted file mode 100644
+index d47bad1c42..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902506-mp3cut.net.json b/browser/extensions/webcompat/data/interventions/1902506-mp3cut.net.json
+deleted file mode 100644
+index facb87297c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902507_1-riverside.com_riverside.fm.json b/browser/extensions/webcompat/data/interventions/1902507_1-riverside.com_riverside.fm.json
+deleted file mode 100644
+index 3741e3ceca..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902507_2-riverside.com_riverside.fm_studio.json b/browser/extensions/webcompat/data/interventions/1902507_2-riverside.com_riverside.fm_studio.json
+deleted file mode 100644
+index 67ffe80869..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902507_3-riverside.com_riverside.fm_dashboard.json b/browser/extensions/webcompat/data/interventions/1902507_3-riverside.com_riverside.fm_dashboard.json
+deleted file mode 100644
+index 25afb7e51f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902508-goto.com.json b/browser/extensions/webcompat/data/interventions/1902508-goto.com.json
+deleted file mode 100644
+index 38097c35a4..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902520-www.keisan.nta.go.jp.json b/browser/extensions/webcompat/data/interventions/1902520-www.keisan.nta.go.jp.json
+deleted file mode 100644
+index 67a76056eb..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1902527-app.gather.town.json b/browser/extensions/webcompat/data/interventions/1902527-app.gather.town.json
+deleted file mode 100644
+index 59f7e8159a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1903480-ace7.acecombat.jp.json b/browser/extensions/webcompat/data/interventions/1903480-ace7.acecombat.jp.json
+deleted file mode 100644
+index ecb6c147fc..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1904141-mega.nz.json b/browser/extensions/webcompat/data/interventions/1904141-mega.nz.json
+deleted file mode 100644
+index 5b938c87d5..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1904371-viewer-ebook.books.com.tw.json b/browser/extensions/webcompat/data/interventions/1904371-viewer-ebook.books.com.tw.json
+deleted file mode 100644
+index b8e49bf66a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1904411-frankfred.com.json b/browser/extensions/webcompat/data/interventions/1904411-frankfred.com.json
+deleted file mode 100644
+index ee2814b9b1..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1904412-steamcommunity.com.json b/browser/extensions/webcompat/data/interventions/1904412-steamcommunity.com.json
+deleted file mode 100644
+index d103e0a652..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1904417-watch.sling.com.json b/browser/extensions/webcompat/data/interventions/1904417-watch.sling.com.json
+deleted file mode 100644
+index 4b53c1a3bf..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1905069-one.geekie.com.br.json b/browser/extensions/webcompat/data/interventions/1905069-one.geekie.com.br.json
+deleted file mode 100644
+index 9ca005a98e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1905235-atracker.pro.json b/browser/extensions/webcompat/data/interventions/1905235-atracker.pro.json
+deleted file mode 100644
+index 23c7c105ad..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1905607-10play.com.au.json b/browser/extensions/webcompat/data/interventions/1905607-10play.com.au.json
+deleted file mode 100644
+index 5e0e33e020..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1905885-playlist-manager.com.json b/browser/extensions/webcompat/data/interventions/1905885-playlist-manager.com.json
+deleted file mode 100644
+index a28c820d7b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1906630-watch.foxtel.com.au.json b/browser/extensions/webcompat/data/interventions/1906630-watch.foxtel.com.au.json
+deleted file mode 100644
+index 545e08adab..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1908636-xmgl.ccccltd.cn.json b/browser/extensions/webcompat/data/interventions/1908636-xmgl.ccccltd.cn.json
+deleted file mode 100644
+index 14242bf952..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1911243-tsu-results.rf.gd.json b/browser/extensions/webcompat/data/interventions/1911243-tsu-results.rf.gd.json
+deleted file mode 100644
+index bf5064ee0f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1911253-qq.com.json b/browser/extensions/webcompat/data/interventions/1911253-qq.com.json
+deleted file mode 100644
+index d3da4ca4cc..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1912923-class.com.json b/browser/extensions/webcompat/data/interventions/1912923-class.com.json
+deleted file mode 100644
+index 299e2cfebd..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1913599-createEncodedStreams_shim_test-page.json b/browser/extensions/webcompat/data/interventions/1913599-createEncodedStreams_shim_test-page.json
+deleted file mode 100644
+index c9c486b04a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1913668-workbench.researchallofus.org.json b/browser/extensions/webcompat/data/interventions/1913668-workbench.researchallofus.org.json
+deleted file mode 100644
+index 78c0a36b9f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1913720-CitrusLab.json b/browser/extensions/webcompat/data/interventions/1913720-CitrusLab.json
+deleted file mode 100644
+index aac64f4b6d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1913744-confetti.buzz.json b/browser/extensions/webcompat/data/interventions/1913744-confetti.buzz.json
+deleted file mode 100644
+index 2bd30ca7d7..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1913759-playblackdesert.com.json b/browser/extensions/webcompat/data/interventions/1913759-playblackdesert.com.json
+deleted file mode 100644
+index 1ce556d371..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1914327-media.qdnd.vn.json b/browser/extensions/webcompat/data/interventions/1914327-media.qdnd.vn.json
+deleted file mode 100644
+index 06a88b7d25..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1914565-myassurity.com.json b/browser/extensions/webcompat/data/interventions/1914565-myassurity.com.json
+deleted file mode 100644
+index 18c1dca649..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1916900-vuemotion.santacasaba.org.br.json b/browser/extensions/webcompat/data/interventions/1916900-vuemotion.santacasaba.org.br.json
+deleted file mode 100644
+index 3ac8937fe4..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1918604-g1.globo.com_Caca_Palavras.json b/browser/extensions/webcompat/data/interventions/1918604-g1.globo.com_Caca_Palavras.json
+deleted file mode 100644
+index ef45671fa9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1918995-calculator.net.json b/browser/extensions/webcompat/data/interventions/1918995-calculator.net.json
+deleted file mode 100644
+index 2347174d35..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1919263-www.nbcsports.com.json b/browser/extensions/webcompat/data/interventions/1919263-www.nbcsports.com.json
+deleted file mode 100644
+index 5e8c211224..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1922498-ilgeniodellapizza.com.json b/browser/extensions/webcompat/data/interventions/1922498-ilgeniodellapizza.com.json
+deleted file mode 100644
+index 4adc7c0e7b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1923656-ipmph.com.json b/browser/extensions/webcompat/data/interventions/1923656-ipmph.com.json
+deleted file mode 100644
+index 6cd9674cb2..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1924334-neopets.com.json b/browser/extensions/webcompat/data/interventions/1924334-neopets.com.json
+deleted file mode 100644
+index 19024236d3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1924441-contractorinduction.colesgroup.com.au.json b/browser/extensions/webcompat/data/interventions/1924441-contractorinduction.colesgroup.com.au.json
+deleted file mode 100644
+index 0e3c2b2f02..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1925508-developer.apple.com.json b/browser/extensions/webcompat/data/interventions/1925508-developer.apple.com.json
+deleted file mode 100644
+index 447ea5251e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1926501-iwebv2.thebankersbank.com.json b/browser/extensions/webcompat/data/interventions/1926501-iwebv2.thebankersbank.com.json
+deleted file mode 100644
+index 7c5ef966ae..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1926564-app.phase.com.json b/browser/extensions/webcompat/data/interventions/1926564-app.phase.com.json
+deleted file mode 100644
+index fa3efe980a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1928605-votermaps.org.json b/browser/extensions/webcompat/data/interventions/1928605-votermaps.org.json
+deleted file mode 100644
+index 884d8cda16..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1928941-oasis.decart.ai.json b/browser/extensions/webcompat/data/interventions/1928941-oasis.decart.ai.json
+deleted file mode 100644
+index ae7645f25c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1930440-online.singaporepools.com.json b/browser/extensions/webcompat/data/interventions/1930440-online.singaporepools.com.json
+deleted file mode 100644
+index a86e811608..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1931538-buzzfeed.com.json b/browser/extensions/webcompat/data/interventions/1931538-buzzfeed.com.json
+deleted file mode 100644
+index 3f6f2243d3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1933169-next.goalplan.com.json b/browser/extensions/webcompat/data/interventions/1933169-next.goalplan.com.json
+deleted file mode 100644
+index 35260049f6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1933910-www.tiktok.com_tiktokstudio.json b/browser/extensions/webcompat/data/interventions/1933910-www.tiktok.com_tiktokstudio.json
+deleted file mode 100644
+index 6b19330f3a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1933929-toei-anim.co.jp.json b/browser/extensions/webcompat/data/interventions/1933929-toei-anim.co.jp.json
+deleted file mode 100644
+index 3ccb70868b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1934189-fdj.fr.json b/browser/extensions/webcompat/data/interventions/1934189-fdj.fr.json
+deleted file mode 100644
+index ec2821ee75..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1934518-app.fullcodemedical.com.json b/browser/extensions/webcompat/data/interventions/1934518-app.fullcodemedical.com.json
+deleted file mode 100644
+index 1aa8ee39b7..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1934567-port8.fi.json b/browser/extensions/webcompat/data/interventions/1934567-port8.fi.json
+deleted file mode 100644
+index 261887f5ae..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1934908-www.cbsnews.com.json b/browser/extensions/webcompat/data/interventions/1934908-www.cbsnews.com.json
+deleted file mode 100644
+index d21e39e8e5..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1935598-testbook.com.json b/browser/extensions/webcompat/data/interventions/1935598-testbook.com.json
+deleted file mode 100644
+index d769e2b56d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1936429-diadora.com.json b/browser/extensions/webcompat/data/interventions/1936429-diadora.com.json
+deleted file mode 100644
+index a7484b380f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1939248-rosasthai.com.json b/browser/extensions/webcompat/data/interventions/1939248-rosasthai.com.json
+deleted file mode 100644
+index 23eb7ddb0a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1939697-paypal.com.json b/browser/extensions/webcompat/data/interventions/1939697-paypal.com.json
+deleted file mode 100644
+index e534e75f1e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1941530-climate.rutgers.edu.json b/browser/extensions/webcompat/data/interventions/1941530-climate.rutgers.edu.json
+deleted file mode 100644
+index 05bc0e588a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1942292-beterbed.nl.json b/browser/extensions/webcompat/data/interventions/1942292-beterbed.nl.json
+deleted file mode 100644
+index b174a2dd65..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1943289-livestorm.co.json b/browser/extensions/webcompat/data/interventions/1943289-livestorm.co.json
+deleted file mode 100644
+index bc8a948062..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1943898-www.capital.gr.json b/browser/extensions/webcompat/data/interventions/1943898-www.capital.gr.json
+deleted file mode 100644
+index 58cdbad9bf..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1943987-andisearch.com.json b/browser/extensions/webcompat/data/interventions/1943987-andisearch.com.json
+deleted file mode 100644
+index 6eba1e37e4..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1943993-arenti.net.json b/browser/extensions/webcompat/data/interventions/1943993-arenti.net.json
+deleted file mode 100644
+index 501274e966..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1944039-webcartop.jp.json b/browser/extensions/webcompat/data/interventions/1944039-webcartop.jp.json
+deleted file mode 100644
+index 6143dbdb52..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1944219-zoom.us.json b/browser/extensions/webcompat/data/interventions/1944219-zoom.us.json
+deleted file mode 100644
+index ea85745cfe..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1944518-app.powerbi.com.json b/browser/extensions/webcompat/data/interventions/1944518-app.powerbi.com.json
+deleted file mode 100644
+index 45eb831c88..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1944727-linkedin.com.json b/browser/extensions/webcompat/data/interventions/1944727-linkedin.com.json
+deleted file mode 100644
+index 7131aaed1a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1945019-order.mealkeyway.com.json b/browser/extensions/webcompat/data/interventions/1945019-order.mealkeyway.com.json
+deleted file mode 100644
+index 83f1b6949f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1945438-tiktok.com_extra_scrollbars.json b/browser/extensions/webcompat/data/interventions/1945438-tiktok.com_extra_scrollbars.json
+deleted file mode 100644
+index ef404128f6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1945561-webex.com.json b/browser/extensions/webcompat/data/interventions/1945561-webex.com.json
+deleted file mode 100644
+index 6636c594b6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1946409-www.lush.com.json b/browser/extensions/webcompat/data/interventions/1946409-www.lush.com.json
+deleted file mode 100644
+index af428adf59..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1946443-aliexpress.com_bundle_deals_pages.json b/browser/extensions/webcompat/data/interventions/1946443-aliexpress.com_bundle_deals_pages.json
+deleted file mode 100644
+index 8cb43be340..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1947105-pexels.com.json b/browser/extensions/webcompat/data/interventions/1947105-pexels.com.json
+deleted file mode 100644
+index 487e16e1db..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1947979-www.shazam.com.json b/browser/extensions/webcompat/data/interventions/1947979-www.shazam.com.json
+deleted file mode 100644
+index aba16795bf..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1949466-lapalabradeldia.com.json b/browser/extensions/webcompat/data/interventions/1949466-lapalabradeldia.com.json
+deleted file mode 100644
+index 220b72e95e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1950053-omegleapp.me.json b/browser/extensions/webcompat/data/interventions/1950053-omegleapp.me.json
+deleted file mode 100644
+index f7f5ea70a9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1950100-aylak.com.json b/browser/extensions/webcompat/data/interventions/1950100-aylak.com.json
+deleted file mode 100644
+index 8a2b828e65..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1950282-f1tv.formula1.com.json b/browser/extensions/webcompat/data/interventions/1950282-f1tv.formula1.com.json
+deleted file mode 100644
+index 158b9560fa..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1950807-sus.softadmin.se.json b/browser/extensions/webcompat/data/interventions/1950807-sus.softadmin.se.json
+deleted file mode 100644
+index d7c5b12245..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1951055-calcoastcu.org.json b/browser/extensions/webcompat/data/interventions/1951055-calcoastcu.org.json
+deleted file mode 100644
+index 59e51d85ad..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1951675-byod.airindia.com.json b/browser/extensions/webcompat/data/interventions/1951675-byod.airindia.com.json
+deleted file mode 100644
+index 05a214b9c0..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1953077-Nintendo_movie_guidebook.json b/browser/extensions/webcompat/data/interventions/1953077-Nintendo_movie_guidebook.json
+deleted file mode 100644
+index f971214b8f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1953091-slc-ut-us.avolvecloud.com.json b/browser/extensions/webcompat/data/interventions/1953091-slc-ut-us.avolvecloud.com.json
+deleted file mode 100644
+index 419d4e93e2..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1954002-advancedmd.com.json b/browser/extensions/webcompat/data/interventions/1954002-advancedmd.com.json
+deleted file mode 100644
+index a88894f3c0..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1954144-td.com.json b/browser/extensions/webcompat/data/interventions/1954144-td.com.json
+deleted file mode 100644
+index 34048dc51d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1954427-eolno.nokas.com.json b/browser/extensions/webcompat/data/interventions/1954427-eolno.nokas.com.json
+deleted file mode 100644
+index a736c0d789..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1954533-copaair.com.json b/browser/extensions/webcompat/data/interventions/1954533-copaair.com.json
+deleted file mode 100644
+index e4f9c9c440..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1955529-kancelaria.kros.sk.json b/browser/extensions/webcompat/data/interventions/1955529-kancelaria.kros.sk.json
+deleted file mode 100644
+index 7311119c81..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1955932-coopvoce.it.json b/browser/extensions/webcompat/data/interventions/1955932-coopvoce.it.json
+deleted file mode 100644
+index 48ad001995..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1956165-m.youtube.com_picture-in-picture_fix.json b/browser/extensions/webcompat/data/interventions/1956165-m.youtube.com_picture-in-picture_fix.json
+deleted file mode 100644
+index fe20066f27..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1957887-midi.city.json b/browser/extensions/webcompat/data/interventions/1957887-midi.city.json
+deleted file mode 100644
+index efae5f0d1e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1959046-angeljackets.com.json b/browser/extensions/webcompat/data/interventions/1959046-angeljackets.com.json
+deleted file mode 100644
+index 5216bb7c30..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1959117-cesupils.lv.json b/browser/extensions/webcompat/data/interventions/1959117-cesupils.lv.json
+deleted file mode 100644
+index 67a3192239..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1959444-m.modanisa.com.json b/browser/extensions/webcompat/data/interventions/1959444-m.modanisa.com.json
+deleted file mode 100644
+index 8c5ff48e1d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1959598-signal-tech.com.json b/browser/extensions/webcompat/data/interventions/1959598-signal-tech.com.json
+deleted file mode 100644
+index d44026a9e1..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1960294-firstenergycorp.com.json b/browser/extensions/webcompat/data/interventions/1960294-firstenergycorp.com.json
+deleted file mode 100644
+index 2a5c2a2027..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1962587-virtualvisit.telushealth.com.json b/browser/extensions/webcompat/data/interventions/1962587-virtualvisit.telushealth.com.json
+deleted file mode 100644
+index a7d42a7d59..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1962642-hoanghamobile.com.json b/browser/extensions/webcompat/data/interventions/1962642-hoanghamobile.com.json
+deleted file mode 100644
+index 39b4798c93..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1962644-www.coles.com.au.json b/browser/extensions/webcompat/data/interventions/1962644-www.coles.com.au.json
+deleted file mode 100644
+index 2b5eb1b46c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1962654-go.idnow.de.json b/browser/extensions/webcompat/data/interventions/1962654-go.idnow.de.json
+deleted file mode 100644
+index 597489ce20..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1963270-app.kosmi.io.json b/browser/extensions/webcompat/data/interventions/1963270-app.kosmi.io.json
+deleted file mode 100644
+index aaeeafde0b..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1964947-dotnetfiddle.net.json b/browser/extensions/webcompat/data/interventions/1964947-dotnetfiddle.net.json
+deleted file mode 100644
+index 24d4995022..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1966330-salling.dk.json b/browser/extensions/webcompat/data/interventions/1966330-salling.dk.json
+deleted file mode 100644
+index f3ecfcd2c3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1966377-nvidia.com.json b/browser/extensions/webcompat/data/interventions/1966377-nvidia.com.json
+deleted file mode 100644
+index 9413bee26d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1966585-hiskin.care.json b/browser/extensions/webcompat/data/interventions/1966585-hiskin.care.json
+deleted file mode 100644
+index 1f17042314..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1967694-onlyfaucet.com.json b/browser/extensions/webcompat/data/interventions/1967694-onlyfaucet.com.json
+deleted file mode 100644
+index 4fb834ce52..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1968187-authface.liquid-auth.com.json b/browser/extensions/webcompat/data/interventions/1968187-authface.liquid-auth.com.json
+deleted file mode 100644
+index f7d7a95f41..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1970810-camper-van-week-end.fr.json b/browser/extensions/webcompat/data/interventions/1970810-camper-van-week-end.fr.json
+deleted file mode 100644
+index 37b7890a05..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1972511-cmyportal.tkc.co.jp.json b/browser/extensions/webcompat/data/interventions/1972511-cmyportal.tkc.co.jp.json
+deleted file mode 100644
+index 1709131a42..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1973019-mitsukoshi.mistore.jp.json b/browser/extensions/webcompat/data/interventions/1973019-mitsukoshi.mistore.jp.json
+deleted file mode 100644
+index b5d9a5148a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1973976-iweather.gov.vn.json b/browser/extensions/webcompat/data/interventions/1973976-iweather.gov.vn.json
+deleted file mode 100644
+index 52248b4149..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1975651-comic.k-manga.jp.json b/browser/extensions/webcompat/data/interventions/1975651-comic.k-manga.jp.json
+deleted file mode 100644
+index e03468cf15..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1975652-gree.jp.json b/browser/extensions/webcompat/data/interventions/1975652-gree.jp.json
+deleted file mode 100644
+index 6c9069f5be..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1975926-kuruma-news.jp.json b/browser/extensions/webcompat/data/interventions/1975926-kuruma-news.jp.json
+deleted file mode 100644
+index 5c2a044d15..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1975927-trafficnews.jp.json b/browser/extensions/webcompat/data/interventions/1975927-trafficnews.jp.json
+deleted file mode 100644
+index 265a857bbc..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1977195-wattpad.com.json b/browser/extensions/webcompat/data/interventions/1977195-wattpad.com.json
+deleted file mode 100644
+index 23409959c0..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1978572-store.renishaw.com.json b/browser/extensions/webcompat/data/interventions/1978572-store.renishaw.com.json
+deleted file mode 100644
+index f7eeab34ff..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1980129-app.simplenote.com.json b/browser/extensions/webcompat/data/interventions/1980129-app.simplenote.com.json
+deleted file mode 100644
+index 44e3b5e073..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1980382-www.fidrec.com.sg.json b/browser/extensions/webcompat/data/interventions/1980382-www.fidrec.com.sg.json
+deleted file mode 100644
+index 8d98d080f1..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1980629-truepicvision.com.json b/browser/extensions/webcompat/data/interventions/1980629-truepicvision.com.json
+deleted file mode 100644
+index d88b922689..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1981995-mygeha.com.json b/browser/extensions/webcompat/data/interventions/1981995-mygeha.com.json
+deleted file mode 100644
+index 541a459081..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1982295-hall.ssjj.cn.json b/browser/extensions/webcompat/data/interventions/1982295-hall.ssjj.cn.json
+deleted file mode 100644
+index 35ae405096..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1982626-store.sony.jp.json b/browser/extensions/webcompat/data/interventions/1982626-store.sony.jp.json
+deleted file mode 100644
+index 168edbb2b8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1982880-yoshinoya-mini-web.starboss.biz.json b/browser/extensions/webcompat/data/interventions/1982880-yoshinoya-mini-web.starboss.biz.json
+deleted file mode 100644
+index 0615e5e439..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1983538-incontrol.landrover.com.json b/browser/extensions/webcompat/data/interventions/1983538-incontrol.landrover.com.json
+deleted file mode 100644
+index d02a0b7aa7..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1983778-daotranslate.com.json b/browser/extensions/webcompat/data/interventions/1983778-daotranslate.com.json
+deleted file mode 100644
+index bad0e456c8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1984434-fxnetworkspressroom.com.json b/browser/extensions/webcompat/data/interventions/1984434-fxnetworkspressroom.com.json
+deleted file mode 100644
+index cf5dbe1578..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1986438-gamma.app.json b/browser/extensions/webcompat/data/interventions/1986438-gamma.app.json
+deleted file mode 100644
+index 5fccf31acb..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1988133-labs-aws.popcap.com_facebook_bj2.json b/browser/extensions/webcompat/data/interventions/1988133-labs-aws.popcap.com_facebook_bj2.json
+deleted file mode 100644
+index fc0e510309..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1989241-useinsider.com.json b/browser/extensions/webcompat/data/interventions/1989241-useinsider.com.json
+deleted file mode 100644
+index 9011e2f264..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1989975-idp.infocert.it.json b/browser/extensions/webcompat/data/interventions/1989975-idp.infocert.it.json
+deleted file mode 100644
+index dc640c4188..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1992402-ehssrisk.sai360.net.json b/browser/extensions/webcompat/data/interventions/1992402-ehssrisk.sai360.net.json
+deleted file mode 100644
+index da75ec7945..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1993201-portal.pilot.ly.json b/browser/extensions/webcompat/data/interventions/1993201-portal.pilot.ly.json
+deleted file mode 100644
+index eccd54e3e3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1993452-www.lee.in.json b/browser/extensions/webcompat/data/interventions/1993452-www.lee.in.json
+deleted file mode 100644
+index e775eb5edd..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1993453-www.dockers.in.json b/browser/extensions/webcompat/data/interventions/1993453-www.dockers.in.json
+deleted file mode 100644
+index 4737729808..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1993454-www.wrangler.in.json b/browser/extensions/webcompat/data/interventions/1993454-www.wrangler.in.json
+deleted file mode 100644
+index 202766e1da..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1994062-managetrips.jetblue.com.json b/browser/extensions/webcompat/data/interventions/1994062-managetrips.jetblue.com.json
+deleted file mode 100644
+index 0e5f399862..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1994562-MSTP+MSTG_on_window_shim_test-page.json b/browser/extensions/webcompat/data/interventions/1994562-MSTP+MSTG_on_window_shim_test-page.json
+deleted file mode 100644
+index 2d95196cf9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1994704-avlguest.justice.nsw.gov.au.json b/browser/extensions/webcompat/data/interventions/1994704-avlguest.justice.nsw.gov.au.json
+deleted file mode 100644
+index 18706bed2d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1995452-polymarket.com.json b/browser/extensions/webcompat/data/interventions/1995452-polymarket.com.json
+deleted file mode 100644
+index 11e67359a9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1996137-trip.com.json b/browser/extensions/webcompat/data/interventions/1996137-trip.com.json
+deleted file mode 100644
+index 177d2cec9c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1996823-rogers.com_and_fido.ca.json b/browser/extensions/webcompat/data/interventions/1996823-rogers.com_and_fido.ca.json
+deleted file mode 100644
+index ca94841fd9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1997575-perplexity.ai.json b/browser/extensions/webcompat/data/interventions/1997575-perplexity.ai.json
+deleted file mode 100644
+index 7b22a70e54..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1997883-pwa.samsungglobalgoals.com.json b/browser/extensions/webcompat/data/interventions/1997883-pwa.samsungglobalgoals.com.json
+deleted file mode 100644
+index 71494f9005..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1998361-doctolib.de.json b/browser/extensions/webcompat/data/interventions/1998361-doctolib.de.json
+deleted file mode 100644
+index 06ff255b36..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1999198-anime-bit.ru.json b/browser/extensions/webcompat/data/interventions/1999198-anime-bit.ru.json
+deleted file mode 100644
+index 015b33b639..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/1999770-configuraraparelhos.claro.com.br.json b/browser/extensions/webcompat/data/interventions/1999770-configuraraparelhos.claro.com.br.json
+deleted file mode 100644
+index 0c32108cb8..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2000529-top.cafe.daum.net.json b/browser/extensions/webcompat/data/interventions/2000529-top.cafe.daum.net.json
+deleted file mode 100644
+index a8411c3115..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2000558-www.jal.co.jp.json b/browser/extensions/webcompat/data/interventions/2000558-www.jal.co.jp.json
+deleted file mode 100644
+index ece8e78ba2..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2000906-teams.microsoft.com.json b/browser/extensions/webcompat/data/interventions/2000906-teams.microsoft.com.json
+deleted file mode 100644
+index 484c83c0a9..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2001936-larksuite.com.json b/browser/extensions/webcompat/data/interventions/2001936-larksuite.com.json
+deleted file mode 100644
+index 5e8f62ad9d..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2002012-bbs.colg.cn.json b/browser/extensions/webcompat/data/interventions/2002012-bbs.colg.cn.json
+deleted file mode 100644
+index a9dec0461c..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2003019-jw.org.json b/browser/extensions/webcompat/data/interventions/2003019-jw.org.json
+deleted file mode 100644
+index 805e9c63fe..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2003815-crea-tv.jp.json b/browser/extensions/webcompat/data/interventions/2003815-crea-tv.jp.json
+deleted file mode 100644
+index dcd10f84e7..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2003826-tjoy.jp.json b/browser/extensions/webcompat/data/interventions/2003826-tjoy.jp.json
+deleted file mode 100644
+index 515ef39923..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2004025-chatbot.weixin.qq.com.json b/browser/extensions/webcompat/data/interventions/2004025-chatbot.weixin.qq.com.json
+deleted file mode 100644
+index 36466451c6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2004610-character.ai.json b/browser/extensions/webcompat/data/interventions/2004610-character.ai.json
+deleted file mode 100644
+index 2aa8db4808..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2004679-paybill.com.json b/browser/extensions/webcompat/data/interventions/2004679-paybill.com.json
+deleted file mode 100644
+index f9fc7ed0a6..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2005520-portal.adtpulse.com.json b/browser/extensions/webcompat/data/interventions/2005520-portal.adtpulse.com.json
+deleted file mode 100644
+index 95b73e3d33..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2006036-fbo.fubon.com.json b/browser/extensions/webcompat/data/interventions/2006036-fbo.fubon.com.json
+deleted file mode 100644
+index a526fcfb9f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2008115-pge.com.json b/browser/extensions/webcompat/data/interventions/2008115-pge.com.json
+deleted file mode 100644
+index 2c5d77c12a..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2009174-otr.oregon.gov.json b/browser/extensions/webcompat/data/interventions/2009174-otr.oregon.gov.json
+deleted file mode 100644
+index 139181751f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2009358-stgguaiba.com.br.json b/browser/extensions/webcompat/data/interventions/2009358-stgguaiba.com.br.json
+deleted file mode 100644
+index be97efb0c5..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2009380-circuitdesremparts.com.json b/browser/extensions/webcompat/data/interventions/2009380-circuitdesremparts.com.json
+deleted file mode 100644
+index 6305f36f67..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2010102-osmosis.org.json b/browser/extensions/webcompat/data/interventions/2010102-osmosis.org.json
+deleted file mode 100644
+index 31044f94d3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2010794-ipn2.paymentus.com.json b/browser/extensions/webcompat/data/interventions/2010794-ipn2.paymentus.com.json
+deleted file mode 100644
+index 8b9fd944ab..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2011819-ogcrush.com.json b/browser/extensions/webcompat/data/interventions/2011819-ogcrush.com.json
+deleted file mode 100644
+index f6d52a646e..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2011862-copilot.zenwork.com.json b/browser/extensions/webcompat/data/interventions/2011862-copilot.zenwork.com.json
+deleted file mode 100644
+index 5bfb800644..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2011898-vanguard.com.json b/browser/extensions/webcompat/data/interventions/2011898-vanguard.com.json
+deleted file mode 100644
+index 82c7d6b124..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2012708-myordbok.com.json b/browser/extensions/webcompat/data/interventions/2012708-myordbok.com.json
+deleted file mode 100644
+index 54d6232c0f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2012760-snowplowmap.a2gov.org.json b/browser/extensions/webcompat/data/interventions/2012760-snowplowmap.a2gov.org.json
+deleted file mode 100644
+index 15a2735a76..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2012789-zoopla.co.uk.json b/browser/extensions/webcompat/data/interventions/2012789-zoopla.co.uk.json
+deleted file mode 100644
+index 5397e2fb17..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2013856-4gamer.net.json b/browser/extensions/webcompat/data/interventions/2013856-4gamer.net.json
+deleted file mode 100644
+index a676f345e0..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2013906-tibi.be.json b/browser/extensions/webcompat/data/interventions/2013906-tibi.be.json
+deleted file mode 100644
+index 3abf33cb80..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2014713-javalab.org.json b/browser/extensions/webcompat/data/interventions/2014713-javalab.org.json
+deleted file mode 100644
+index d7e638d692..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2015723-bchydro.com.json b/browser/extensions/webcompat/data/interventions/2015723-bchydro.com.json
+deleted file mode 100644
+index 700376d8d3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2015962-usbank.com.json b/browser/extensions/webcompat/data/interventions/2015962-usbank.com.json
+deleted file mode 100644
+index 7a332284ab..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2016030-prodamus.ru.json b/browser/extensions/webcompat/data/interventions/2016030-prodamus.ru.json
+deleted file mode 100644
+index 2a56438927..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2018641-cloudplay.jiogames.com.json b/browser/extensions/webcompat/data/interventions/2018641-cloudplay.jiogames.com.json
+deleted file mode 100644
+index e40ada95d3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2018892-museumofpragueai.com.json b/browser/extensions/webcompat/data/interventions/2018892-museumofpragueai.com.json
+deleted file mode 100644
+index 1e9e02aae5..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2019231-setmore.com.json b/browser/extensions/webcompat/data/interventions/2019231-setmore.com.json
+deleted file mode 100644
+index 4f6b95958f..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2019543-showroom-live.com.json b/browser/extensions/webcompat/data/interventions/2019543-showroom-live.com.json
+deleted file mode 100644
+index bd40ee2f87..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2020285-Eurocontrol_Network_Operations_Portal.json b/browser/extensions/webcompat/data/interventions/2020285-Eurocontrol_Network_Operations_Portal.json
+deleted file mode 100644
+index e9c2fac6c7..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2021019-rudder.taleez.com.json b/browser/extensions/webcompat/data/interventions/2021019-rudder.taleez.com.json
+deleted file mode 100644
+index 2d855cd958..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2021850-aladhan.com.json b/browser/extensions/webcompat/data/interventions/2021850-aladhan.com.json
+deleted file mode 100644
+index f6534f0e15..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2023905-clw.westminster.gov.uk.json b/browser/extensions/webcompat/data/interventions/2023905-clw.westminster.gov.uk.json
+deleted file mode 100644
+index cb564a75a7..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2024684-gueval2.digimoolyankan.com.json b/browser/extensions/webcompat/data/interventions/2024684-gueval2.digimoolyankan.com.json
+deleted file mode 100644
+index 6ef36d15da..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2025249-infyspringboard.onwingspan.com.json b/browser/extensions/webcompat/data/interventions/2025249-infyspringboard.onwingspan.com.json
+deleted file mode 100644
+index 8d457fda09..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2029246-discord.com.json b/browser/extensions/webcompat/data/interventions/2029246-discord.com.json
+deleted file mode 100644
+index 26a1cc5aa3..0000000000
+diff --git a/browser/extensions/webcompat/data/interventions/2029349-form.cellosign.co.json b/browser/extensions/webcompat/data/interventions/2029349-form.cellosign.co.json
+deleted file mode 100644
+index 9b8f780ef3..0000000000
+-- 
+2.43.0
+

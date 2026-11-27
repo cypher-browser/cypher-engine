@@ -1,0 +1,1149 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: cliffmccarthy <codeberg.git@cliffmccarthy.net>
+Date: Wed, 12 Aug 2026 14:27:59 -0500
+Subject: [PATCH] Remove more code related to inference
+
+- Removed inference-related entries from ChromeUtils.cpp,
+  ChromeUtils.webidl, E10SUtils.sys.mjs, ProcInfo.h, and RemoteType.h
+- Revised comments in these five files that have to be kept in sync so
+  that all the files list all the other files, with the correct names.
+- Removed inference documentation from process_model.rst.
+- Removed extensions.formautofill.useml preference.
+- Removed dom.ipc.processCount.inference preference.
+- Removed INFERENCE_REMOTE_TYPE.
+- Removed about:inference, mlmodel-about-inference, and
+  aboutInference.js.  Removed tests referencing "about-inference".
+- Removed about-processes-inference-process from toolkit.
+- Removed useMLInference from toolkit.
+- Removed now-unused code from FormAutofillHeuristics.sys.mjs.
+- Removed enableMLAutofill from toolkit.
+- Removed eInferenceProcess from toolkit/components/glean/ipc/FOGIPC.cpp.
+- Removed inference_process from toolkit.
+- Without this change, the build was producing a warning:
+
+W In file included from obj-x86_64-pc-linux-gnu/dom/base/Unified_cpp_dom_base1.cpp:11:
+W dom/base/ChromeUtils.cpp:1872:11: warning: enumeration value 'Inference' not handled in switch [-Wswitch]
+W  1872 |   switch (aType) {
+---
+ .../test/browser/browser_ml_heuristics.js     |    4 -
+ dom/base/ChromeUtils.cpp                      |    2 +-
+ dom/chrome-webidl/ChromeUtils.webidl          |    3 +-
+ dom/docs/ipc/process_model.rst                |   11 -
+ dom/fetch/FetchParent.cpp                     |    5 -
+ .../FileSystemBackgroundRequestHandler.cpp    |    3 -
+ dom/ipc/RemoteType.h                          |    3 +-
+ dom/security/nsContentSecurityUtils.cpp       |    1 -
+ ipc/glue/BackgroundParentImpl.cpp             |    5 -
+ modules/libpref/init/all.js                   |    6 -
+ testing/profiles/base/user.js                 |    4 -
+ .../aboutinference/content/aboutInference.js  | 1381 -----------------
+ .../aboutprocesses/content/aboutProcesses.js  |    3 -
+ .../formautofill/FormAutofillChild.sys.mjs    |   24 +-
+ .../shared/FormAutofillHeuristics.sys.mjs     |  104 +-
+ .../shared/FormAutofillUtils.sys.mjs          |   13 -
+ .../glean/bindings/private/Labeled.cpp        |    2 -
+ toolkit/components/glean/ipc/FOGIPC.cpp       |   12 -
+ toolkit/components/processtools/ProcInfo.h    |    3 +-
+ toolkit/components/processtools/metrics.yaml  |    3 -
+ .../en-US/toolkit/about/aboutAddons.ftl       |    1 -
+ .../en-US/toolkit/about/aboutProcesses.ftl    |    1 -
+ toolkit/modules/E10SUtils.sys.mjs             |    2 +-
+ .../browser/browser_html_mlmodel_addons.js    |  480 ------
+ tools/@types/generated/lib.gecko.dom.d.ts     |    2 +-
+ tools/@types/generated/lib.gecko.glean.d.ts   |   10 +-
+ 26 files changed, 22 insertions(+), 2066 deletions(-)
+ delete mode 100644 toolkit/components/aboutinference/content/aboutInference.js
+
+diff --git a/browser/extensions/formautofill/test/browser/browser_ml_heuristics.js b/browser/extensions/formautofill/test/browser/browser_ml_heuristics.js
+index 506a4d4d16..07418778a8 100644
+--- a/browser/extensions/formautofill/test/browser/browser_ml_heuristics.js
++++ b/browser/extensions/formautofill/test/browser/browser_ml_heuristics.js
+@@ -45,10 +45,6 @@ add_setup(async function () {
+   registerCleanupFunction(() => {
+     detectFieldsStub.restore();
+   });
+-
+-  await SpecialPowers.pushPrefEnv({
+-    set: [["extensions.formautofill.useml", true]],
+-  });
+ });
+ 
+ add_heuristic_tests([
+diff --git a/dom/base/ChromeUtils.cpp b/dom/base/ChromeUtils.cpp
+index 38b1cf4133..b9b037cd11 100644
+--- a/dom/base/ChromeUtils.cpp
++++ b/dom/base/ChromeUtils.cpp
+@@ -1870,7 +1870,7 @@ static WebIDLProcType ProcTypeToWebIDL(mozilla::ProcType aType) {
+       "In order for this static cast to be okay, "
+       "WebIDLProcType must match ProcType exactly");
+ 
+-  // These must match the similar ones in E10SUtils.sys.mjs, RemoteTypes.h,
++  // These must match the similar ones in E10SUtils.sys.mjs, RemoteType.h,
+   // ProcInfo.h and ChromeUtils.webidl
+   switch (aType) {
+     PROCTYPE_TO_WEBIDL_CASE(Web, Web);
+diff --git a/dom/chrome-webidl/ChromeUtils.webidl b/dom/chrome-webidl/ChromeUtils.webidl
+index b7824d3d33..f4f61d55ec 100644
+--- a/dom/chrome-webidl/ChromeUtils.webidl
++++ b/dom/chrome-webidl/ChromeUtils.webidl
+@@ -1001,7 +1001,7 @@ partial namespace ChromeUtils {
+ 
+ /*
+  * This type is a WebIDL representation of mozilla::ProcType.
+- * These must match the similar ones in E10SUtils.sys.mjs, RemoteTypes.h,
++ * These must match the similar ones in E10SUtils.sys.mjs, RemoteType.h,
+  * ProcInfo.h and ChromeUtils.cpp
+  */
+ enum WebIDLProcType {
+@@ -1020,7 +1020,6 @@ enum WebIDLProcType {
+  "vr",
+  "rdd",
+  "socket",
+- "inference",
+ #ifdef MOZ_ENABLE_FORKSERVER
+  "forkServer",
+ #endif
+diff --git a/dom/docs/ipc/process_model.rst b/dom/docs/ipc/process_model.rst
+index b69a1c7d37..d20ca1dc29 100644
+--- a/dom/docs/ipc/process_model.rst
++++ b/dom/docs/ipc/process_model.rst
+@@ -181,17 +181,6 @@ Shared Web Content
+ The shared web content process is used to host content which is not isolated into one of the other web content process types. This includes almost all web content with Fission disabled, and web content which cannot be attributed to a specific origin with Fission enabled, such as user-initiated ``data:`` URI loads.
+ 
+ 
+-Inference Content
+-"""""""""""""""""
+-
+-:remoteType: ``inference``
+-:default count: 1 (``dom.ipc.processCount.inference``)
+-
+-The inference content process is used to isolate inference runtimes, currently ONNX runtime and Bergamot. This process hosts chrome workers that are running WASM runtimes along with some Javascript to perform inference tasks like translation or image-to-text.
+-
+-The models can allocate large amounts of memory, which can cause the process to be killed by the OS in memory-constrained environments like Android. This separation ensures other important processes like content processes are not killed.
+-
+-
+ Isolated Web Content
+ """"""""""""""""""""
+ 
+diff --git a/dom/fetch/FetchParent.cpp b/dom/fetch/FetchParent.cpp
+index 69e1a4dfea..5ebd545048 100644
+--- a/dom/fetch/FetchParent.cpp
++++ b/dom/fetch/FetchParent.cpp
+@@ -111,12 +111,7 @@ IPCResult FetchParent::RecvFetchOp(FetchOpArgs&& aArgs) {
+       BackgroundParent::GetContentParentHandle(Manager());
+   if (contentHandle &&
+       StaticPrefs::dom_fetch_validatePrincipalForRemoteType()) {
+-    // The inference process uses ChromeWorkers which have a system principal,
+-    // so system principals must be allowed there.
+     EnumSet<ValidatePrincipalOptions> options;
+-    if (contentHandle->GetRemoteType() == INFERENCE_REMOTE_TYPE) {
+-      options += ValidatePrincipalOptions::AllowSystemIfLoaded;
+-    }
+     if (!contentHandle->ValidatePrincipal(principal, options)) {
+       return IPC_FAIL(this,
+                       "RecvFetchOp principal not allowed for remote type");
+diff --git a/dom/fs/child/FileSystemBackgroundRequestHandler.cpp b/dom/fs/child/FileSystemBackgroundRequestHandler.cpp
+index baa8e5436a..cf2ff76318 100644
+--- a/dom/fs/child/FileSystemBackgroundRequestHandler.cpp
++++ b/dom/fs/child/FileSystemBackgroundRequestHandler.cpp
+@@ -80,9 +80,6 @@ FileSystemBackgroundRequestHandler::CreateFileSystemManagerChild(
+ 
+   // Throw if this process wouldn't be allowed to access storage.
+   EnumSet<ValidatePrincipalOptions> options;
+-  if (CurrentRemoteType() == INFERENCE_REMOTE_TYPE) {
+-    options += ValidatePrincipalOptions::AllowSystemIfLoaded;
+-  }
+   if (!BackgroundChild::ValidatePrincipalInfo(aPrincipalInfo, options)) {
+     MOZ_ASSERT_UNREACHABLE(
+         "ValidatePrincipalInfo failure in CreateFileSystemManagerChild");
+diff --git a/dom/ipc/RemoteType.h b/dom/ipc/RemoteType.h
+index 673135d1f5..a4316b0bc3 100644
+--- a/dom/ipc/RemoteType.h
++++ b/dom/ipc/RemoteType.h
+@@ -8,7 +8,7 @@
+ #include "nsReadableUtils.h"
+ #include "nsString.h"
+ 
+-// These must match the similar ones in E10SUtils.sys.mjs and ProcInfo.h and
++// These must match the similar ones in E10SUtils.sys.mjs and ProcInfo.h ChromeUtils.cpp, and
+ // ChromeUtils.webidl Process names as reported by about:memory are defined in
+ // ContentChild:RecvRemoteType.  Add your value there too or it will be called
+ // "Web Content".
+@@ -18,7 +18,6 @@
+ #define EXTENSION_REMOTE_TYPE "extension"_ns
+ #define PRIVILEGEDABOUT_REMOTE_TYPE "privilegedabout"_ns
+ #define PRIVILEGEDMOZILLA_REMOTE_TYPE "privilegedmozilla"_ns
+-#define INFERENCE_REMOTE_TYPE "inference"_ns
+ 
+ #define DEFAULT_REMOTE_TYPE WEB_REMOTE_TYPE
+ 
+diff --git a/dom/security/nsContentSecurityUtils.cpp b/dom/security/nsContentSecurityUtils.cpp
+index 7b22b0bf14..a077686a97 100644
+--- a/dom/security/nsContentSecurityUtils.cpp
++++ b/dom/security/nsContentSecurityUtils.cpp
+@@ -1342,7 +1342,6 @@ static nsLiteralCString sImgSrcDataBlobAllowList[] = {
+     "about:editprofile"_ns,
+     "about:firefoxview"_ns,
+     "about:home"_ns,
+-    "about:inference"_ns,
+     "about:logins"_ns,
+     "about:newprofile"_ns,
+     "about:newtab"_ns,
+diff --git a/ipc/glue/BackgroundParentImpl.cpp b/ipc/glue/BackgroundParentImpl.cpp
+index 9b66859d9c..a79743bd76 100644
+--- a/ipc/glue/BackgroundParentImpl.cpp
++++ b/ipc/glue/BackgroundParentImpl.cpp
+@@ -484,12 +484,7 @@ mozilla::ipc::IPCResult BackgroundParentImpl::RecvCreateFileSystemManagerParent(
+   AssertIsInMainProcess();
+   AssertIsOnBackgroundThread();
+ 
+-  // The inference process uses ChromeWorkers which have a system principal,
+-  // so system principals must be allowed there.
+   EnumSet<dom::ValidatePrincipalOptions> options;
+-  if (BackgroundParent::GetRemoteType(this) == INFERENCE_REMOTE_TYPE) {
+-    options += dom::ValidatePrincipalOptions::AllowSystemIfLoaded;
+-  }
+   if (!BackgroundParent::ValidatePrincipalInfo(this, aPrincipalInfo, options)) {
+     aResolver(NS_ERROR_FAILURE);
+     return IPC_OK();
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+index 3e51a0faaf..37011adaad 100644
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -1889,9 +1889,6 @@ pref("dom.ipc.processCount.webIsolated", 1);
+ pref("dom.ipc.processCount.webIsolated", 4);
+ #endif
+ 
+-// For now we allow a single inference process
+-pref("dom.ipc.processCount.inference", 1);
+-
+ // Keep a single privileged about process alive for performance reasons.
+ // e.g. we do not want to throw content processes out every time we navigate
+ // away from about:newtab.
+@@ -3967,11 +3964,8 @@ pref("extensions.formautofill.available", "detect");
+ 
+ #if defined(NIGHTLY_BUILD) && !defined(ANDROID)
+ pref("extensions.formautofill.addresses.supported", "on");
+-// Use ML for address form field detection.
+-pref("extensions.formautofill.useml", true);
+ #else
+ pref("extensions.formautofill.addresses.supported", "detect");
+-pref("extensions.formautofill.useml", false);
+ #endif
+ pref("extensions.formautofill.addresses.enabled", true);
+ pref("extensions.formautofill.addresses.capture.enabled", true);
+diff --git a/testing/profiles/base/user.js b/testing/profiles/base/user.js
+index eb09e84d30..ac36a52821 100644
+--- a/testing/profiles/base/user.js
++++ b/testing/profiles/base/user.js
+@@ -22,7 +22,3 @@ user_pref("app.update.disabledForTesting", true);
+ // Browser restarts can cause the session restore suggestion to be shown when reusing a
+ // profile across a set of tests. Avoid showing this infobar by default.
+ user_pref("browser.startup.couldRestoreSession.count", -1);
+-
+-// This is used to disable address autofill telemetry since we cannot download
+-// the model within tests.
+-user_pref("extensions.formautofill.useml", false);
+diff --git a/toolkit/components/aboutinference/content/aboutInference.js b/toolkit/components/aboutinference/content/aboutInference.js
+deleted file mode 100644
+index b8fae83dd0..0000000000
+diff --git a/toolkit/components/aboutprocesses/content/aboutProcesses.js b/toolkit/components/aboutprocesses/content/aboutProcesses.js
+index a008a22f15..e28d03cd80 100644
+--- a/toolkit/components/aboutprocesses/content/aboutProcesses.js
++++ b/toolkit/components/aboutprocesses/content/aboutProcesses.js
+@@ -533,9 +533,6 @@ var View = {
+       case "utility":
+         fluentName = "about-processes-utility-process";
+         break;
+-      case "inference":
+-        fluentName = "about-processes-inference-process";
+-        break;
+       // The following are probably not going to show up for users
+       // but let's handle the case anyway to avoid heisenoranges
+       // during tests in case of a leftover process from a previous
+diff --git a/toolkit/components/formautofill/FormAutofillChild.sys.mjs b/toolkit/components/formautofill/FormAutofillChild.sys.mjs
+index d46004cb28..c3b956cdd1 100644
+--- a/toolkit/components/formautofill/FormAutofillChild.sys.mjs
++++ b/toolkit/components/formautofill/FormAutofillChild.sys.mjs
+@@ -285,19 +285,17 @@ export class FormAutofillChild extends JSWindowActorChild {
+         handler.form
+       );
+ 
+-      if (!lazy.FormAutofillUtils.useMLInference) {
+-        // If none of the detected fields are credit card or address fields,
+-        // there's no need to notify the parent because nothing will change.
+-        if (
+-          !detectedFields.some(
+-            fd =>
+-              lazy.FormAutofillUtils.isCreditCardField(fd.fieldName) ||
+-              lazy.FormAutofillUtils.isAddressField(fd.fieldName)
+-          )
+-        ) {
+-          handler.setIdentifiedFieldDetails(detectedFields);
+-          return null;
+-        }
++      // If none of the detected fields are credit card or address fields,
++      // there's no need to notify the parent because nothing will change.
++      if (
++        !detectedFields.some(
++          fd =>
++            lazy.FormAutofillUtils.isCreditCardField(fd.fieldName) ||
++            lazy.FormAutofillUtils.isAddressField(fd.fieldName)
++        )
++      ) {
++        handler.setIdentifiedFieldDetails(detectedFields);
++        return null;
+       }
+ 
+       return new Promise(resolve => {
+diff --git a/toolkit/components/formautofill/shared/FormAutofillHeuristics.sys.mjs b/toolkit/components/formautofill/shared/FormAutofillHeuristics.sys.mjs
+index a240c03fd5..bfcd8a1858 100644
+--- a/toolkit/components/formautofill/shared/FormAutofillHeuristics.sys.mjs
++++ b/toolkit/components/formautofill/shared/FormAutofillHeuristics.sys.mjs
+@@ -28,12 +28,6 @@ const MULTI_N_FIELD_NAMES = {
+ const CC_TYPE = 1;
+ const ADDR_TYPE = 2;
+ 
+-// Regular expression to match a word of text.
+-const WORD_RE = /\s*([\p{L}\p{N}]+)/u;
+-
+-const ADJACENT_BEFORE_PREFIX = "bb";
+-const ADJACENT_AFTER_PREFIX = "aa";
+-
+ /**
+  * Returns the autocomplete information of fields according to heuristics.
+  */
+@@ -860,96 +854,6 @@ export const FormAutofillHeuristics = {
+     }
+   },
+ 
+-  //
+-  // Functions related to ML inference
+-  //
+-
+-  tokenizeWords(text, words) {
+-    if (!text) {
+-      return;
+-    }
+-
+-    text = text.toLowerCase().replace(/\s+/g, " ");
+-
+-    let match = text.match(WORD_RE);
+-    if (!match) {
+-      return;
+-    }
+-
+-    while (match) {
+-      let word = match[1];
+-      // Ignore short words
+-      if (word.length >= 3) {
+-        words.push(word);
+-      }
+-
+-      text = text.substring(match.index + match[0].length);
+-      match = text.match(WORD_RE);
+-    }
+-  },
+-
+-  splitMixedCase(text) {
+-    // For ids and names, we try to split mixed case words
+-    // (such as addressLine) into two separate words.
+-    return text.replaceAll(/([\p{Lower}\p{N}]*)(\p{Upper}*)/gu, "$1 $2");
+-  },
+-
+-  tokenizeAttributes(element, words) {
+-    //    stringText.add(element.autocompleteInfo.fieldName, prefix);
+-    this.tokenizeWords(this.splitMixedCase(element.id), words);
+-    this.tokenizeWords(this.splitMixedCase(element.name), words);
+-    this.tokenizeWords(element.placeholder, words);
+-
+-    const labels = this._getElementLabelStrings(element);
+-    for (const label of labels) {
+-      this.tokenizeWords(label, words);
+-    }
+-
+-    let elementType = element.type;
+-    if (elementType != "text") {
+-      this.tokenizeWords("**" + elementType, words);
+-    }
+-  },
+-
+-  tokenizeElements(elements) {
+-    if (!lazy.FormAutofillUtils.useMLInference) {
+-      return null;
+-    }
+-
+-    let elementDataList = [];
+-    for (let element of elements) {
+-      let words = [];
+-      this.tokenizeAttributes(element, words);
+-
+-      elementDataList.push({ element, words });
+-    }
+-
+-    let resultsMap = new Map();
+-
+-    // The tokens are made up of the list of words in the text
+-    // and the prefixed tokens for the previous and next elements.
+-    for (let e = 0; e < elementDataList.length; e++) {
+-      let words = elementDataList[e].words.copyWithin();
+-
+-      if (e > 0) {
+-        words = words.concat(
+-          elementDataList[e - 1].words.map(
+-            text => ADJACENT_BEFORE_PREFIX + text
+-          )
+-        );
+-      }
+-      if (e < elementDataList.length - 1) {
+-        words = words.concat(
+-          elementDataList[e + 1].words.map(text => ADJACENT_AFTER_PREFIX + text)
+-        );
+-      }
+-
+-      resultsMap.set(elementDataList[e].element, words.join(" "));
+-    }
+-
+-    return resultsMap;
+-  },
+-
+   /**
+    * This function should provide all field details of a form which are placed
+    * in the belonging section. The details contain the autocomplete info
+@@ -967,12 +871,6 @@ export const FormAutofillHeuristics = {
+       lazy.FormAutofillUtils.isCreditCardOrAddressFieldType(element)
+     );
+ 
+-    // Because we include information about the adjacent fields, it is
+-    // easier to  perform all of the tokenization at once and insert the
+-    // results into a map first, keyed by element. The tokens can then be
+-    // retrieved later within inferFieldInfo.
+-    let mlTokensMap = this.tokenizeElements(elements);
+-
+     const fieldDetails = [];
+     for (let idx = 0; idx < elements.length; idx++) {
+       const element = elements[idx];
+@@ -994,7 +892,7 @@ export const FormAutofillHeuristics = {
+       const [fieldName, inferInfo, mlData] = this.inferFieldInfo(
+         element,
+         elements,
+-        mlTokensMap
++        null
+       );
+ 
+       const attributes = this.parseAdditionalAttributes(element, fieldName);
+diff --git a/toolkit/components/formautofill/shared/FormAutofillUtils.sys.mjs b/toolkit/components/formautofill/shared/FormAutofillUtils.sys.mjs
+index e2ad1bb6ed..f038b7850f 100644
+--- a/toolkit/components/formautofill/shared/FormAutofillUtils.sys.mjs
++++ b/toolkit/components/formautofill/shared/FormAutofillUtils.sys.mjs
+@@ -229,12 +229,6 @@ FormAutofillUtils = {
+     return Array.from(element.querySelectorAll(types.join(",")));
+   },
+ 
+-  get useMLInference() {
+-    return (
+-      AppConstants.platform !== "android" && FormAutofillUtils.enableMLAutofill
+-    );
+-  },
+-
+   /**
+    * Get whether the OSAuth is enabled or not.
+    *
+@@ -1558,10 +1552,3 @@ XPCOMUtils.defineLazyPreferenceGetter(
+   "extensions.formautofill.test.ignoreVisibilityCheck",
+   false
+ );
+-
+-XPCOMUtils.defineLazyPreferenceGetter(
+-  FormAutofillUtils,
+-  "enableMLAutofill",
+-  "extensions.formautofill.useml",
+-  false
+-);
+diff --git a/toolkit/components/glean/bindings/private/Labeled.cpp b/toolkit/components/glean/bindings/private/Labeled.cpp
+index 15a73a6ca2..fd20be75b0 100644
+--- a/toolkit/components/glean/bindings/private/Labeled.cpp
++++ b/toolkit/components/glean/bindings/private/Labeled.cpp
+@@ -187,8 +187,6 @@ nsCString GetProcessTypeForTelemetry() {
+       const nsACString& remoteType = cc->GetRemoteType();
+       if (remoteType == EXTENSION_REMOTE_TYPE) {
+         processType.AssignLiteral("extension");
+-      } else if (remoteType == INFERENCE_REMOTE_TYPE) {
+-        processType.AssignLiteral("inference");
+       }
+       // Otherwise keep "tab" for regular content processes
+     }
+diff --git a/toolkit/components/glean/ipc/FOGIPC.cpp b/toolkit/components/glean/ipc/FOGIPC.cpp
+index e9e85bd7e7..8acca537fb 100644
+--- a/toolkit/components/glean/ipc/FOGIPC.cpp
++++ b/toolkit/components/glean/ipc/FOGIPC.cpp
+@@ -118,7 +118,6 @@ enum ProcessType {
+   eContentForeground,
+   eContentBackground,
+   eGpuProcess,
+-  eInferenceProcess,
+   eUnknown,
+ };
+ 
+@@ -192,10 +191,6 @@ void RecordThreadCpuUse(const nsACString& aThreadName, uint64_t aCpuTimeMs,
+         power_cpu_ms_per_thread::gpu_process.Get(threadName)
+             .Add(int32_t(aCpuTimeMs));
+         break;
+-      case eInferenceProcess:
+-        power_cpu_ms_per_thread::inference_process.Get(threadName)
+-            .Add(int32_t(aCpuTimeMs));
+-        break;
+       case eUnknown:
+         // Nothing to do.
+         break;
+@@ -225,10 +220,6 @@ void RecordThreadCpuUse(const nsACString& aThreadName, uint64_t aCpuTimeMs,
+         power_wakeups_per_thread::gpu_process.Get(threadName)
+             .Add(int32_t(aWakeCount));
+         break;
+-      case eInferenceProcess:
+-        power_wakeups_per_thread::inference_process.Get(threadName)
+-            .Add(int32_t(aWakeCount));
+-        break;
+       case eUnknown:
+         // Nothing to do.
+         break;
+@@ -361,9 +352,6 @@ void RecordPowerMetrics() {
+             MOZ_ASSERT_UNREACHABLE("Unsuppored process type for cpu time");
+             break;
+         }
+-      } else if (type == INFERENCE_REMOTE_TYPE) {
+-        type.AssignLiteral("inference");
+-        gThisProcessType = ProcessType::eInferenceProcess;
+       }
+       GetTrackerType(trackerType);
+     } else {
+diff --git a/toolkit/components/processtools/ProcInfo.h b/toolkit/components/processtools/ProcInfo.h
+index efd7667e0f..2b3c36c56f 100644
+--- a/toolkit/components/processtools/ProcInfo.h
++++ b/toolkit/components/processtools/ProcInfo.h
+@@ -46,7 +46,7 @@ nsresult GetGpuTimeSinceProcessStartInMs(uint64_t* aResult);
+ // WebIDLProcType, ChromeUtils::RequestProcInfo and ProcTypeToWebIDL to
+ // mirror the changes.
+ enum class ProcType {
+-  // These must match the ones in RemoteType.h, and E10SUtils.sys.mjs
++  // These must match the ones in RemoteType.h, ChromeUtils.webidl, ChromeUtils.cpp, and E10SUtils.sys.mjs
+   Web,
+   WebIsolated,
+   File,
+@@ -55,7 +55,6 @@ enum class ProcType {
+   PrivilegedMozilla,
+   WebCOOPCOEP,
+   WebServiceWorker,
+-  Inference,
+ // the rest matches GeckoProcessTypes.h
+ #define GECKO_PROCESS_TYPE(enum_value, enum_name, string_name, proc_typename, \
+                            process_bin_type, procinfo_typename,               \
+diff --git a/toolkit/components/processtools/metrics.yaml b/toolkit/components/processtools/metrics.yaml
+index 307c6db3a8..3baeb94e5a 100644
+--- a/toolkit/components/processtools/metrics.yaml
++++ b/toolkit/components/processtools/metrics.yaml
+@@ -57,7 +57,6 @@ power:
+       - gpu
+       - gmplugin
+       - utility
+-      - inference
+     telemetry_mirror: POWER_CPU_TIME_PER_PROCESS_TYPE_MS
+ 
+   cpu_time_per_tracker_type_ms:
+@@ -320,7 +319,6 @@ power.wakeups_per_thread:
+   content_foreground: *per_thread_wakeups
+   content_background: *per_thread_wakeups
+   gpu_process: *per_thread_wakeups
+-  inference_process: *per_thread_wakeups
+ 
+ power.cpu_ms_per_thread:
+   parent_active: &per_thread_cpu_ms
+@@ -344,7 +342,6 @@ power.cpu_ms_per_thread:
+   content_foreground: *per_thread_cpu_ms
+   content_background: *per_thread_cpu_ms
+   gpu_process: *per_thread_cpu_ms
+-  inference_process: *per_thread_cpu_ms
+ 
+ power.battery:
+   percentage_when_user_active:
+diff --git a/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl b/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl
+index acd6e92b39..537b6cc151 100644
+--- a/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl
++++ b/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl
+@@ -624,7 +624,6 @@ mlmodel-extension-label = Used by the extension { $extensionName }
+ 
+ ## Mapping Engine IDs from AI models to how that feature represented by the engine Id is described in the used by section in local model management
+ 
+-mlmodel-about-inference = { -brand-short-name } uses this on about:inference
+ mlmodel-link-preview = { -brand-short-name } uses this to generate key points when you preview links
+ mlmodel-pdfjs = { -brand-short-name } uses this to create alt text for images you add to PDFs
+ mlmodel-smart-tab-topic-engine = { -brand-short-name } uses this to suggest names for your tab groups
+diff --git a/toolkit/locales/en-US/toolkit/about/aboutProcesses.ftl b/toolkit/locales/en-US/toolkit/about/aboutProcesses.ftl
+index a7a94c9a11..caca735e58 100644
+--- a/toolkit/locales/en-US/toolkit/about/aboutProcesses.ftl
++++ b/toolkit/locales/en-US/toolkit/about/aboutProcesses.ftl
+@@ -53,7 +53,6 @@ about-processes-socket-process = Network ({ $pid })
+ about-processes-fork-server-process = Fork Server ({ $pid })
+ about-processes-preallocated-process = Preallocated ({ $pid })
+ about-processes-utility-process = Utility ({ $pid })
+-about-processes-inference-process = Inference ({ $pid })
+ 
+ # Unknown process names
+ # Variables:
+diff --git a/toolkit/modules/E10SUtils.sys.mjs b/toolkit/modules/E10SUtils.sys.mjs
+index 08ee146f3a..c8ad754a55 100644
+--- a/toolkit/modules/E10SUtils.sys.mjs
++++ b/toolkit/modules/E10SUtils.sys.mjs
+@@ -21,7 +21,7 @@ XPCOMUtils.defineLazyServiceGetter(
+ 
+ const NOT_REMOTE = null;
+ 
+-// These must match the similar ones in RemoteTypes.h, ProcInfo.h, ChromeUtils.webidl and ChromeUtils.cpp
++// These must match the similar ones in RemoteType.h, ProcInfo.h, ChromeUtils.webidl and ChromeUtils.cpp
+ const WEB_REMOTE_TYPE = "web";
+ const FISSION_WEB_REMOTE_TYPE = "webIsolated";
+ const WEB_REMOTE_COOP_COEP_TYPE_PREFIX = "webCOOP+COEP=";
+diff --git a/toolkit/mozapps/extensions/test/browser/browser_html_mlmodel_addons.js b/toolkit/mozapps/extensions/test/browser/browser_html_mlmodel_addons.js
+index 6c1e02143d..78a4ee4f69 100644
+--- a/toolkit/mozapps/extensions/test/browser/browser_html_mlmodel_addons.js
++++ b/toolkit/mozapps/extensions/test/browser/browser_html_mlmodel_addons.js
+@@ -150,483 +150,3 @@ add_task(async function testModelHubProvider() {
+ 
+   await closeView(win);
+ });
+-
+-/**
+- * Test model hub card in the list view.
+- */
+-add_task(async function testModelHubCard() {
+-  const expectedTelemetryCount = 1;
+-  Services.fog.testResetFOG();
+-  const extWithIcon = await getTestExtension({
+-    id: "addon-with-icon@test-extension",
+-    withIcon: true,
+-  });
+-  const extWithoutIcon = await getTestExtension({
+-    id: "addon-without-icon@test-extension",
+-    withIcon: false,
+-  });
+-  const id1 = "mockmodel1-without-size@tests.mozilla.org";
+-  const id2 = "mockmodel2-with-size@tests.mozilla.org";
+-
+-  mockProvider.createAddons([
+-    {
+-      id: id1,
+-      name: "Model Mock 1",
+-      permissions: AddonManager.PERM_CAN_UNINSTALL,
+-      type: "mlmodel",
+-      totalSize: undefined,
+-      // Testing a model using one of the expected Firefox features.
+-      usedByFirefoxFeatures: ["about-inference"],
+-      // Testing extension using the models (one with its own icon and
+-      // one without any icon).
+-      usedByAddonIds: [extWithIcon.id, extWithoutIcon.id],
+-    },
+-    {
+-      id: id2,
+-      name: "Model Mock 2",
+-      permissions: AddonManager.PERM_CAN_UNINSTALL,
+-      type: "mlmodel",
+-      totalSize: 5 * 1024 * 1024,
+-      // Testing that a Firefox feature that is mistakenly missing a
+-      // corresponding fluent id is omitted.
+-      usedByFirefoxFeatures: [
+-        "non-existing-feature",
+-        "smart-tab-embedding-engine",
+-      ],
+-      // Testing that a non existing extension is omitted.
+-      usedByAddonIds: ["non-existing@test-extension", extWithIcon.id],
+-    },
+-  ]);
+-
+-  let win = await loadInitialView("mlmodel");
+-
+-  info("Test list view telemetry");
+-  let listViewEvent = Glean.modelManagement.listView.testGetValue() || [];
+-  Assert.equal(
+-    listViewEvent.length,
+-    expectedTelemetryCount,
+-    "Got the expected listView telemetry"
+-  );
+-
+-  // Card No Size
+-  let card1 = getAddonCard(win, id1);
+-  ok(card1, `Found addon card for model ${id1}`);
+-  verifyAddonCard(card1, {
+-    expectedTotalSize: "0 bytes",
+-    expectedUsedBy: [
+-      {
+-        iconURL: FEATURE_ICON,
+-        fluentId: featureEngineIdToFluentId("about-inference"),
+-      },
+-      {
+-        iconURL: /\/test-icon\.png$/,
+-        fluentId: "mlmodel-extension-label",
+-        fluentArgs: { extensionName: `name-${extWithIcon.id}` },
+-      },
+-      {
+-        iconURL: /\/extensionGeneric.svg$/,
+-        fluentId: "mlmodel-extension-label",
+-        fluentArgs: { extensionName: `name-${extWithoutIcon.id}` },
+-      },
+-    ],
+-  });
+-
+-  // Card With Size
+-  let card2 = getAddonCard(win, id2);
+-  ok(card2, `Found addon card for model ${id2}`);
+-  verifyAddonCard(card2, {
+-    expectedTotalSize: "5.0 MB",
+-    expectedUsedBy: [
+-      {
+-        iconURL: FEATURE_ICON,
+-        fluentId: featureEngineIdToFluentId("smart-tab-embedding-engine"),
+-      },
+-      {
+-        iconURL: /\/test-icon\.png$/,
+-        fluentId: "mlmodel-extension-label",
+-        fluentArgs: { extensionName: `name-${extWithIcon.id}` },
+-      },
+-    ],
+-  });
+-
+-  await closeView(win);
+-  await extWithIcon.unload();
+-  await extWithoutIcon.unload();
+-
+-  function verifyAddonCard(card, { expectedTotalSize, expectedUsedBy }) {
+-    ok(!card.hasAttribute("expanded"), "The list card is not expanded");
+-
+-    let mlmodelTotalSizeBubble = card.querySelector(
+-      ".mlmodel-total-size-bubble"
+-    );
+-    ok(mlmodelTotalSizeBubble, "Expect to see the mlmodel total size bubble");
+-
+-    is(
+-      mlmodelTotalSizeBubble?.textContent.trim(),
+-      expectedTotalSize,
+-      "Got the expected total size text"
+-    );
+-
+-    let mlmodelRemoveAddonButton = card.querySelector(
+-      ".mlmodel-remove-addon-button"
+-    );
+-
+-    ok(
+-      !mlmodelRemoveAddonButton,
+-      "Expect to not see the mlmodel remove addon button"
+-    );
+-
+-    ok(
+-      BrowserTestUtils.isVisible(card.optionsButton),
+-      "Expect the card options button to be visible in the list view"
+-    );
+-
+-    const listAdditionEl = card.querySelector("mlmodel-card-list-additions");
+-    ok(listAdditionEl, "Found mlmodel-card-list-additions element");
+-    const usedByEls =
+-      listAdditionEl.shadowRoot.querySelectorAll(".mlmodel-used-by");
+-    for (const [idx, usedBy] of expectedUsedBy.entries()) {
+-      info(`Verifying usedBy entry: ${JSON.stringify(usedBy)}\n`);
+-      const img = usedByEls[idx].querySelector("img");
+-      ok(img, "Found img tag for the icon url");
+-      if (usedBy.iconURL instanceof RegExp) {
+-        ok(
+-          usedBy.iconURL.test(img.src),
+-          `Expected icon url ${img.src} to match ${usedBy.iconURL}`
+-        );
+-      } else {
+-        Assert.equal(img.src, usedBy.iconURL, "Got the expected icon url");
+-      }
+-      const label = usedByEls[idx].querySelector("label");
+-      const fluentAttrs = label.ownerDocument.l10n.getAttributes(label);
+-      Assert.equal(
+-        fluentAttrs.id,
+-        usedBy.fluentId,
+-        "Got the expected fluent id"
+-      );
+-      if (usedBy.fluentArgs) {
+-        Assert.deepEqual(
+-          fluentAttrs.args,
+-          usedBy.fluentArgs,
+-          "Got the expected fluent args"
+-        );
+-      }
+-    }
+-    Assert.equal(
+-      usedByEls.length,
+-      expectedUsedBy.length,
+-      "Got the expected number of model usedBy elements"
+-    );
+-  }
+-});
+-
+-/**
+- * Test model hub expanded details.
+- */
+-add_task(async function testModelHubDetails() {
+-  const extWithIcon = await getTestExtension({
+-    id: "addon-with-icon@test-extension",
+-    withIcon: true,
+-  });
+-  const extWithoutIcon = await getTestExtension({
+-    id: "addon-without-icon@test-extension",
+-    withIcon: false,
+-  });
+-  const id1 = "mockmodel1-without-size@tests.mozilla.org";
+-  const id2 = "mockmodel2-with-size@tests.mozilla.org";
+-
+-  const mockModel1 = {
+-    id: id1,
+-    model: "hostname/org/model-mock-1",
+-    permissions: AddonManager.PERM_CAN_UNINSTALL,
+-    type: "mlmodel",
+-    totalSize: undefined,
+-    lastUsed: new Date("2023-10-01T12:00:00Z"),
+-    updateDate: new Date("2023-10-01T12:00:00Z"),
+-    modelHomepageURL: "https://huggingface.co/org/model-mock-1",
+-    modelIconURL: "chrome://mozapps/skin/extensions/extensionGeneric.svg",
+-    // Testing a model using one of the expected Firefox features.
+-    usedByFirefoxFeatures: ["about-inference"],
+-    // Testing extension using the models (one with its own icon and
+-    // one without any icon).
+-    usedByAddonIds: [extWithIcon.id, extWithoutIcon.id],
+-    engineIds: [],
+-  };
+-  const mockModel2 = {
+-    id: id2,
+-    model: "hostname/org/model-mock-2",
+-    permissions: AddonManager.PERM_CAN_UNINSTALL,
+-    type: "mlmodel",
+-    totalSize: 5 * 1024 * 1024,
+-    lastUsed: new Date("2023-10-01T12:00:00Z"),
+-    updateDate: new Date("2023-10-01T12:00:00Z"),
+-    modelHomepageURL: "https://huggingface.co/org/model-mock-2",
+-    modelIconURL: "", // testing that empty icon sets to defult svg
+-    // Testing that a Firefox feature that is mistakenly missing a
+-    // corresponding fluent id is omitted.
+-    usedByFirefoxFeatures: [
+-      "non-existing-feature",
+-      "smart-tab-embedding-engine",
+-    ],
+-    // Testing that a non existing extension is omitted.
+-    usedByAddonIds: ["non-existing@test-extension", extWithIcon.id],
+-    engineIds: [],
+-  };
+-
+-  mockProvider.createAddons([mockModel1, mockModel2]);
+-
+-  await verifyAddonCardDetails({
+-    id: id1,
+-    expectedTotalSize: "0 bytes",
+-    expectedLastUsed: mockModel1.lastUsed,
+-    expectedModelHomepageURL: mockModel1.modelHomepageURL,
+-    expectedModelIconURL:
+-      "chrome://mozapps/skin/extensions/extensionGeneric.svg",
+-    expectedUsedBy: [
+-      {
+-        iconURL: FEATURE_ICON,
+-        fluentId: featureEngineIdToFluentId("about-inference"),
+-      },
+-      {
+-        iconURL: /\/test-icon\.png$/,
+-        fluentId: "mlmodel-extension-label",
+-        fluentArgs: { extensionName: `name-${extWithIcon.id}` },
+-      },
+-      {
+-        iconURL: /\/extensionGeneric.svg$/,
+-        fluentId: "mlmodel-extension-label",
+-        fluentArgs: { extensionName: `name-${extWithoutIcon.id}` },
+-      },
+-    ],
+-    expectedGleanExtraSize: undefined,
+-  });
+-  await verifyAddonCardDetails({
+-    id: id2,
+-    expectedTotalSize: "5.0 MB",
+-    expectedLastUsed: mockModel2.lastUsed,
+-    expectedModelHomepageURL: mockModel2.modelHomepageURL,
+-    expectedModelIconURL:
+-      "chrome://mozapps/skin/extensions/extensionGeneric.svg",
+-    expectedUsedBy: [
+-      {
+-        iconURL: FEATURE_ICON,
+-        fluentId: featureEngineIdToFluentId("smart-tab-embedding-engine"),
+-      },
+-      {
+-        iconURL: /\/test-icon\.png$/,
+-        fluentId: "mlmodel-extension-label",
+-        fluentArgs: { extensionName: `name-${extWithIcon.id}` },
+-      },
+-    ],
+-    expectedGleanExtraSize: "5242880",
+-  });
+-
+-  async function verifyAddonCardDetails({
+-    id,
+-    expectedTotalSize,
+-    expectedLastUsed,
+-    expectedModelHomepageURL,
+-    expectedModelIconURL,
+-    expectedUsedBy,
+-    expectedGleanExtraSize,
+-  }) {
+-    Services.fog.testResetFOG();
+-    let win = await loadInitialView("mlmodel");
+-
+-    // Get the list view card DOM element for the given addon id.
+-    let card = getAddonCard(win, id);
+-    ok(card, `Found addon card for model ${id}`);
+-    ok(!card.hasAttribute("expanded"), "list view card is not expanded");
+-
+-    // Load the detail view.
+-    let loaded = waitForViewLoad(win);
+-    card.querySelector('[action="expand"]').click();
+-    await loaded;
+-
+-    info("Test detials view telemetry");
+-    let detailsViewEvent =
+-      Glean.modelManagement.detailsView.testGetValue() || [];
+-    Assert.equal(
+-      detailsViewEvent.length,
+-      1,
+-      "Got the expected detailsView telemetry"
+-    );
+-
+-    info("Test list management button click telemetry");
+-    let listItemManageEvent =
+-      Glean.modelManagement.listItemManage.testGetValue() || [];
+-    Assert.equal(
+-      listItemManageEvent.length,
+-      1,
+-      "Got the expected listItemManage telemetry"
+-    );
+-
+-    // Get the detail view card DOM element for the given addon id.
+-    card = getAddonCard(win, id);
+-    ok(card.hasAttribute("expanded"), "detail view card is expanded");
+-
+-    let mlmodelTotalSizeBubble = card.querySelector(
+-      ".mlmodel-total-size-bubble"
+-    );
+-    ok(
+-      !mlmodelTotalSizeBubble,
+-      "Expect to not see the mlmodel total size bubble"
+-    );
+-
+-    let mlmodelRemoveAddonButton = card.querySelector(
+-      ".mlmodel-remove-addon-button"
+-    );
+-    ok(
+-      mlmodelRemoveAddonButton,
+-      "Expect to see the mlmodel remove addon button"
+-    );
+-
+-    // Set response to cancel & Fire off Delete click
+-    promptService._response = 1;
+-    EventUtils.sendMouseEvent({ type: "click" }, mlmodelRemoveAddonButton);
+-    await BrowserTestUtils.waitForEvent(card, "remove-cancelled");
+-    info("Test cancel remove prompt telemetry");
+-    let cancelEvent =
+-      Glean.modelManagement.removeConfirmation.testGetValue() || [];
+-    Assert.equal(
+-      "cancel",
+-      cancelEvent[0].extra.action,
+-      "Got the expected removeConfirmation telemetry"
+-    );
+-
+-    // Set response to confirm & Fire off Delete click
+-    promptService._response = 0;
+-    EventUtils.sendMouseEvent({ type: "click" }, mlmodelRemoveAddonButton);
+-    await BrowserTestUtils.waitForEvent(card, "remove");
+-    info("Test confirm remove prompt telemetry");
+-    let confirmEvent =
+-      Glean.modelManagement.removeConfirmation.testGetValue() || [];
+-    Assert.equal(
+-      "remove",
+-      confirmEvent[1].extra.action,
+-      "Got the expected removeConfirmation telemetry"
+-    );
+-
+-    info("Test how many removes iniated telemetry");
+-    let removeInitiatedEvents =
+-      Glean.modelManagement.removeInitiated.testGetValue() || [];
+-    Assert.equal(
+-      removeInitiatedEvents.length,
+-      2,
+-      "Got the expected removeInitiated telemetry"
+-    );
+-
+-    removeInitiatedEvents.forEach(({ extra }, i) => {
+-      Assert.equal(
+-        extra.size,
+-        expectedGleanExtraSize,
+-        `Got the expected size for remove initiated event ${i}`
+-      );
+-    });
+-
+-    ok(
+-      !card.querySelector(".addon-detail-mlmodel").hidden,
+-      "Expect to see the mlmodel details"
+-    );
+-
+-    ok(
+-      BrowserTestUtils.isHidden(card.optionsButton),
+-      "Expect the card options button to be hidden in the detail view"
+-    );
+-
+-    // Check the model total size
+-    let totalsizeEl = card.querySelector(".addon-detail-row-mlmodel-totalsize");
+-    ok(totalsizeEl, "Expect to see the total size");
+-    is(
+-      totalsizeEl?.querySelector("span")?.textContent.trim(),
+-      expectedTotalSize,
+-      "Got the expected total size text"
+-    );
+-
+-    // Check the last used date
+-    let lastUsedEl = card.querySelector(".addon-detail-row-mlmodel-lastused");
+-    ok(lastUsedEl, "Expect to see the last used date");
+-    is(
+-      lastUsedEl?.querySelector("span")?.textContent.trim(),
+-      expectedLastUsed.toLocaleDateString(undefined, {
+-        year: "numeric",
+-        month: "long",
+-        day: "numeric",
+-      }),
+-      "Got the expected last used date text"
+-    );
+-
+-    // Check the model card link
+-    let modelCardEl = card.querySelector(".addon-detail-row-mlmodel-modelcard");
+-    ok(modelCardEl, "Expect to see the model card link");
+-    let modelHomepageURL = modelCardEl.querySelector("a");
+-
+-    EventUtils.sendMouseEvent({ type: "click" }, modelHomepageURL);
+-    info("Test model card link telemetry");
+-    let modelCardLinkEvent =
+-      Glean.modelManagement.modelCardLink.testGetValue() || [];
+-    Assert.equal(
+-      modelCardLinkEvent.length,
+-      1,
+-      "Got the expected extensionModelLink telemetry"
+-    );
+-
+-    ok(modelHomepageURL, "Expect to see the model card link element");
+-    is(
+-      modelHomepageURL?.href,
+-      expectedModelHomepageURL,
+-      "Got the expected model card link"
+-    );
+-
+-    // Check the model version
+-    let versionEl = card.querySelector(".addon-detail-row-version");
+-    ok(versionEl, "Expect to see the model version");
+-
+-    // Check the model image
+-    let iconSrc = card.querySelector(".card-heading-icon").getAttribute("src");
+-    ok(iconSrc, "Expected to see model card image src");
+-    is(iconSrc, expectedModelIconURL, "Got expected model card icon value");
+-
+-    const detailsEl = card.querySelector("addon-mlmodel-details");
+-    ok(detailsEl, "Found mlmodel-card-list-additions element");
+-    const usedByEls = detailsEl.querySelectorAll(".mlmodel-used-by");
+-    info(`found usedByEls: ${usedByEls.length}`);
+-    for (const [idx, usedBy] of expectedUsedBy.entries()) {
+-      info(`Verifying usedBy entry: ${JSON.stringify(usedBy)}\n`);
+-      const img = usedByEls[idx].querySelector("img");
+-      ok(img, "Found img tag for the icon url");
+-      if (usedBy.iconURL instanceof RegExp) {
+-        ok(
+-          usedBy.iconURL.test(img.src),
+-          `Expected icon url ${img.src} to match ${usedBy.iconURL}`
+-        );
+-      } else {
+-        Assert.equal(img.src, usedBy.iconURL, "Got the expected icon url");
+-      }
+-      const label = usedByEls[idx].querySelector("label");
+-      const fluentAttrs = label.ownerDocument.l10n.getAttributes(label);
+-      Assert.equal(
+-        fluentAttrs.id,
+-        usedBy.fluentId,
+-        "Got the expected fluent id"
+-      );
+-      if (usedBy.fluentArgs) {
+-        Assert.deepEqual(
+-          fluentAttrs.args,
+-          usedBy.fluentArgs,
+-          "Got the expected fluent args"
+-        );
+-      }
+-    }
+-    Assert.equal(
+-      usedByEls.length,
+-      expectedUsedBy.length,
+-      "Got the expected number of model usedBy elements"
+-    );
+-
+-    await closeView(win);
+-  }
+-
+-  await extWithIcon.unload();
+-  await extWithoutIcon.unload();
+-});
+diff --git a/tools/@types/generated/lib.gecko.dom.d.ts b/tools/@types/generated/lib.gecko.dom.d.ts
+index 01b5ee7fb8..afc5c2e072 100644
+--- a/tools/@types/generated/lib.gecko.dom.d.ts
++++ b/tools/@types/generated/lib.gecko.dom.d.ts
+@@ -28236,7 +28236,7 @@ type VideoTransferCharacteristics = "bt709" | "hlg" | "iec61966-2-1" | "linear"
+ type VisibilityState = "hidden" | "visible";
+ type WakeLockType = "screen";
+ type WebGLPowerPreference = "default" | "high-performance" | "low-power";
+-type WebIDLProcType = "browser" | "extension" | "file" | "forkServer" | "gmpPlugin" | "gpu" | "inference" | "ipdlUnitTest" | "preallocated" | "privilegedabout" | "privilegedmozilla" | "rdd" | "socket" | "unknown" | "utility" | "vr" | "web" | "webIsolated" | "webServiceWorker" | "withCoopCoep";
++type WebIDLProcType = "browser" | "extension" | "file" | "forkServer" | "gmpPlugin" | "gpu" | "ipdlUnitTest" | "preallocated" | "privilegedabout" | "privilegedmozilla" | "rdd" | "socket" | "unknown" | "utility" | "vr" | "web" | "webIsolated" | "webServiceWorker" | "withCoopCoep";
+ type WebIDLUtilityActorName = "audioDecoder_AppleMedia" | "audioDecoder_Generic" | "audioDecoder_WMF" | "jSOracle" | "mfMediaEngineCDM" | "pkcs11Module" | "unknown" | "windowsFileDialog" | "windowsUtils";
+ type WebTransportCongestionControl = "default" | "low-latency" | "throughput";
+ type WebTransportErrorSource = "session" | "stream";
+diff --git a/tools/@types/generated/lib.gecko.glean.d.ts b/tools/@types/generated/lib.gecko.glean.d.ts
+index fdc799bcdb..1adf32f753 100644
+--- a/tools/@types/generated/lib.gecko.glean.d.ts
++++ b/tools/@types/generated/lib.gecko.glean.d.ts
+@@ -6492,15 +6492,15 @@ interface GleanImpl {
+ 
+   power: {
+     cpuTimeBogusValues: GleanCounter;
+-    cpuTimePerProcessTypeMs: Record<"extension"|"gmplugin"|"gpu"|"inference"|"parent.active"|"parent.active.playing-audio"|"parent.active.playing-video"|"parent.inactive"|"parent.inactive.playing-audio"|"parent.inactive.playing-video"|"prealloc"|"privilegedabout"|"rdd"|"socket"|"utility"|"web.background"|"web.background-perceivable"|"web.foreground", GleanCounter>;
++    cpuTimePerProcessTypeMs: Record<"extension"|"gmplugin"|"gpu"|"parent.active"|"parent.active.playing-audio"|"parent.active.playing-video"|"parent.inactive"|"parent.inactive.playing-audio"|"parent.inactive.playing-video"|"prealloc"|"privilegedabout"|"rdd"|"socket"|"utility"|"web.background"|"web.background-perceivable"|"web.foreground", GleanCounter>;
+     cpuTimePerTrackerTypeMs: Record<"ad"|"analytics"|"cryptomining"|"fingerprinting"|"social"|"unknown", GleanCounter>;
+-    energyPerProcessType: Record<"extension"|"gmplugin"|"gpu"|"inference"|"parent.active"|"parent.active.playing-audio"|"parent.active.playing-video"|"parent.inactive"|"parent.inactive.playing-audio"|"parent.inactive.playing-video"|"prealloc"|"privilegedabout"|"rdd"|"socket"|"utility"|"web.background"|"web.background-perceivable"|"web.foreground", GleanCounter>;
++    energyPerProcessType: Record<"extension"|"gmplugin"|"gpu"|"parent.active"|"parent.active.playing-audio"|"parent.active.playing-video"|"parent.inactive"|"parent.inactive.playing-audio"|"parent.inactive.playing-video"|"prealloc"|"privilegedabout"|"rdd"|"socket"|"utility"|"web.background"|"web.background-perceivable"|"web.foreground", GleanCounter>;
+     gpuTimeBogusValues: GleanCounter;
+-    gpuTimePerProcessTypeMs: Record<"extension"|"gmplugin"|"gpu"|"inference"|"parent.active"|"parent.active.playing-audio"|"parent.active.playing-video"|"parent.inactive"|"parent.inactive.playing-audio"|"parent.inactive.playing-video"|"prealloc"|"privilegedabout"|"rdd"|"socket"|"utility"|"web.background"|"web.background-perceivable"|"web.foreground", GleanCounter>;
++    gpuTimePerProcessTypeMs: Record<"extension"|"gmplugin"|"gpu"|"parent.active"|"parent.active.playing-audio"|"parent.active.playing-video"|"parent.inactive"|"parent.inactive.playing-audio"|"parent.inactive.playing-video"|"prealloc"|"privilegedabout"|"rdd"|"socket"|"utility"|"web.background"|"web.background-perceivable"|"web.foreground", GleanCounter>;
+     totalCpuTimeMs: GleanCounter;
+     totalGpuTimeMs: GleanCounter;
+     totalThreadWakeups: GleanCounter;
+-    wakeupsPerProcessType: Record<"extension"|"gmplugin"|"gpu"|"inference"|"parent.active"|"parent.active.playing-audio"|"parent.active.playing-video"|"parent.inactive"|"parent.inactive.playing-audio"|"parent.inactive.playing-video"|"prealloc"|"privilegedabout"|"rdd"|"socket"|"utility"|"web.background"|"web.background-perceivable"|"web.foreground", GleanCounter>;
++    wakeupsPerProcessType: Record<"extension"|"gmplugin"|"gpu"|"parent.active"|"parent.active.playing-audio"|"parent.active.playing-video"|"parent.inactive"|"parent.inactive.playing-audio"|"parent.inactive.playing-video"|"prealloc"|"privilegedabout"|"rdd"|"socket"|"utility"|"web.background"|"web.background-perceivable"|"web.foreground", GleanCounter>;
+   }
+ 
+   powerBattery: {
+@@ -6511,7 +6511,6 @@ interface GleanImpl {
+     contentBackground: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+     contentForeground: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+     gpuProcess: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+-    inferenceProcess: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+     parentActive: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+     parentInactive: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+   }
+@@ -6520,7 +6519,6 @@ interface GleanImpl {
+     contentBackground: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+     contentForeground: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+     gpuProcess: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+-    inferenceProcess: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+     parentActive: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+     parentInactive: Record<"androidui"|"asynclogger"|"audioipc"|"audioipc_callback_rpc"|"audioipc_client_callback"|"audioipc_client_rpc"|"audioipc_devicecollection_rpc"|"audioipc_server_callback"|"audioipc_server_rpc"|"backgroundthreadpool"|"bgiothreadpool"|"bgreadurls"|"bhmgr_monitor"|"bhmgr_processor"|"cameras_ipc"|"canvasrenderer"|"capturethread"|"classifier_update"|"com_mta"|"compositor"|"convolverworker"|"cookie"|"cubeboperation"|"datachannel_io"|"dns_resolver"|"dom_worker"|"dom_worklet"|"domcachethread"|"extensionprotocolhandler"|"font_loader"|"fontenumthread"|"fs_broker"|"geckomain"|"gmpthread"|"graphrunner"|"hrtfdatabaseldr"|"html5_parser"|"imagebridgechld"|"imageio"|"indexeddb"|"indexeddb_io"|"initfontlist"|"inotifyeventthread"|"ipc_i_o_child"|"ipc_i_o_parent"|"ipc_launch"|"ipdl_background"|"js_watchdog"|"jump_list"|"libwebrtcmodulethread"|"link_monitor"|"ls_thread"|"mdns_service"|"mediacache"|"mediadecoderstatemachine"|"mediapdecoder"|"mediasupervisor"|"mediatimer"|"mediatrackgrph"|"memorypoller"|"mozstorage"|"mtransport"|"netlink_monitor"|"pacerthread"|"permission"|"playeventsound"|"processhangmon"|"profilerchild"|"proxyresolution"|"quotamanager_io"|"registerfonts"|"remotebackbuffer"|"remotelzystream"|"remvidchild"|"renderer"|"sandboxreporter"|"savescripts"|"socket_thread"|"softwarevsyncthread"|"sqldb_content-prefs_sqlite"|"sqldb_cookies_sqlite"|"sqldb_formhistory_sqlite"|"ssl_cert"|"startupcache"|"streamtrans"|"stylethread"|"swcomposite"|"taskcontroller"|"timer"|"toastbgthread"|"trr_background"|"untrusted_modules"|"url_classifier"|"videocapture"|"vsynciothread"|"webrtccallthread"|"webrtcworker"|"wifi_tickler"|"wincompositor"|"windowsvsyncthread"|"winwindowocclusioncalc"|"worker_launcher"|"wrrenderbackend"|"wrscenebuilder"|"wrscenebuilderlp"|"wrworker"|"wrworkerlp", GleanCounter>;
+   }
+-- 
+2.43.0
+

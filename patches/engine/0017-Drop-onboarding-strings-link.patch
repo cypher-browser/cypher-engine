@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 20:07:00 -0600
+Subject: [PATCH] Drop onboarding strings link
+
+---
+ browser/base/content/browser.xhtml | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
+index 9b540e9efd..1cdfc03c85 100644
+--- a/browser/base/content/browser.xhtml
++++ b/browser/base/content/browser.xhtml
+@@ -90,7 +90,6 @@
+   <link rel="localization" href="preview/credentialChooser.ftl" />
+   <link rel="localization" href="preview/enUS-searchFeatures.ftl" />
+   <link rel="localization" href="preview/interventions.ftl" />
+-  <link rel="localization" href="preview/onboarding.ftl"/>
+   <title data-l10n-id="browser-main-window-default-title"></title>
+ 
+   <script src="chrome://browser/content/global-scripts.js"></script>
+-- 
+2.43.0
+

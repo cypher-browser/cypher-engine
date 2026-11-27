@@ -1,0 +1,576 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 20:02:33 -0600
+Subject: [PATCH] Remove promo preview (messagepreview) and report-broken-site
+
+---
+ .../base/content/appmenu-viewcache.inc.xhtml  |    7 -
+ .../base/content/browser-menubar.inc.xhtml    |    5 -
+ .../base/content/browser-siteProtections.js   |    3 -
+ browser/base/content/browser.xhtml            |    1 -
+ browser/base/content/macWindow.inc.xhtml      |    1 -
+ browser/components/BrowserComponents.manifest |    2 -
+ .../components/DesktopActorRegistry.sys.mjs   |   15 -
+ browser/components/about/AboutRedirector.cpp  |    6 -
+ browser/components/about/components.conf      |    1 -
+ .../content/protectionsPanel.inc.xhtml        |    7 -
+ .../actors/AboutMessagePreviewChild.sys.mjs   |   67 -
+ .../actors/AboutMessagePreviewParent.sys.mjs  |  220 ---
+ browser/components/messagepreview/jar.mn      |   10 -
+ .../components/messagepreview/limelight.svg   |    4 -
+ .../messagepreview/messagepreview.css         |   36 -
+ .../messagepreview/messagepreview.html        |   31 -
+ .../messagepreview/messagepreview.js          |   46 -
+ browser/components/messagepreview/moz.build   |   19 -
+ browser/components/messagepreview/switch.svg  |    4 -
+ .../messagepreview/tests/browser/browser.toml |   27 -
+ .../browser_messagepreview_receivemessage.js  |   70 -
+ ...owser_messagepreview_show_bookmarks_bar.js |   59 -
+ .../browser_messagepreview_show_cfr.js        |   98 --
+ ...wser_messagepreview_show_featurecallout.js |  428 ------
+ .../browser_messagepreview_show_infobar.js    |   71 -
+ ...wser_messagepreview_show_invalidmessage.js |   60 -
+ ...ser_messagepreview_show_privatebrowsing.js |   99 --
+ .../browser_messagepreview_show_spotlight.js  |   97 --
+ .../messagepreview/tests/browser/head.js      |  118 --
+ browser/components/moz.build                  |    2 -
+ .../reportbrokensite/ReportBrokenSite.sys.mjs | 1249 -----------------
+ .../content/components/register.js            |   22 -
+ .../content/components/url-input.css          |  138 --
+ .../content/components/url-input.mjs          |  127 --
+ .../content/reportBrokenSitePanel.inc.xhtml   |  167 ---
+ browser/components/reportbrokensite/jar.mn    |    8 -
+ browser/components/reportbrokensite/moz.build |   14 -
+ .../test/browser/browser.toml                 |   62 -
+ .../test/browser/browser_a11y.js              |   91 --
+ .../test/browser/browser_addon_data_sent.js   |   92 --
+ .../browser/browser_antitracking_data_sent.js |  115 --
+ .../test/browser/browser_back_buttons.js      |   32 -
+ .../browser/browser_disabled_by_policy.js     |   55 -
+ .../test/browser/browser_error_messages.js    |  100 --
+ .../browser/browser_experiment_data_sent.js   |   83 --
+ .../browser/browser_keyboard_navigation.js    |  294 ----
+ .../test/browser/browser_learn_more_link.js   |   36 -
+ .../test/browser/browser_parent_menuitems.js  |   79 --
+ .../test/browser/browser_prefers_contrast.js  |   52 -
+ .../test/browser/browser_report_preview.js    |  170 ---
+ .../test/browser/browser_report_send.js       |   80 --
+ .../test/browser/browser_send_more_info.js    |   71 -
+ .../test/browser/browser_tab_key_order.js     |  198 ---
+ .../browser/browser_tab_switch_handling.js    |   77 -
+ .../test/browser/browser_url_widgets.js       |  236 ----
+ .../browser/browser_webcompat.com_fallback.js |   43 -
+ .../test/browser/example_report_page.html     |   23 -
+ .../reportbrokensite/test/browser/head.js     | 1158 ---------------
+ .../reportbrokensite/test/browser/send.js     |  424 ------
+ .../browser/sendMoreInfoTestEndpoint.html     |   27 -
+ .../test/browser/send_more_info.js            |  293 ----
+ .../en-US/browser/reportBrokenSite.ftl        |   82 --
+ toolkit/components/glean/metrics_index.py     |    2 -
+ toolkit/components/moz.build                  |    1 -
+ .../ReportBrokenSiteChild.sys.mjs             |  409 ------
+ .../ReportBrokenSiteParent.sys.mjs            |  665 ---------
+ .../components/reportbrokensite/metrics.yaml  |  870 ------------
+ toolkit/components/reportbrokensite/moz.build |   15 -
+ .../components/reportbrokensite/pings.yaml    |   18 -
+ .../reportbrokensite/tests/moz.build          |    8 -
+ .../reportbrokensite/tests/pytest/python.toml |    3 -
+ .../test_mobile_metrics_match_desktop.py      |   41 -
+ toolkit/modules/ActorManagerParent.sys.mjs    |   16 -
+ 73 files changed, 9360 deletions(-)
+ delete mode 100644 browser/components/messagepreview/actors/AboutMessagePreviewChild.sys.mjs
+ delete mode 100644 browser/components/messagepreview/actors/AboutMessagePreviewParent.sys.mjs
+ delete mode 100644 browser/components/messagepreview/jar.mn
+ delete mode 100644 browser/components/messagepreview/limelight.svg
+ delete mode 100644 browser/components/messagepreview/messagepreview.css
+ delete mode 100644 browser/components/messagepreview/messagepreview.html
+ delete mode 100644 browser/components/messagepreview/messagepreview.js
+ delete mode 100644 browser/components/messagepreview/moz.build
+ delete mode 100644 browser/components/messagepreview/switch.svg
+ delete mode 100644 browser/components/messagepreview/tests/browser/browser.toml
+ delete mode 100644 browser/components/messagepreview/tests/browser/browser_messagepreview_receivemessage.js
+ delete mode 100644 browser/components/messagepreview/tests/browser/browser_messagepreview_show_bookmarks_bar.js
+ delete mode 100644 browser/components/messagepreview/tests/browser/browser_messagepreview_show_cfr.js
+ delete mode 100644 browser/components/messagepreview/tests/browser/browser_messagepreview_show_featurecallout.js
+ delete mode 100644 browser/components/messagepreview/tests/browser/browser_messagepreview_show_infobar.js
+ delete mode 100644 browser/components/messagepreview/tests/browser/browser_messagepreview_show_invalidmessage.js
+ delete mode 100644 browser/components/messagepreview/tests/browser/browser_messagepreview_show_privatebrowsing.js
+ delete mode 100644 browser/components/messagepreview/tests/browser/browser_messagepreview_show_spotlight.js
+ delete mode 100644 browser/components/messagepreview/tests/browser/head.js
+ delete mode 100644 browser/components/reportbrokensite/ReportBrokenSite.sys.mjs
+ delete mode 100644 browser/components/reportbrokensite/content/components/register.js
+ delete mode 100644 browser/components/reportbrokensite/content/components/url-input.css
+ delete mode 100644 browser/components/reportbrokensite/content/components/url-input.mjs
+ delete mode 100644 browser/components/reportbrokensite/content/reportBrokenSitePanel.inc.xhtml
+ delete mode 100644 browser/components/reportbrokensite/jar.mn
+ delete mode 100644 browser/components/reportbrokensite/moz.build
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser.toml
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_a11y.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_addon_data_sent.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_antitracking_data_sent.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_back_buttons.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_disabled_by_policy.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_error_messages.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_experiment_data_sent.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_keyboard_navigation.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_learn_more_link.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_parent_menuitems.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_prefers_contrast.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_report_preview.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_report_send.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_send_more_info.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_tab_key_order.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_tab_switch_handling.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_url_widgets.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/browser_webcompat.com_fallback.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/example_report_page.html
+ delete mode 100644 browser/components/reportbrokensite/test/browser/head.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/send.js
+ delete mode 100644 browser/components/reportbrokensite/test/browser/sendMoreInfoTestEndpoint.html
+ delete mode 100644 browser/components/reportbrokensite/test/browser/send_more_info.js
+ delete mode 100644 browser/locales/en-US/browser/reportBrokenSite.ftl
+ delete mode 100644 toolkit/components/reportbrokensite/ReportBrokenSiteChild.sys.mjs
+ delete mode 100644 toolkit/components/reportbrokensite/ReportBrokenSiteParent.sys.mjs
+ delete mode 100644 toolkit/components/reportbrokensite/metrics.yaml
+ delete mode 100644 toolkit/components/reportbrokensite/moz.build
+ delete mode 100644 toolkit/components/reportbrokensite/pings.yaml
+ delete mode 100644 toolkit/components/reportbrokensite/tests/moz.build
+ delete mode 100644 toolkit/components/reportbrokensite/tests/pytest/python.toml
+ delete mode 100644 toolkit/components/reportbrokensite/tests/pytest/test_mobile_metrics_match_desktop.py
+
+diff --git a/browser/base/content/appmenu-viewcache.inc.xhtml b/browser/base/content/appmenu-viewcache.inc.xhtml
+index 8221dea69c..13d9d6415b 100644
+--- a/browser/base/content/appmenu-viewcache.inc.xhtml
++++ b/browser/base/content/appmenu-viewcache.inc.xhtml
+@@ -150,12 +150,6 @@
+                      data-l10n-id="appmenuitem-more-tools"
+                      closemenu="none"
+                      />
+-      <toolbarbutton id="appMenu-report-broken-site-button"
+-                     class="subviewbutton subviewbutton-nav"
+-                     data-l10n-id="appmenuitem-report-broken-site"
+-                     closemenu="none"
+-                     disabled="true"
+-                     command="cmd_reportBrokenSite"/>
+       <toolbarbutton id="appMenu-help-button2"
+                      class="subviewbutton subviewbutton-nav"
+                      data-l10n-id="appmenuitem-help"
+@@ -873,5 +867,4 @@
+     </vbox>
+   </panelview>
+ 
+-#include ../../components/reportbrokensite/content/reportBrokenSitePanel.inc.xhtml
+ </html:template>
+diff --git a/browser/base/content/browser-menubar.inc.xhtml b/browser/base/content/browser-menubar.inc.xhtml
+index 3c10876a78..88df8e623f 100644
+--- a/browser/base/content/browser-menubar.inc.xhtml
++++ b/browser/base/content/browser-menubar.inc.xhtml
+@@ -437,11 +437,6 @@
+                           data-l10n-id="menu-get-help"
+                           appmenu-data-l10n-id="appmenu-get-help"
+                           />
+-                <menuitem id="help_reportBrokenSite"
+-                          command="cmd_reportBrokenSite"
+-                          data-l10n-id="menu-report-broken-site"
+-                          disabled="true"
+-                          appmenu-data-l10n-id="appmenuitem-report-broken-site"/>
+                 <menuitem id="feedbackPage"
+                           data-l10n-id="menu-help-share-ideas"
+                           appmenu-data-l10n-id="appmenu-help-share-ideas"/>
+diff --git a/browser/base/content/browser-siteProtections.js b/browser/base/content/browser-siteProtections.js
+index b99b442344..620247f6fe 100644
+--- a/browser/base/content/browser-siteProtections.js
++++ b/browser/base/content/browser-siteProtections.js
+@@ -5,8 +5,6 @@
+ ChromeUtils.defineESModuleGetters(this, {
+   ContentBlockingAllowList:
+     "resource://gre/modules/ContentBlockingAllowList.sys.mjs",
+-  ReportBrokenSite:
+-    "moz-src:///browser/components/reportbrokensite/ReportBrokenSite.sys.mjs",
+   SpecialMessageActions:
+     "resource://messaging-system/lib/SpecialMessageActions.sys.mjs",
+ });
+@@ -1989,7 +1987,6 @@ var gProtectionsHandler = {
+         }, this._protectionsPopupButtonDelay);
+       }
+ 
+-      ReportBrokenSite.updateParentMenu(event);
+     }
+   },
+ 
+diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
+index 2864c27d19..9b540e9efd 100644
+--- a/browser/base/content/browser.xhtml
++++ b/browser/base/content/browser.xhtml
+@@ -69,7 +69,6 @@
+   <link rel="localization" href="browser/panelUI.ftl"/>
+   <link rel="localization" href="browser/places.ftl"/>
+   <link rel="localization" href="browser/protectionsPanel.ftl"/>
+-  <link rel="localization" href="browser/reportBrokenSite.ftl"/>
+   <link rel="localization" href="browser/screenshots.ftl"/>
+   <link rel="localization" href="browser/search.ftl"/>
+   <link rel="localization" href="browser/sidebarMenu.ftl"/>
+diff --git a/browser/base/content/macWindow.inc.xhtml b/browser/base/content/macWindow.inc.xhtml
+index ffbe97f27b..73340000c3 100644
+--- a/browser/base/content/macWindow.inc.xhtml
++++ b/browser/base/content/macWindow.inc.xhtml
+@@ -13,7 +13,6 @@
+   <html:link rel="localization" href="browser/browserSets.ftl"/>
+   <html:link rel="localization" href="browser/firefoxView.ftl"/>
+   <html:link rel="localization" href="browser/menubar.ftl"/>
+-  <html:link rel="localization" href="browser/reportBrokenSite.ftl"/>
+   <html:link rel="localization" href="browser/screenshots.ftl"/>
+   <html:link rel="localization" href="toolkit/branding/brandings.ftl"/>
+   <html:link rel="localization" href="toolkit/global/textActions.ftl"/>
+diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
+index 17a59b274f..b548bd1b86 100644
+--- a/browser/components/BrowserComponents.manifest
++++ b/browser/components/BrowserComponents.manifest
+@@ -59,7 +59,6 @@ category browser-window-load moz-src:///browser/components/customkeys/CustomKeys
+ 
+ category browser-window-delayed-startup moz-src:///browser/components/contentanalysis/content/ContentAnalysis.sys.mjs ContentAnalysis.initialize
+ category browser-window-delayed-startup resource:///modules/HomePage.sys.mjs HomePage.delayedStartup
+-category browser-window-delayed-startup moz-src:///browser/components/reportbrokensite/ReportBrokenSite.sys.mjs ReportBrokenSite.init
+ category browser-window-delayed-startup moz-src:///browser/components/search/SearchUIUtils.sys.mjs SearchUIUtils.init
+ category browser-window-delayed-startup resource:///modules/taskbartabs/TaskbarTabsPageAction.sys.mjs TaskbarTabsPageAction.init
+ 
+@@ -75,7 +74,6 @@ category browser-window-location-change resource:///actors/AboutReaderParent.sys
+ 
+ category browser-window-unload-begin chrome://browser/content/browser-customtitlebar.js CustomTitlebar.uninit
+ category browser-window-unload-begin moz-src:///browser/themes/ToolbarIconColor.sys.mjs ToolbarIconColor.uninit
+-category browser-window-unload-begin moz-src:///browser/components/reportbrokensite/ReportBrokenSite.sys.mjs ReportBrokenSite.uninit
+ category browser-window-unload-begin chrome://browser/content/browser.js gUIDensity.uninit
+ 
+ category browser-window-unload chrome://browser/content/downloads/indicator.js DownloadsButton.uninit
+diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
+index bd0bdacfa4..c11eec7f2b 100644
+--- a/browser/components/DesktopActorRegistry.sys.mjs
++++ b/browser/components/DesktopActorRegistry.sys.mjs
+@@ -126,21 +126,6 @@ let JSWINDOWACTORS = {
+     remoteTypes: ["privilegedabout"],
+   },
+ 
+-  AboutMessagePreview: {
+-    parent: {
+-      esModuleURI: "resource:///actors/AboutMessagePreviewParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource:///actors/AboutMessagePreviewChild.sys.mjs",
+-      events: {
+-        DOMDocElementInserted: { capture: true },
+-      },
+-    },
+-    matches: ["about:messagepreview", "about:messagepreview?*"],
+-    remoteTypes: ["privilegedabout"],
+-    enablePreference:
+-      "browser.newtabpage.activity-stream.asrouter.devtoolsEnabled",
+-  },
+ 
+   AboutPrivateBrowsing: {
+     parent: {
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+index 336f0d5e19..e16515d70a 100644
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -108,12 +108,6 @@ static const RedirEntry kRedirMap[] = {
+          nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+          nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+          nsIAboutModule::ALLOW_SCRIPT},
+-    {"messagepreview",
+-     "chrome://browser/content/messagepreview/messagepreview.html",
+-     nsIAboutModule::URI_MUST_LOAD_IN_CHILD |
+-         nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+-         nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+-         nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+     {"settings", "chrome://browser/content/preferences/preferences.xhtml",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI |
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
+index eabc0dd1ab..c7ebea8013 100644
+--- a/browser/components/about/components.conf
++++ b/browser/components/about/components.conf
+@@ -12,7 +12,6 @@ pages = [
+     'logins',
+     'loginsimportreport',
+     'firefoxview',
+-    'messagepreview',
+     'opentabs',
+     'policies',
+     'preferences',
+diff --git a/browser/components/controlcenter/content/protectionsPanel.inc.xhtml b/browser/components/controlcenter/content/protectionsPanel.inc.xhtml
+index e2aacd1b06..61f2dab962 100644
+--- a/browser/components/controlcenter/content/protectionsPanel.inc.xhtml
++++ b/browser/components/controlcenter/content/protectionsPanel.inc.xhtml
+@@ -48,13 +48,6 @@
+           </hbox>
+         </vbox>
+ 
+-        <toolbarseparator observes="cmd_reportBrokenSite"></toolbarseparator>
+-        <toolbarbutton id="protections-popup-report-broken-site-button"
+-                     command="cmd_reportBrokenSite"
+-                     class="subviewbutton subviewbutton-nav"
+-                     data-l10n-id="protections-panel-report-broken-site"
+-                     disabled="true"
+-                     closemenu="none"/>
+ 
+         <!-- Tracking Protection Section -->
+         <toolbarseparator></toolbarseparator>
+diff --git a/browser/components/messagepreview/actors/AboutMessagePreviewChild.sys.mjs b/browser/components/messagepreview/actors/AboutMessagePreviewChild.sys.mjs
+deleted file mode 100644
+index 3e8234ebdb..0000000000
+diff --git a/browser/components/messagepreview/actors/AboutMessagePreviewParent.sys.mjs b/browser/components/messagepreview/actors/AboutMessagePreviewParent.sys.mjs
+deleted file mode 100644
+index 56ca9ca1aa..0000000000
+diff --git a/browser/components/messagepreview/jar.mn b/browser/components/messagepreview/jar.mn
+deleted file mode 100644
+index 592a782d76..0000000000
+diff --git a/browser/components/messagepreview/limelight.svg b/browser/components/messagepreview/limelight.svg
+deleted file mode 100644
+index 2df3fffa5f..0000000000
+diff --git a/browser/components/messagepreview/messagepreview.css b/browser/components/messagepreview/messagepreview.css
+deleted file mode 100644
+index 7d25913e2c..0000000000
+diff --git a/browser/components/messagepreview/messagepreview.html b/browser/components/messagepreview/messagepreview.html
+deleted file mode 100644
+index 8c93b9c2e8..0000000000
+diff --git a/browser/components/messagepreview/messagepreview.js b/browser/components/messagepreview/messagepreview.js
+deleted file mode 100644
+index 95029f0eca..0000000000
+diff --git a/browser/components/messagepreview/moz.build b/browser/components/messagepreview/moz.build
+deleted file mode 100644
+index 12e3c73d26..0000000000
+diff --git a/browser/components/messagepreview/switch.svg b/browser/components/messagepreview/switch.svg
+deleted file mode 100644
+index 3e5cac729c..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/browser.toml b/browser/components/messagepreview/tests/browser/browser.toml
+deleted file mode 100644
+index 827436e474..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/browser_messagepreview_receivemessage.js b/browser/components/messagepreview/tests/browser/browser_messagepreview_receivemessage.js
+deleted file mode 100644
+index 8382bdd643..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/browser_messagepreview_show_bookmarks_bar.js b/browser/components/messagepreview/tests/browser/browser_messagepreview_show_bookmarks_bar.js
+deleted file mode 100644
+index 722303f7cc..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/browser_messagepreview_show_cfr.js b/browser/components/messagepreview/tests/browser/browser_messagepreview_show_cfr.js
+deleted file mode 100644
+index 1f65248efb..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/browser_messagepreview_show_featurecallout.js b/browser/components/messagepreview/tests/browser/browser_messagepreview_show_featurecallout.js
+deleted file mode 100644
+index 05fb93f4ab..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/browser_messagepreview_show_infobar.js b/browser/components/messagepreview/tests/browser/browser_messagepreview_show_infobar.js
+deleted file mode 100644
+index 4be2cf4cfc..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/browser_messagepreview_show_invalidmessage.js b/browser/components/messagepreview/tests/browser/browser_messagepreview_show_invalidmessage.js
+deleted file mode 100644
+index b99c83284c..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/browser_messagepreview_show_privatebrowsing.js b/browser/components/messagepreview/tests/browser/browser_messagepreview_show_privatebrowsing.js
+deleted file mode 100644
+index cc08977c0f..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/browser_messagepreview_show_spotlight.js b/browser/components/messagepreview/tests/browser/browser_messagepreview_show_spotlight.js
+deleted file mode 100644
+index 1cf652ce6d..0000000000
+diff --git a/browser/components/messagepreview/tests/browser/head.js b/browser/components/messagepreview/tests/browser/head.js
+deleted file mode 100644
+index 8a9ae33573..0000000000
+diff --git a/browser/components/moz.build b/browser/components/moz.build
+index af5aa325c6..4744b21079 100644
+--- a/browser/components/moz.build
++++ b/browser/components/moz.build
+@@ -41,7 +41,6 @@ DIRS += [
+     "enterprisepolicies",
+     "extensions",
+     "firefoxview",
+-    "messagepreview",
+     "migration",
+     "mozcachedohttp",
+     "multilineeditor",
+@@ -58,7 +57,6 @@ DIRS += [
+     "protections",
+     "protocolhandler",
+     "qrcode",
+-    "reportbrokensite",
+     "resistfingerprinting",
+     "screenshots",
+     "search",
+diff --git a/browser/components/reportbrokensite/ReportBrokenSite.sys.mjs b/browser/components/reportbrokensite/ReportBrokenSite.sys.mjs
+deleted file mode 100644
+index b5843868e7..0000000000
+diff --git a/browser/components/reportbrokensite/content/components/register.js b/browser/components/reportbrokensite/content/components/register.js
+deleted file mode 100644
+index 19e1c44efa..0000000000
+diff --git a/browser/components/reportbrokensite/content/components/url-input.css b/browser/components/reportbrokensite/content/components/url-input.css
+deleted file mode 100644
+index b3c5ed3c85..0000000000
+diff --git a/browser/components/reportbrokensite/content/components/url-input.mjs b/browser/components/reportbrokensite/content/components/url-input.mjs
+deleted file mode 100644
+index cb3751bfe2..0000000000
+diff --git a/browser/components/reportbrokensite/content/reportBrokenSitePanel.inc.xhtml b/browser/components/reportbrokensite/content/reportBrokenSitePanel.inc.xhtml
+deleted file mode 100644
+index b1afd5706d..0000000000
+diff --git a/browser/components/reportbrokensite/jar.mn b/browser/components/reportbrokensite/jar.mn
+deleted file mode 100644
+index be679dbee5..0000000000
+diff --git a/browser/components/reportbrokensite/moz.build b/browser/components/reportbrokensite/moz.build
+deleted file mode 100644
+index e14afac2f0..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser.toml b/browser/components/reportbrokensite/test/browser/browser.toml
+deleted file mode 100644
+index 11205b1d1b..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_a11y.js b/browser/components/reportbrokensite/test/browser/browser_a11y.js
+deleted file mode 100644
+index d9d1a6da29..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_addon_data_sent.js b/browser/components/reportbrokensite/test/browser/browser_addon_data_sent.js
+deleted file mode 100644
+index 4d2b77a55c..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_antitracking_data_sent.js b/browser/components/reportbrokensite/test/browser/browser_antitracking_data_sent.js
+deleted file mode 100644
+index 3692c0e57b..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_back_buttons.js b/browser/components/reportbrokensite/test/browser/browser_back_buttons.js
+deleted file mode 100644
+index 8a5b22e9a0..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_disabled_by_policy.js b/browser/components/reportbrokensite/test/browser/browser_disabled_by_policy.js
+deleted file mode 100644
+index becd161795..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_error_messages.js b/browser/components/reportbrokensite/test/browser/browser_error_messages.js
+deleted file mode 100644
+index 4a3a706c1a..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_experiment_data_sent.js b/browser/components/reportbrokensite/test/browser/browser_experiment_data_sent.js
+deleted file mode 100644
+index 86d04e171c..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_keyboard_navigation.js b/browser/components/reportbrokensite/test/browser/browser_keyboard_navigation.js
+deleted file mode 100644
+index 6e951e0b62..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_learn_more_link.js b/browser/components/reportbrokensite/test/browser/browser_learn_more_link.js
+deleted file mode 100644
+index 9909faf345..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_parent_menuitems.js b/browser/components/reportbrokensite/test/browser/browser_parent_menuitems.js
+deleted file mode 100644
+index 1aa2ba47f0..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_prefers_contrast.js b/browser/components/reportbrokensite/test/browser/browser_prefers_contrast.js
+deleted file mode 100644
+index ca8f25f700..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_report_preview.js b/browser/components/reportbrokensite/test/browser/browser_report_preview.js
+deleted file mode 100644
+index fbce7f12d5..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_report_send.js b/browser/components/reportbrokensite/test/browser/browser_report_send.js
+deleted file mode 100644
+index 2560dbab17..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_send_more_info.js b/browser/components/reportbrokensite/test/browser/browser_send_more_info.js
+deleted file mode 100644
+index 93b5429642..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_tab_key_order.js b/browser/components/reportbrokensite/test/browser/browser_tab_key_order.js
+deleted file mode 100644
+index b9be35d3e6..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_tab_switch_handling.js b/browser/components/reportbrokensite/test/browser/browser_tab_switch_handling.js
+deleted file mode 100644
+index 07a32bf9b7..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_url_widgets.js b/browser/components/reportbrokensite/test/browser/browser_url_widgets.js
+deleted file mode 100644
+index 87f1b4e9a4..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/browser_webcompat.com_fallback.js b/browser/components/reportbrokensite/test/browser/browser_webcompat.com_fallback.js
+deleted file mode 100644
+index 9bae4a3a1c..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/example_report_page.html b/browser/components/reportbrokensite/test/browser/example_report_page.html
+deleted file mode 100644
+index 46d58c3be3..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/head.js b/browser/components/reportbrokensite/test/browser/head.js
+deleted file mode 100644
+index 3ab427b447..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/send.js b/browser/components/reportbrokensite/test/browser/send.js
+deleted file mode 100644
+index 986640fc90..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/sendMoreInfoTestEndpoint.html b/browser/components/reportbrokensite/test/browser/sendMoreInfoTestEndpoint.html
+deleted file mode 100644
+index 39b1b3d25a..0000000000
+diff --git a/browser/components/reportbrokensite/test/browser/send_more_info.js b/browser/components/reportbrokensite/test/browser/send_more_info.js
+deleted file mode 100644
+index e14d71cbe4..0000000000
+diff --git a/browser/locales/en-US/browser/reportBrokenSite.ftl b/browser/locales/en-US/browser/reportBrokenSite.ftl
+deleted file mode 100644
+index b37c479480..0000000000
+diff --git a/toolkit/components/glean/metrics_index.py b/toolkit/components/glean/metrics_index.py
+index 89edb3ede6..b850480722 100644
+--- a/toolkit/components/glean/metrics_index.py
++++ b/toolkit/components/glean/metrics_index.py
+@@ -149,7 +149,6 @@ firefox_desktop_metrics = [
+     "toolkit/components/nimbus/metrics.yaml",
+     "toolkit/components/pictureinpicture/metrics.yaml",
+     "toolkit/components/places/metrics.yaml",
+-    "toolkit/components/reportbrokensite/metrics.yaml",
+     "toolkit/components/satchel/megalist/metrics.yaml",
+     "toolkit/components/search/metrics.yaml",
+     "toolkit/components/telemetry/metrics.yaml",
+@@ -223,7 +222,6 @@ firefox_desktop_pings = [
+     "services/fxaccounts/pings.yaml",
+     "services/sync/pings.yaml",
+     "toolkit/components/nimbus/pings.yaml",
+-    "toolkit/components/reportbrokensite/pings.yaml",
+     "toolkit/components/telemetry/pings.yaml",
+     "toolkit/modules/pings.yaml",
+     "toolkit/mozapps/update/shared_pings.yaml",
+diff --git a/toolkit/components/moz.build b/toolkit/components/moz.build
+index 1b36cb6a37..4749c6b103 100644
+--- a/toolkit/components/moz.build
++++ b/toolkit/components/moz.build
+@@ -73,7 +73,6 @@ DIRS += [
+     "remotebrowserutils",
+     "reflect",
+     "reputationservice",
+-    "reportbrokensite",
+     "resistfingerprinting",
+     "search",
+     "sessionstore",
+diff --git a/toolkit/components/reportbrokensite/ReportBrokenSiteChild.sys.mjs b/toolkit/components/reportbrokensite/ReportBrokenSiteChild.sys.mjs
+deleted file mode 100644
+index 639d73c64f..0000000000
+diff --git a/toolkit/components/reportbrokensite/ReportBrokenSiteParent.sys.mjs b/toolkit/components/reportbrokensite/ReportBrokenSiteParent.sys.mjs
+deleted file mode 100644
+index e0aca2349e..0000000000
+diff --git a/toolkit/components/reportbrokensite/metrics.yaml b/toolkit/components/reportbrokensite/metrics.yaml
+deleted file mode 100644
+index 6d5b9c9c9d..0000000000
+diff --git a/toolkit/components/reportbrokensite/moz.build b/toolkit/components/reportbrokensite/moz.build
+deleted file mode 100644
+index a11c0d4bfc..0000000000
+diff --git a/toolkit/components/reportbrokensite/pings.yaml b/toolkit/components/reportbrokensite/pings.yaml
+deleted file mode 100644
+index 7b8ee70c3c..0000000000
+diff --git a/toolkit/components/reportbrokensite/tests/moz.build b/toolkit/components/reportbrokensite/tests/moz.build
+deleted file mode 100644
+index 4e7e14eda0..0000000000
+diff --git a/toolkit/components/reportbrokensite/tests/pytest/python.toml b/toolkit/components/reportbrokensite/tests/pytest/python.toml
+deleted file mode 100644
+index af1967d365..0000000000
+diff --git a/toolkit/components/reportbrokensite/tests/pytest/test_mobile_metrics_match_desktop.py b/toolkit/components/reportbrokensite/tests/pytest/test_mobile_metrics_match_desktop.py
+deleted file mode 100644
+index f025debf5f..0000000000
+diff --git a/toolkit/modules/ActorManagerParent.sys.mjs b/toolkit/modules/ActorManagerParent.sys.mjs
+index a09681c772..f762790aed 100644
+--- a/toolkit/modules/ActorManagerParent.sys.mjs
++++ b/toolkit/modules/ActorManagerParent.sys.mjs
+@@ -544,22 +544,6 @@ let JSWINDOWACTORS = {
+     allFrames: true,
+   },
+ 
+-  ReportBrokenSite: {
+-    parent: {
+-      esModuleURI: "resource://gre/actors/ReportBrokenSiteParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource://gre/actors/ReportBrokenSiteChild.sys.mjs",
+-    },
+-    matches: [
+-      "http://*/*",
+-      "https://*/*",
+-      "about:certerror?*",
+-      "about:neterror?*",
+-    ],
+-    messageManagerGroups: ["browsers"],
+-    allFrames: true,
+-  },
+ 
+   TLSCertificateBinding: {
+     child: {
+-- 
+2.43.0
+

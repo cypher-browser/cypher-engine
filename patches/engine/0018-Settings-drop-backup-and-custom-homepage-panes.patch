@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 20:09:09 -0600
+Subject: [PATCH] Settings: drop backup and custom homepage panes
+
+---
+ browser/components/preferences/preferences.js | 8 +-------
+ 1 file changed, 1 insertion(+), 7 deletions(-)
+
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+index 02b384008d..eed6c8998e 100644
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -396,7 +396,6 @@ const CONFIG_PANES = Object.freeze({
+       "sync",
+       "importBrowserData",
+       "profiles",
+-      "backup",
+     ],
+     module: "chrome://browser/content/preferences/config/account-sync.mjs",
+     replaces: "sync",
+@@ -531,12 +530,7 @@ function init_all() {
+   // customHomepage is registered separately because its groups are set up by
+   // AboutPreferences.observe(), which only fires in the redesign path.
+   if (redesignEnabled) {
+-    SettingPaneManager.registerPane("customHomepage", {
+-      parent: "home",
+-      l10nId: "home-custom-homepage-subpage",
+-      groupIds: ["customHomepage"],
+-      module: "chrome://browser/content/preferences/config/home-startup.mjs",
+-    });
++    // Cypher: custom homepage pane came from the removed new tab page.
+   } else {
+     NimbusFeatures.moreFromMozilla.recordExposureEvent({ once: true });
+     if (NimbusFeatures.moreFromMozilla.getVariable("enabled")) {
+-- 
+2.43.0
+

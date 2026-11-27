@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 20:19:30 -0600
+Subject: [PATCH] Allow Cypher Shield's module to compile its WebAssembly
+ engine
+
+---
+ dom/security/nsContentSecurityUtils.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/dom/security/nsContentSecurityUtils.cpp b/dom/security/nsContentSecurityUtils.cpp
+index a077686a97..e1b365b3d3 100644
+--- a/dom/security/nsContentSecurityUtils.cpp
++++ b/dom/security/nsContentSecurityUtils.cpp
+@@ -639,6 +639,9 @@ bool nsContentSecurityUtils::IsEvalAllowed(JSContext* cx,
+ 
+       // The Browser Toolbox/Console
+       "debugger"_ns,
++
++      // Cypher Shield compiles its Rust blocking engine (WebAssembly) here.
++      "resource:///modules/cyphershield/CypherShield.sys.mjs"_ns,
+   };
+ 
+   // We also permit two specific idioms in eval()-like contexts. We'd like to
+-- 
+2.43.0
+

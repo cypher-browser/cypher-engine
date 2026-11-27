@@ -1,0 +1,2573 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Thu, 26 Nov 2026 20:06:13 -0600
+Subject: [PATCH] Remove promo system (asrouter) and welcome tour
+ (aboutwelcome); stub remaining imports
+
+---
+ browser/base/content/browser.js               |    7 -
+ browser/base/content/spotlight.html           |   48 -
+ browser/base/content/spotlight.js             |  152 -
+ browser/base/jar.mn                           |    2 -
+ browser/components/BrowserComponents.manifest |    2 -
+ .../components/DesktopActorRegistry.sys.mjs   |   40 -
+ browser/components/about/AboutRedirector.cpp  |    5 -
+ browser/components/about/components.conf      |    1 -
+ browser/components/aboutwelcome/.eslintrc.mjs |  171 -
+ .../actors/AboutWelcomeChild.sys.mjs          |  436 -
+ .../actors/AboutWelcomeParent.sys.mjs         |  444 -
+ .../aboutwelcome/assets/br-amo-fox-paint.svg  |    4 -
+ .../aboutwelcome/assets/br-fxa-fox-mirror.svg |    4 -
+ .../assets/br-gratitude-fox-rock.svg          |    4 -
+ .../assets/br-import-fox-house.svg            |    4 -
+ .../assets/br-set-default-fox-heart.svg       |    4 -
+ .../aboutwelcome/assets/confetti.svg          |   55 -
+ .../aboutwelcome/assets/device-migration.svg  |   36 -
+ .../aboutwelcome/assets/euo-chatbot.svg       |    4 -
+ .../assets/euo-tab-orientation.svg            |    4 -
+ .../assets/fox-doodle-backup-restore.svg      |  164 -
+ .../aboutwelcome/assets/fox-doodle-backup.svg |  217 -
+ .../aboutwelcome/assets/fox-doodle-tail.png   |  Bin 34903 -> 0 bytes
+ .../assets/fox-doodle-waving-static.png       |  Bin 10017 -> 0 bytes
+ .../aboutwelcome/assets/fox-doodle-waving.gif |  Bin 45426 -> 0 bytes
+ .../components/aboutwelcome/assets/heart.webp |  Bin 100396 -> 0 bytes
+ .../aboutwelcome/assets/long-zap.svg          |    4 -
+ .../mobile-download-qr-existing-user.svg      |    7 -
+ .../aboutwelcome/assets/mr-amo-collection.svg |    4 -
+ .../aboutwelcome/assets/mr-gratitude.svg      |    4 -
+ .../aboutwelcome/assets/mr-import.svg         |    4 -
+ .../aboutwelcome/assets/mr-pinprivate.svg     |    4 -
+ .../aboutwelcome/assets/mr-pintaskbar.svg     |    4 -
+ .../assets/mr-privacysegmentation.svg         |    4 -
+ .../assets/mr-rtamo-background-image.svg      |    4 -
+ .../aboutwelcome/assets/mr-settodefault.svg   |    4 -
+ .../aboutwelcome/assets/noodle-C.svg          |    6 -
+ .../aboutwelcome/assets/noodle-outline-L.svg  |   13 -
+ .../aboutwelcome/assets/noodle-solid-L.svg    |    6 -
+ .../assets/nuo-taborientation.svg             |    5 -
+ .../aboutwelcome/assets/person-typing.svg     |    4 -
+ .../aboutwelcome/assets/short-zap.svg         |    4 -
+ .../aboutwelcome/assets/splash-logo.svg       |    4 -
+ .../assets/tabs-side-zap-transparent.svg      |   14 -
+ .../assets/tabs-top-zap-transparent.svg       |   14 -
+ .../aboutwelcome/content-src/aboutwelcome.jsx |  149 -
+ .../content-src/aboutwelcome.scss             |    1 -
+ .../content/aboutwelcome.bundle.js            | 4899 ----------
+ .../aboutwelcome/content/aboutwelcome.css     | 4182 ---------
+ .../aboutwelcome/content/aboutwelcome.html    |   56 -
+ .../aboutwelcome/content/onboarding.ftl       |   18 -
+ .../components/aboutwelcome/docs/index.rst    |   97 -
+ browser/components/aboutwelcome/jar.mn        |   47 -
+ .../aboutwelcome/karma.mc.config.js           |  161 -
+ .../modules/AWToolbarUtils.sys.mjs            |   94 -
+ .../modules/AboutWelcomeDefaults.sys.mjs      | 1105 ---
+ .../modules/AboutWelcomeTelemetry.sys.mjs     |  446 -
+ browser/components/aboutwelcome/moz.build     |   30 +-
+ .../components/aboutwelcome/package-lock.json | 7509 ----------------
+ browser/components/aboutwelcome/package.json  |   80 -
+ .../aboutwelcome/stubs/AWToolbarUtils.sys.mjs |   23 +
+ .../aboutwelcome/tests/browser/browser.toml   |   84 -
+ ...owser_aboutwelcome_animation_play_pause.js |  179 -
+ .../browser_aboutwelcome_attribution.js       |  221 -
+ .../browser_aboutwelcome_campaign_actions.js  |  142 -
+ .../browser_aboutwelcome_configurable_ui.js   | 1117 ---
+ .../browser_aboutwelcome_embedded_browser.js  |   37 -
+ .../browser_aboutwelcome_fxa_signin_flow.js   |  355 -
+ .../browser/browser_aboutwelcome_glean.js     |  147 -
+ .../browser/browser_aboutwelcome_import.js    |   94 -
+ .../browser_aboutwelcome_impression_action.js |  194 -
+ .../browser_aboutwelcome_mobile_downloads.js  |   94 -
+ .../browser_aboutwelcome_multiselect.js       |  166 -
+ ...er_aboutwelcome_multistage_addonspicker.js |  313 -
+ ...browser_aboutwelcome_multistage_default.js |  863 --
+ ...r_aboutwelcome_multistage_experimentAPI.js |  382 -
+ ...boutwelcome_multistage_languageSwitcher.js |  756 --
+ .../browser_aboutwelcome_multistage_mr.js     | 1308 ---
+ ...ser_aboutwelcome_multistage_transitions.js |  234 -
+ .../browser_aboutwelcome_nimbus_gate.js       |  284 -
+ .../browser/browser_aboutwelcome_observer.js  |   78 -
+ .../browser_aboutwelcome_restore_backup.js    |  124 -
+ .../browser/browser_aboutwelcome_rtamo.js     |  230 -
+ .../browser_aboutwelcome_screen_targeting.js  |  311 -
+ .../browser_aboutwelcome_toolbar_button.js    |  100 -
+ ...wser_aboutwelcome_upgrade_multistage_mr.js |  320 -
+ .../aboutwelcome/tests/browser/head.js        |  176 -
+ .../aboutwelcome/tests/unit/unit-entry.js     |  673 --
+ .../xpcshell/test_AboutWelcomeAttribution.js  |   69 -
+ .../xpcshell/test_AboutWelcomeTelemetry.js    |  438 -
+ .../test_AboutWelcomeTelemetry_exposure.js    |   79 -
+ .../aboutwelcome/tests/xpcshell/xpcshell.toml |   11 -
+ .../webpack.aboutwelcome.config.js            |   24 -
+ .../components/aboutwelcome/yamscripts.yml    |   45 -
+ browser/components/asrouter/.eslintrc.mjs     |  179 -
+ .../asrouter/actors/ASRouterChild.sys.mjs     |  118 -
+ .../asrouter/actors/ASRouterParent.sys.mjs    |   97 -
+ .../asrouter/bin/import-rollouts.js           |  376 -
+ browser/components/asrouter/bin/try-runner.js |  307 -
+ .../asrouter-newtab-multistage.jsx            |   90 -
+ .../asrouter/content-src/asrouter-utils.mjs   |  107 -
+ .../ASRouterAdmin/ASRouterAdmin.jsx           | 1445 ---
+ .../ASRouterAdmin/ASRouterAdmin.scss          |  478 -
+ .../components/ASRouterAdmin/CopyButton.jsx   |   33 -
+ .../ASRouterAdmin/ImpressionsSection.jsx      |  142 -
+ .../ASRouterAdmin/SimpleHashRouter.jsx        |   35 -
+ .../components/ActionChecklist.jsx            |  147 -
+ .../content-src/components/AdditionalCTA.jsx  |   78 -
+ .../content-src/components/AddonsPicker.jsx   |  139 -
+ .../content-src/components/CTAParagraph.jsx   |   64 -
+ .../components/ConfirmationChecklist.jsx      |   65 -
+ .../content-src/components/ContentTiles.jsx   |  456 -
+ .../content-src/components/ContentToggle.jsx  |   27 -
+ .../components/EmbeddedBackupRestore.jsx      |   84 -
+ .../components/EmbeddedBrowser.jsx            |   74 -
+ .../components/EmbeddedFxBackupOptIn.jsx      |  103 -
+ .../components/EmbeddedMigrationWizard.jsx    |   89 -
+ .../content-src/components/HelpText.jsx       |   52 -
+ .../content-src/components/HeroImage.jsx      |   26 -
+ .../content-src/components/InstallButton.jsx  |   90 -
+ .../components/LanguageSwitcher.jsx           |  311 -
+ .../content-src/components/LinkParagraph.jsx  |  132 -
+ .../content-src/components/MSLocalized.jsx    |  136 -
+ .../components/MobileDownloads.jsx            |   73 -
+ .../content-src/components/MultiSelect.jsx    |  249 -
+ .../components/MultiStageAboutWelcome.jsx     | 1050 ---
+ .../components/MultiStageProtonScreen.jsx     | 1078 ---
+ .../components/OnboardingVideo.jsx            |   34 -
+ .../components/PinnableSitesList.jsx          |   95 -
+ .../content-src/components/SingleSelect.jsx   |  221 -
+ .../content-src/components/SubmenuButton.jsx  |  190 -
+ .../content-src/components/TextAreaTile.jsx   |  103 -
+ .../content-src/components/TextBoxTile.jsx    |   25 -
+ .../content-src/components/TileButton.jsx     |   37 -
+ .../content-src/components/TileList.jsx       |   52 -
+ .../asrouter/content-src/components/Zap.jsx   |   60 -
+ .../asrouter-newtab-multistage.scss           |   40 -
+ .../asrouter/content-src/lib/addUtmParams.mjs |   34 -
+ .../content-src/lib/multistage-utils.mjs      |  129 -
+ ...kgroundTaskMessagingExperiment.schema.json |  359 -
+ .../schemas/FxMSCommon.schema.json            |  128 -
+ .../schemas/MessagingExperiment.schema.json   | 2022 -----
+ .../corpus/ReachExperiments.messages.json     |   15 -
+ .../schemas/extract-test-corpus.js            |   65 -
+ .../content-src/schemas/make-schemas.py       |  479 -
+ .../schemas/message-group.schema.json         |   64 -
+ .../schemas/provider-response.schema.json     |   67 -
+ .../styles/_feature-callout-theme.scss        |  109 -
+ .../content-src/styles/_feature-callout.scss  | 1099 ---
+ .../content-src/styles/_multistage.scss       | 3438 -------
+ .../templates/CFRUrlbarChiclet.schema.json    |   66 -
+ .../templates/ExtensionDoorhanger.schema.json |  320 -
+ .../CFR/templates/InfoBar.schema.json         |  285 -
+ .../ActionOnlyMessage.schema.json             |   38 -
+ .../BookmarksBarButton.schema.json            |   40 -
+ .../OnboardingMessage/MenuMessage.schema.json |  121 -
+ .../NewtabMessage.schema.json                 |   27 -
+ .../OnboardingMessage/Spotlight.schema.json   |   78 -
+ .../ToolbarBadgeMessage.schema.json           |   45 -
+ .../UpdateAction.schema.json                  |   47 -
+ .../PBNewtab/NewtabPromoMessage.schema.json   |  104 -
+ .../ToastNotification.schema.json             |  128 -
+ .../asrouter/content/asrouter-admin.bundle.js | 1525 ----
+ .../asrouter/content/asrouter-admin.html      |   37 -
+ .../asrouter/content/assets/checkmark-16.svg  |    6 -
+ .../asrouter/content/assets/close-16.svg      |    6 -
+ .../assets/desktop-to-mobile-banner.svg       |    4 -
+ .../assets/desktop-to-mobile-eu-QR.svg        |    9 -
+ .../assets/desktop-to-mobile-non-eu-QR.svg    |    8 -
+ .../content/assets/fox-with-box-on-cloud.svg  |    4 -
+ .../content/assets/fox-with-checkmark.svg     |   30 -
+ .../content/assets/fox-with-devices.svg       |    4 -
+ .../content/assets/fox-with-locked-box.svg    |    4 -
+ .../content/assets/fox-with-mobile.svg        |    4 -
+ .../content/assets/fox-with-profiles.svg      |   33 -
+ .../content/assets/glyph-cfr-feature-16.svg   |    4 -
+ .../content/assets/glyph-mail-mask-16.svg     |    4 -
+ .../content/assets/glyph-webextension-16.svg  |    4 -
+ .../content/assets/hero-relay-email-masks.svg |  132 -
+ .../content/assets/shield-checkmark-16.svg    |    7 -
+ .../content/assets/smiling-fox-icon.svg       |    4 -
+ .../asrouter/content/assets/subtract-16.svg   |    6 -
+ .../assets/tabgroups/hort-animated-dark.svg   |    4 -
+ .../assets/tabgroups/hort-animated-light.svg  |    4 -
+ .../assets/tabgroups/hort-static-dark.svg     |  113 -
+ .../assets/tabgroups/hort-static-light.svg    |  102 -
+ .../assets/tabgroups/vert-animated-dark.svg   |    4 -
+ .../assets/tabgroups/vert-animated-light.svg  |    4 -
+ .../assets/tabgroups/vert-static-dark.svg     |   86 -
+ .../assets/tabgroups/vert-static-light.svg    |   85 -
+ .../ASRouterAdmin/ASRouterAdmin.css           |  378 -
+ .../ASRouterNewTabMessageChild.sys.mjs        |   13 -
+ .../ASRouterNewTabMessageParent.sys.mjs       |   37 -
+ .../asrouter-newtab-message.css               |   90 -
+ .../asrouter-newtab-message.mjs               |  188 -
+ .../asrouter-newtab-message.stories.mjs       |  145 -
+ .../asrouter-newtab-multistage.bundle.js      | 4402 ---------
+ .../asrouter-newtab-multistage.css            | 4215 ---------
+ .../components/menu-message/menu-message.css  |  117 -
+ .../components/menu-message/menu-message.mjs  |  176 -
+ .../menu-message/menu-message.stories.mjs     |   78 -
+ .../content/components/remote-text.js         |   72 -
+ browser/components/asrouter/content/render.js |    7 -
+ .../components/asrouter/docs/about-welcome.md |  107 -
+ .../asrouter/docs/aboutwelcome-1.png          |  Bin 122426 -> 0 bytes
+ .../docs/aboutwelcome-addons-picker.png       |  Bin 65230 -> 0 bytes
+ .../docs/aboutwelcome-migration-wizard.png    |  Bin 32282 -> 0 bytes
+ .../docs/aboutwelcome-mobile-downloads.png    |  Bin 30971 -> 0 bytes
+ .../docs/aboutwelcome-multiselect.png         |  Bin 28402 -> 0 bytes
+ .../asrouter/docs/aboutwelcome-res-1.png      |  Bin 104640 -> 0 bytes
+ .../aboutwelcome-single-select-picker.png     |  Bin 28594 -> 0 bytes
+ .../asrouter/docs/aboutwelcome-themes.png     |  Bin 27909 -> 0 bytes
+ .../components/asrouter/docs/action-only.md   |   27 -
+ .../asrouter/docs/amo-install-page.png        |  Bin 507452 -> 0 bytes
+ .../asrouter/docs/asrouter-general.png        |  Bin 414745 -> 0 bytes
+ .../asrouter/docs/asrouter-impressions.png    |  Bin 299043 -> 0 bytes
+ .../asrouter/docs/asrouter-newtab-message.md  |  113 -
+ .../asrouter-newtab-multistage-message.md     |  112 -
+ .../asrouter/docs/asrouter-targeting.png      |  Bin 302978 -> 0 bytes
+ .../asrouter/docs/building-and-testing.md     |  134 -
+ .../asrouter/docs/cfr-doorhanger.png          |  Bin 70244 -> 0 bytes
+ .../docs/cfr_doorhanger_screenshot.png        |  Bin 257709 -> 0 bytes
+ .../asrouter/docs/content-tiles.png           |  Bin 50892 -> 0 bytes
+ .../docs/contextual-feature-recommendation.md |  114 -
+ .../asrouter/docs/debugging-docs.md           |  118 -
+ .../asrouter/docs/feature-callout-survey.png  |  Bin 12534 -> 0 bytes
+ .../asrouter/docs/feature-callout.md          |  874 --
+ .../asrouter/docs/feature-callout.png         |  Bin 188755 -> 0 bytes
+ browser/components/asrouter/docs/first-run.md |   85 -
+ .../asrouter/docs/frequency-caps.md           |   86 -
+ browser/components/asrouter/docs/index.rst    |  136 -
+ browser/components/asrouter/docs/infobar.png  |  Bin 106424 -> 0 bytes
+ browser/components/asrouter/docs/infobars.md  |   60 -
+ .../components/asrouter/docs/menu-message.md  |  119 -
+ .../components/asrouter/docs/menu-message.png |  Bin 155514 -> 0 bytes
+ .../asrouter/docs/message-groups.png          |  Bin 165762 -> 0 bytes
+ .../docs/message-routing-overview.png         |  Bin 50250 -> 0 bytes
+ .../asrouter/docs/messaging-glossary.rst      |  129 -
+ .../asrouter/docs/moments-image.png           |  Bin 151811 -> 0 bytes
+ .../components/asrouter/docs/moments-page.md  |   64 -
+ .../components/asrouter/docs/multi-message.md |   68 -
+ .../asrouter/docs/multi-message.svg           |    4 -
+ .../asrouter/docs/private-browsing.md         |   55 -
+ .../asrouter/docs/private-browsing.png        |  Bin 139858 -> 0 bytes
+ .../components/asrouter/docs/remote_cfr.md    |  141 -
+ .../asrouter/docs/rtamo-landing-page.png      |  Bin 592997 -> 0 bytes
+ .../components/asrouter/docs/selected-PB.png  |  Bin 24388 -> 0 bytes
+ browser/components/asrouter/docs/skylight.md  |   49 -
+ .../asrouter/docs/spotlight-tiles.png         |  Bin 16310 -> 0 bytes
+ browser/components/asrouter/docs/spotlight.md |   26 -
+ .../components/asrouter/docs/spotlight.png    |  Bin 16396 -> 0 bytes
+ .../asrouter/docs/targeting-attributes.md     | 1385 ---
+ .../asrouter/docs/targeting-guide.md          |  122 -
+ browser/components/asrouter/docs/telemetry.md |   97 -
+ browser/components/asrouter/jar.mn            |   42 -
+ .../components/asrouter/karma.mc.config.js    |  312 -
+ .../asrouter/modules/ASRouter.sys.mjs         | 2681 ------
+ .../modules/ASRouterDefaultConfig.sys.mjs     |   73 -
+ .../modules/ASRouterNewTabHook.sys.mjs        |  116 -
+ ...SRouterParentProcessMessageHandler.sys.mjs |  171 -
+ .../modules/ASRouterPreferences.sys.mjs       |  331 -
+ .../modules/ASRouterScreenUtils.sys.mjs       |  159 -
+ .../asrouter/modules/ASRouterStorage.sys.mjs  |  450 -
+ .../modules/ASRouterTargeting.sys.mjs         | 1870 ----
+ .../modules/ASRouterTelemetry.sys.mjs         |  262 -
+ .../modules/ASRouterTriggerListeners.sys.mjs  | 1991 ----
+ .../asrouter/modules/ActorConstants.mjs       |   50 -
+ .../modules/BookmarksBarButton.sys.mjs        |  107 -
+ .../modules/CFRMessageProvider.sys.mjs        |  906 --
+ .../asrouter/modules/CFRPageActions.sys.mjs   | 1097 ---
+ .../asrouter/modules/FeatureCallout.sys.mjs   | 2675 ------
+ .../modules/FeatureCalloutBroker.sys.mjs      |  219 -
+ .../modules/FeatureCalloutMessages.sys.mjs    |  860 --
+ .../asrouter/modules/InfoBar.sys.mjs          |  743 --
+ .../asrouter/modules/MenuMessage.sys.mjs      |  341 -
+ .../MessagingExperimentConstants.sys.mjs      |   60 -
+ .../asrouter/modules/MomentsPageHub.sys.mjs   |  157 -
+ .../modules/OnboardingMessageProvider.sys.mjs | 3446 -------
+ .../asrouter/modules/PageEventManager.sys.mjs |  165 -
+ .../modules/PanelTestProvider.sys.mjs         | 4250 ---------
+ .../asrouter/modules/RemoteL10n.sys.mjs       |  268 -
+ .../asrouter/modules/Spotlight.sys.mjs        |  123 -
+ .../modules/ToastNotification.sys.mjs         |  246 -
+ .../asrouter/modules/ToolbarBadgeHub.sys.mjs  |  271 -
+ browser/components/asrouter/moz.build         |   87 +-
+ browser/components/asrouter/package-lock.json | 7970 -----------------
+ browser/components/asrouter/package.json      |   85 -
+ .../asrouter/stubs/ASRouter.sys.mjs           |   25 +
+ .../stubs/ASRouterDefaultConfig.sys.mjs       |   23 +
+ .../asrouter/stubs/ASRouterNewTabHook.sys.mjs |   23 +
+ .../stubs/ASRouterScreenUtils.sys.mjs         |   23 +
+ .../asrouter/stubs/ASRouterTargeting.sys.mjs  |   26 +
+ .../asrouter/stubs/CFRPageActions.sys.mjs     |   24 +
+ .../components/asrouter/stubs/InfoBar.sys.mjs |   23 +
+ .../asrouter/stubs/MenuMessage.sys.mjs        |   23 +
+ .../stubs/OnboardingMessageProvider.sys.mjs   |   23 +
+ .../asrouter/stubs/Spotlight.sys.mjs          |   23 +
+ .../asrouter/stubs/ToastNotification.sys.mjs  |   23 +
+ .../InflightAssetsMessageProvider.sys.mjs     |  243 -
+ .../NimbusRolloutMessageProvider.sys.mjs      | 4038 ---------
+ .../asrouter/tests/browser/browser.toml       |  101 -
+ .../browser/browser_asrouter_bug1761522.js    |  239 -
+ .../browser/browser_asrouter_bug1800087.js    |   48 -
+ .../tests/browser/browser_asrouter_cfr.js     |  869 --
+ .../browser_asrouter_experimentsAPILoader.js  |  394 -
+ .../browser_asrouter_group_frequency.js       |  188 -
+ .../browser_asrouter_group_userprefs.js       |  159 -
+ .../tests/browser/browser_asrouter_infobar.js | 1486 ---
+ .../browser/browser_asrouter_keyboard_cfr.js  |  162 -
+ .../browser/browser_asrouter_menu_messages.js |  821 --
+ .../browser_asrouter_milestone_message_cfr.js |   79 -
+ .../browser_asrouter_momentspagehub.js        |  116 -
+ .../browser_asrouter_newtab_messages.js       |  621 --
+ ...ser_asrouter_newtab_multistage_messages.js |  503 --
+ .../browser/browser_asrouter_targeting.js     | 2985 ------
+ ...browser_asrouter_toast_notification-gif.js |   90 -
+ .../browser_asrouter_toast_notification.js    |  183 -
+ .../browser/browser_asrouter_toolbarbadge.js  |  149 -
+ .../browser_asrouter_universal_infobar.js     |  934 --
+ .../browser_backup_restore_spotlight.js       |  181 -
+ .../browser/browser_bookmarks_bar_button.js   |  241 -
+ .../browser_coenrolling_messaging_features.js |  272 -
+ .../tests/browser/browser_feature_callout.js  |  543 --
+ .../browser_feature_callout_in_chrome.js      | 1477 ---
+ .../browser/browser_feature_callout_panel.js  |  859 --
+ .../browser/browser_multistage_spotlight.js   |  336 -
+ .../browser_multistage_spotlight_telemetry.js |  141 -
+ .../tests/browser/browser_remote_l10n.js      |   68 -
+ .../browser/browser_trigger_listeners.js      | 1002 ---
+ .../browser/browser_trigger_messagesLoaded.js |  178 -
+ .../components/asrouter/tests/browser/head.js |  178 -
+ .../tests/browser/messages/browser.toml       |    7 -
+ .../messages/browser_messages_finish_setup.js |  181 -
+ .../asrouter/tests/browser/messages/head.js   |   11 -
+ .../asrouter/tests/chrome/chrome.toml         |    3 -
+ .../tests/chrome/test_menu_message.html       |  330 -
+ .../schemas/asrouter_event_ping.schema.json   |   36 -
+ .../asrouter/tests/unit/ASRouter.test.js      | 3434 -------
+ .../asrouter/tests/unit/ASRouterChild.test.js |   59 -
+ .../tests/unit/ASRouterNewTabHook.test.js     |  153 -
+ .../tests/unit/ASRouterParent.test.js         |   83 -
+ ...SRouterParentProcessMessageHandler.test.js |  402 -
+ .../tests/unit/ASRouterPreferences.test.js    |  482 -
+ .../tests/unit/ASRouterStorage.test.js        |  904 --
+ .../tests/unit/ASRouterTargeting.test.js      |  579 --
+ .../unit/ASRouterTriggerListeners.test.js     |  926 --
+ .../tests/unit/CFRMessageProvider.test.js     |    9 -
+ .../tests/unit/CFRPageActions.test.js         | 1420 ---
+ .../tests/unit/MessageLoaderUtils.test.js     |  459 -
+ .../tests/unit/MomentsPageHub.test.js         |  297 -
+ .../asrouter/tests/unit/RemoteL10n.test.js    |  234 -
+ .../asrouter/tests/unit/TargetingDocs.test.js |   71 -
+ .../tests/unit/ToolbarBadgeHub.test.js        |  482 -
+ .../tests/unit/asrouter-utils.test.js         |  110 -
+ .../asrouter/tests/unit/constants.js          |  136 -
+ .../components/ASRouterAdmin.test.jsx         |  270 -
+ .../components/ActionChecklist.test.jsx       |  246 -
+ .../components/AddonsPicker.test.jsx          |  126 -
+ .../components/CTAParagraph.test.jsx          |   56 -
+ .../components/ContentTiles.test.jsx          | 1338 ---
+ .../components/ContentToggle.test.jsx         |   57 -
+ .../components/EmbeddedBackupRestore.test.jsx |  125 -
+ .../components/EmbeddedFxBackupOptIn.test.jsx |  101 -
+ .../content-src/components/HelpText.test.jsx  |   41 -
+ .../content-src/components/HeroImage.test.jsx |   40 -
+ .../components/InstallButton.test.jsx         |   49 -
+ .../components/LinkParagraph.test.jsx         |  243 -
+ .../components/MSLocalized.test.jsx           |   48 -
+ .../components/MobileDownloads.test.jsx       |   69 -
+ .../components/MultiSelect.test.jsx           |  383 -
+ .../components/MultiStageAWProton.test.jsx    | 1907 ----
+ .../MultiStageAboutWelcome.test.jsx           | 1766 ----
+ .../components/OnboardingVideoTest.test.jsx   |   45 -
+ .../components/PinnableSitesList.test.jsx     |  307 -
+ .../components/TextBoxTile.test.jsx           |   54 -
+ .../unit/content-src/lib/addUtmParams.test.js |   37 -
+ .../unit/modules/ASRouterScreenUtils.test.jsx |  313 -
+ .../templates/ExtensionDoorhanger.test.jsx    |  112 -
+ .../asrouter/tests/unit/unit-entry.js         |  714 --
+ .../components/asrouter/tests/unit/utils.js   |  308 -
+ .../asrouter/tests/xpcshell/head.js           |  113 -
+ ...rPreferences_maybeSetMessagingProfileID.js |   61 -
+ .../test_ASRouterTargeting_attribution.js     |   94 -
+ .../test_ASRouterTargeting_snapshot.js        |  204 -
+ .../tests/xpcshell/test_ASRouterTelemetry.js  |  588 --
+ .../test_ASRouter_getTargetingParameters.js   |   73 -
+ ...st_ASRouter_shouldShowMessagesToProfile.js |   57 -
+ .../tests/xpcshell/test_CFRMessageProvider.js |   33 -
+ .../test_InflightAssetsMessageProvider.js     |   42 -
+ .../test_NimbusRolloutMessageProvider.js      |   42 -
+ .../test_OnboardingMessageProvider.js         |  229 -
+ .../tests/xpcshell/test_PanelTestProvider.js  |   98 -
+ .../tests/xpcshell/test_reach_experiments.js  |   98 -
+ .../tests/xpcshell/test_remoteExperiments.js  |   37 -
+ .../asrouter/tests/xpcshell/xpcshell.toml     |   41 -
+ .../asrouter/webpack.asrouter-admin.config.js |   33 -
+ ...bpack.asrouter-newtab-multistage.config.js |   20 -
+ .../asrouter/webpack.base.config.js           |   33 -
+ browser/components/asrouter/yamscripts.yml    |   55 -
+ browser/locales/jar.mn                        |    1 -
+ 400 files changed, 299 insertions(+), 138883 deletions(-)
+ delete mode 100644 browser/base/content/spotlight.html
+ delete mode 100644 browser/base/content/spotlight.js
+ delete mode 100644 browser/components/aboutwelcome/.eslintrc.mjs
+ delete mode 100644 browser/components/aboutwelcome/actors/AboutWelcomeChild.sys.mjs
+ delete mode 100644 browser/components/aboutwelcome/actors/AboutWelcomeParent.sys.mjs
+ delete mode 100644 browser/components/aboutwelcome/assets/br-amo-fox-paint.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/br-fxa-fox-mirror.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/br-gratitude-fox-rock.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/br-import-fox-house.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/br-set-default-fox-heart.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/confetti.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/device-migration.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/euo-chatbot.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/euo-tab-orientation.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/fox-doodle-backup-restore.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/fox-doodle-backup.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/fox-doodle-tail.png
+ delete mode 100644 browser/components/aboutwelcome/assets/fox-doodle-waving-static.png
+ delete mode 100644 browser/components/aboutwelcome/assets/fox-doodle-waving.gif
+ delete mode 100644 browser/components/aboutwelcome/assets/heart.webp
+ delete mode 100644 browser/components/aboutwelcome/assets/long-zap.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/mobile-download-qr-existing-user.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/mr-amo-collection.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/mr-gratitude.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/mr-import.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/mr-pinprivate.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/mr-pintaskbar.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/mr-privacysegmentation.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/mr-rtamo-background-image.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/mr-settodefault.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/noodle-C.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/noodle-outline-L.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/noodle-solid-L.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/nuo-taborientation.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/person-typing.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/short-zap.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/splash-logo.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/tabs-side-zap-transparent.svg
+ delete mode 100644 browser/components/aboutwelcome/assets/tabs-top-zap-transparent.svg
+ delete mode 100644 browser/components/aboutwelcome/content-src/aboutwelcome.jsx
+ delete mode 100644 browser/components/aboutwelcome/content-src/aboutwelcome.scss
+ delete mode 100644 browser/components/aboutwelcome/content/aboutwelcome.bundle.js
+ delete mode 100644 browser/components/aboutwelcome/content/aboutwelcome.css
+ delete mode 100644 browser/components/aboutwelcome/content/aboutwelcome.html
+ delete mode 100644 browser/components/aboutwelcome/content/onboarding.ftl
+ delete mode 100644 browser/components/aboutwelcome/docs/index.rst
+ delete mode 100644 browser/components/aboutwelcome/jar.mn
+ delete mode 100644 browser/components/aboutwelcome/karma.mc.config.js
+ delete mode 100644 browser/components/aboutwelcome/modules/AWToolbarUtils.sys.mjs
+ delete mode 100644 browser/components/aboutwelcome/modules/AboutWelcomeDefaults.sys.mjs
+ delete mode 100644 browser/components/aboutwelcome/modules/AboutWelcomeTelemetry.sys.mjs
+ delete mode 100644 browser/components/aboutwelcome/package-lock.json
+ delete mode 100644 browser/components/aboutwelcome/package.json
+ create mode 100644 browser/components/aboutwelcome/stubs/AWToolbarUtils.sys.mjs
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser.toml
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_animation_play_pause.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_attribution.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_campaign_actions.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_configurable_ui.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_embedded_browser.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_fxa_signin_flow.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_glean.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_import.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_impression_action.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_mobile_downloads.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multiselect.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_addonspicker.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_default.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_experimentAPI.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_languageSwitcher.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_mr.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_transitions.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_nimbus_gate.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_observer.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_restore_backup.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_rtamo.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_screen_targeting.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_toolbar_button.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_upgrade_multistage_mr.js
+ delete mode 100644 browser/components/aboutwelcome/tests/browser/head.js
+ delete mode 100644 browser/components/aboutwelcome/tests/unit/unit-entry.js
+ delete mode 100644 browser/components/aboutwelcome/tests/xpcshell/test_AboutWelcomeAttribution.js
+ delete mode 100644 browser/components/aboutwelcome/tests/xpcshell/test_AboutWelcomeTelemetry.js
+ delete mode 100644 browser/components/aboutwelcome/tests/xpcshell/test_AboutWelcomeTelemetry_exposure.js
+ delete mode 100644 browser/components/aboutwelcome/tests/xpcshell/xpcshell.toml
+ delete mode 100644 browser/components/aboutwelcome/webpack.aboutwelcome.config.js
+ delete mode 100644 browser/components/aboutwelcome/yamscripts.yml
+ delete mode 100644 browser/components/asrouter/.eslintrc.mjs
+ delete mode 100644 browser/components/asrouter/actors/ASRouterChild.sys.mjs
+ delete mode 100644 browser/components/asrouter/actors/ASRouterParent.sys.mjs
+ delete mode 100644 browser/components/asrouter/bin/import-rollouts.js
+ delete mode 100644 browser/components/asrouter/bin/try-runner.js
+ delete mode 100644 browser/components/asrouter/content-src/asrouter-newtab-multistage.jsx
+ delete mode 100644 browser/components/asrouter/content-src/asrouter-utils.mjs
+ delete mode 100644 browser/components/asrouter/content-src/components/ASRouterAdmin/ASRouterAdmin.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/ASRouterAdmin/ASRouterAdmin.scss
+ delete mode 100644 browser/components/asrouter/content-src/components/ASRouterAdmin/CopyButton.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/ASRouterAdmin/ImpressionsSection.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/ASRouterAdmin/SimpleHashRouter.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/ActionChecklist.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/AdditionalCTA.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/AddonsPicker.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/CTAParagraph.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/ConfirmationChecklist.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/ContentTiles.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/ContentToggle.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/EmbeddedBackupRestore.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/EmbeddedBrowser.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/EmbeddedFxBackupOptIn.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/EmbeddedMigrationWizard.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/HelpText.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/HeroImage.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/InstallButton.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/LanguageSwitcher.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/LinkParagraph.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/MSLocalized.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/MobileDownloads.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/MultiSelect.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/MultiStageAboutWelcome.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/MultiStageProtonScreen.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/OnboardingVideo.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/PinnableSitesList.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/SingleSelect.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/SubmenuButton.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/TextAreaTile.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/TextBoxTile.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/TileButton.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/TileList.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/Zap.jsx
+ delete mode 100644 browser/components/asrouter/content-src/components/asrouter-newtab-multistage/asrouter-newtab-multistage.scss
+ delete mode 100644 browser/components/asrouter/content-src/lib/addUtmParams.mjs
+ delete mode 100644 browser/components/asrouter/content-src/lib/multistage-utils.mjs
+ delete mode 100644 browser/components/asrouter/content-src/schemas/BackgroundTaskMessagingExperiment.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/schemas/FxMSCommon.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/schemas/corpus/ReachExperiments.messages.json
+ delete mode 100644 browser/components/asrouter/content-src/schemas/extract-test-corpus.js
+ delete mode 100755 browser/components/asrouter/content-src/schemas/make-schemas.py
+ delete mode 100644 browser/components/asrouter/content-src/schemas/message-group.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/schemas/provider-response.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/styles/_feature-callout-theme.scss
+ delete mode 100644 browser/components/asrouter/content-src/styles/_feature-callout.scss
+ delete mode 100644 browser/components/asrouter/content-src/styles/_multistage.scss
+ delete mode 100644 browser/components/asrouter/content-src/templates/CFR/templates/CFRUrlbarChiclet.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/CFR/templates/ExtensionDoorhanger.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/CFR/templates/InfoBar.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/OnboardingMessage/ActionOnlyMessage.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/OnboardingMessage/BookmarksBarButton.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/OnboardingMessage/MenuMessage.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/OnboardingMessage/NewtabMessage.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/OnboardingMessage/Spotlight.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/OnboardingMessage/ToolbarBadgeMessage.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/OnboardingMessage/UpdateAction.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/PBNewtab/NewtabPromoMessage.schema.json
+ delete mode 100644 browser/components/asrouter/content-src/templates/ToastNotification/ToastNotification.schema.json
+ delete mode 100644 browser/components/asrouter/content/asrouter-admin.bundle.js
+ delete mode 100644 browser/components/asrouter/content/asrouter-admin.html
+ delete mode 100644 browser/components/asrouter/content/assets/checkmark-16.svg
+ delete mode 100644 browser/components/asrouter/content/assets/close-16.svg
+ delete mode 100644 browser/components/asrouter/content/assets/desktop-to-mobile-banner.svg
+ delete mode 100644 browser/components/asrouter/content/assets/desktop-to-mobile-eu-QR.svg
+ delete mode 100644 browser/components/asrouter/content/assets/desktop-to-mobile-non-eu-QR.svg
+ delete mode 100644 browser/components/asrouter/content/assets/fox-with-box-on-cloud.svg
+ delete mode 100644 browser/components/asrouter/content/assets/fox-with-checkmark.svg
+ delete mode 100644 browser/components/asrouter/content/assets/fox-with-devices.svg
+ delete mode 100644 browser/components/asrouter/content/assets/fox-with-locked-box.svg
+ delete mode 100644 browser/components/asrouter/content/assets/fox-with-mobile.svg
+ delete mode 100644 browser/components/asrouter/content/assets/fox-with-profiles.svg
+ delete mode 100644 browser/components/asrouter/content/assets/glyph-cfr-feature-16.svg
+ delete mode 100644 browser/components/asrouter/content/assets/glyph-mail-mask-16.svg
+ delete mode 100644 browser/components/asrouter/content/assets/glyph-webextension-16.svg
+ delete mode 100644 browser/components/asrouter/content/assets/hero-relay-email-masks.svg
+ delete mode 100644 browser/components/asrouter/content/assets/shield-checkmark-16.svg
+ delete mode 100644 browser/components/asrouter/content/assets/smiling-fox-icon.svg
+ delete mode 100644 browser/components/asrouter/content/assets/subtract-16.svg
+ delete mode 100644 browser/components/asrouter/content/assets/tabgroups/hort-animated-dark.svg
+ delete mode 100644 browser/components/asrouter/content/assets/tabgroups/hort-animated-light.svg
+ delete mode 100644 browser/components/asrouter/content/assets/tabgroups/hort-static-dark.svg
+ delete mode 100644 browser/components/asrouter/content/assets/tabgroups/hort-static-light.svg
+ delete mode 100644 browser/components/asrouter/content/assets/tabgroups/vert-animated-dark.svg
+ delete mode 100644 browser/components/asrouter/content/assets/tabgroups/vert-animated-light.svg
+ delete mode 100644 browser/components/asrouter/content/assets/tabgroups/vert-static-dark.svg
+ delete mode 100644 browser/components/asrouter/content/assets/tabgroups/vert-static-light.svg
+ delete mode 100644 browser/components/asrouter/content/components/ASRouterAdmin/ASRouterAdmin.css
+ delete mode 100644 browser/components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageChild.sys.mjs
+ delete mode 100644 browser/components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageParent.sys.mjs
+ delete mode 100644 browser/components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.css
+ delete mode 100644 browser/components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.mjs
+ delete mode 100644 browser/components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.stories.mjs
+ delete mode 100644 browser/components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.bundle.js
+ delete mode 100644 browser/components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.css
+ delete mode 100644 browser/components/asrouter/content/components/menu-message/menu-message.css
+ delete mode 100644 browser/components/asrouter/content/components/menu-message/menu-message.mjs
+ delete mode 100644 browser/components/asrouter/content/components/menu-message/menu-message.stories.mjs
+ delete mode 100644 browser/components/asrouter/content/components/remote-text.js
+ delete mode 100644 browser/components/asrouter/content/render.js
+ delete mode 100644 browser/components/asrouter/docs/about-welcome.md
+ delete mode 100644 browser/components/asrouter/docs/aboutwelcome-1.png
+ delete mode 100644 browser/components/asrouter/docs/aboutwelcome-addons-picker.png
+ delete mode 100644 browser/components/asrouter/docs/aboutwelcome-migration-wizard.png
+ delete mode 100644 browser/components/asrouter/docs/aboutwelcome-mobile-downloads.png
+ delete mode 100644 browser/components/asrouter/docs/aboutwelcome-multiselect.png
+ delete mode 100644 browser/components/asrouter/docs/aboutwelcome-res-1.png
+ delete mode 100644 browser/components/asrouter/docs/aboutwelcome-single-select-picker.png
+ delete mode 100644 browser/components/asrouter/docs/aboutwelcome-themes.png
+ delete mode 100644 browser/components/asrouter/docs/action-only.md
+ delete mode 100644 browser/components/asrouter/docs/amo-install-page.png
+ delete mode 100644 browser/components/asrouter/docs/asrouter-general.png
+ delete mode 100644 browser/components/asrouter/docs/asrouter-impressions.png
+ delete mode 100644 browser/components/asrouter/docs/asrouter-newtab-message.md
+ delete mode 100644 browser/components/asrouter/docs/asrouter-newtab-multistage-message.md
+ delete mode 100644 browser/components/asrouter/docs/asrouter-targeting.png
+ delete mode 100644 browser/components/asrouter/docs/building-and-testing.md
+ delete mode 100644 browser/components/asrouter/docs/cfr-doorhanger.png
+ delete mode 100644 browser/components/asrouter/docs/cfr_doorhanger_screenshot.png
+ delete mode 100644 browser/components/asrouter/docs/content-tiles.png
+ delete mode 100644 browser/components/asrouter/docs/contextual-feature-recommendation.md
+ delete mode 100644 browser/components/asrouter/docs/debugging-docs.md
+ delete mode 100644 browser/components/asrouter/docs/feature-callout-survey.png
+ delete mode 100644 browser/components/asrouter/docs/feature-callout.md
+ delete mode 100644 browser/components/asrouter/docs/feature-callout.png
+ delete mode 100644 browser/components/asrouter/docs/first-run.md
+ delete mode 100644 browser/components/asrouter/docs/frequency-caps.md
+ delete mode 100644 browser/components/asrouter/docs/index.rst
+ delete mode 100644 browser/components/asrouter/docs/infobar.png
+ delete mode 100644 browser/components/asrouter/docs/infobars.md
+ delete mode 100644 browser/components/asrouter/docs/menu-message.md
+ delete mode 100644 browser/components/asrouter/docs/menu-message.png
+ delete mode 100644 browser/components/asrouter/docs/message-groups.png
+ delete mode 100644 browser/components/asrouter/docs/message-routing-overview.png
+ delete mode 100644 browser/components/asrouter/docs/messaging-glossary.rst
+ delete mode 100644 browser/components/asrouter/docs/moments-image.png
+ delete mode 100644 browser/components/asrouter/docs/moments-page.md
+ delete mode 100644 browser/components/asrouter/docs/multi-message.md
+ delete mode 100644 browser/components/asrouter/docs/multi-message.svg
+ delete mode 100644 browser/components/asrouter/docs/private-browsing.md
+ delete mode 100644 browser/components/asrouter/docs/private-browsing.png
+ delete mode 100644 browser/components/asrouter/docs/remote_cfr.md
+ delete mode 100644 browser/components/asrouter/docs/rtamo-landing-page.png
+ delete mode 100644 browser/components/asrouter/docs/selected-PB.png
+ delete mode 100644 browser/components/asrouter/docs/skylight.md
+ delete mode 100644 browser/components/asrouter/docs/spotlight-tiles.png
+ delete mode 100644 browser/components/asrouter/docs/spotlight.md
+ delete mode 100644 browser/components/asrouter/docs/spotlight.png
+ delete mode 100644 browser/components/asrouter/docs/targeting-attributes.md
+ delete mode 100644 browser/components/asrouter/docs/targeting-guide.md
+ delete mode 100644 browser/components/asrouter/docs/telemetry.md
+ delete mode 100644 browser/components/asrouter/jar.mn
+ delete mode 100644 browser/components/asrouter/karma.mc.config.js
+ delete mode 100644 browser/components/asrouter/modules/ASRouter.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ASRouterDefaultConfig.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ASRouterNewTabHook.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ASRouterParentProcessMessageHandler.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ASRouterPreferences.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ASRouterScreenUtils.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ASRouterStorage.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ASRouterTargeting.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ASRouterTelemetry.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ASRouterTriggerListeners.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ActorConstants.mjs
+ delete mode 100644 browser/components/asrouter/modules/BookmarksBarButton.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/CFRMessageProvider.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/CFRPageActions.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/FeatureCallout.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/FeatureCalloutBroker.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/FeatureCalloutMessages.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/InfoBar.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/MenuMessage.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/MessagingExperimentConstants.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/MomentsPageHub.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/OnboardingMessageProvider.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/PageEventManager.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/PanelTestProvider.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/RemoteL10n.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/Spotlight.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ToastNotification.sys.mjs
+ delete mode 100644 browser/components/asrouter/modules/ToolbarBadgeHub.sys.mjs
+ delete mode 100644 browser/components/asrouter/package-lock.json
+ delete mode 100644 browser/components/asrouter/package.json
+ create mode 100644 browser/components/asrouter/stubs/ASRouter.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/ASRouterDefaultConfig.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/ASRouterNewTabHook.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/ASRouterScreenUtils.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/ASRouterTargeting.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/CFRPageActions.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/InfoBar.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/MenuMessage.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/OnboardingMessageProvider.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/Spotlight.sys.mjs
+ create mode 100644 browser/components/asrouter/stubs/ToastNotification.sys.mjs
+ delete mode 100644 browser/components/asrouter/tests/InflightAssetsMessageProvider.sys.mjs
+ delete mode 100644 browser/components/asrouter/tests/NimbusRolloutMessageProvider.sys.mjs
+ delete mode 100644 browser/components/asrouter/tests/browser/browser.toml
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_bug1761522.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_bug1800087.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_cfr.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_experimentsAPILoader.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_group_frequency.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_group_userprefs.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_infobar.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_keyboard_cfr.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_menu_messages.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_milestone_message_cfr.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_momentspagehub.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_newtab_messages.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_newtab_multistage_messages.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_targeting.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_toast_notification-gif.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_toast_notification.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_toolbarbadge.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_asrouter_universal_infobar.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_backup_restore_spotlight.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_bookmarks_bar_button.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_coenrolling_messaging_features.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_feature_callout.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_feature_callout_in_chrome.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_feature_callout_panel.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_multistage_spotlight.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_multistage_spotlight_telemetry.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_remote_l10n.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_trigger_listeners.js
+ delete mode 100644 browser/components/asrouter/tests/browser/browser_trigger_messagesLoaded.js
+ delete mode 100644 browser/components/asrouter/tests/browser/head.js
+ delete mode 100644 browser/components/asrouter/tests/browser/messages/browser.toml
+ delete mode 100644 browser/components/asrouter/tests/browser/messages/browser_messages_finish_setup.js
+ delete mode 100644 browser/components/asrouter/tests/browser/messages/head.js
+ delete mode 100644 browser/components/asrouter/tests/chrome/chrome.toml
+ delete mode 100644 browser/components/asrouter/tests/chrome/test_menu_message.html
+ delete mode 100644 browser/components/asrouter/tests/schemas/asrouter_event_ping.schema.json
+ delete mode 100644 browser/components/asrouter/tests/unit/ASRouter.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/ASRouterChild.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/ASRouterNewTabHook.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/ASRouterParent.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/ASRouterParentProcessMessageHandler.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/ASRouterPreferences.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/ASRouterStorage.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/ASRouterTargeting.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/ASRouterTriggerListeners.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/CFRMessageProvider.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/CFRPageActions.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/MessageLoaderUtils.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/MomentsPageHub.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/RemoteL10n.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/TargetingDocs.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/ToolbarBadgeHub.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/asrouter-utils.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/constants.js
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/ASRouterAdmin.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/ActionChecklist.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/AddonsPicker.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/CTAParagraph.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/ContentTiles.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/ContentToggle.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/EmbeddedBackupRestore.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/EmbeddedFxBackupOptIn.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/HelpText.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/HeroImage.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/InstallButton.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/LinkParagraph.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/MSLocalized.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/MobileDownloads.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/MultiSelect.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/MultiStageAWProton.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/MultiStageAboutWelcome.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/OnboardingVideoTest.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/PinnableSitesList.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/components/TextBoxTile.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/content-src/lib/addUtmParams.test.js
+ delete mode 100644 browser/components/asrouter/tests/unit/modules/ASRouterScreenUtils.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/templates/ExtensionDoorhanger.test.jsx
+ delete mode 100644 browser/components/asrouter/tests/unit/unit-entry.js
+ delete mode 100644 browser/components/asrouter/tests/unit/utils.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/head.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_ASRouterPreferences_maybeSetMessagingProfileID.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_ASRouterTargeting_attribution.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_ASRouterTargeting_snapshot.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_ASRouterTelemetry.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_ASRouter_getTargetingParameters.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_ASRouter_shouldShowMessagesToProfile.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_CFRMessageProvider.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_InflightAssetsMessageProvider.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_NimbusRolloutMessageProvider.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_OnboardingMessageProvider.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_PanelTestProvider.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_reach_experiments.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/test_remoteExperiments.js
+ delete mode 100644 browser/components/asrouter/tests/xpcshell/xpcshell.toml
+ delete mode 100644 browser/components/asrouter/webpack.asrouter-admin.config.js
+ delete mode 100644 browser/components/asrouter/webpack.asrouter-newtab-multistage.config.js
+ delete mode 100644 browser/components/asrouter/webpack.base.config.js
+ delete mode 100644 browser/components/asrouter/yamscripts.yml
+
+diff --git a/browser/base/content/browser.js b/browser/base/content/browser.js
+index 623b45ac9f..dd69948cef 100644
+--- a/browser/base/content/browser.js
++++ b/browser/base/content/browser.js
+@@ -600,13 +600,6 @@ customElements.setElementCreationCallback("screenshots-buttons", () => {
+   );
+ });
+ 
+-customElements.setElementCreationCallback("menu-message", () => {
+-  ChromeUtils.importESModule(
+-    "chrome://browser/content/asrouter/components/menu-message.mjs",
+-    { global: "current" }
+-  );
+-});
+-
+ customElements.setElementCreationCallback("webrtc-preview", () => {
+   ChromeUtils.importESModule(
+     "chrome://browser/content/webrtc/webrtc-preview.mjs",
+diff --git a/browser/base/content/spotlight.html b/browser/base/content/spotlight.html
+deleted file mode 100644
+index 1994a57414..0000000000
+diff --git a/browser/base/content/spotlight.js b/browser/base/content/spotlight.js
+deleted file mode 100644
+index 97d05c47ec..0000000000
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index b5902062fc..b3b274445a 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -94,8 +94,6 @@ browser.jar:
+ % override chrome://global/content/license.html chrome://browser/content/license.html
+         content/browser/blockedSite.xhtml               (content/blockedSite.xhtml)
+         content/browser/blockedSite.js                  (content/blockedSite.js)
+-        content/browser/spotlight.html                (content/spotlight.html)
+-        content/browser/spotlight.js                  (content/spotlight.js)
+ *       content/browser/default-bookmarks.html        (content/default-bookmarks.html)
+ 
+ # L10n resources and overrides.
+diff --git a/browser/components/BrowserComponents.manifest b/browser/components/BrowserComponents.manifest
+index b548bd1b86..b51e71820d 100644
+--- a/browser/components/BrowserComponents.manifest
++++ b/browser/components/BrowserComponents.manifest
+@@ -68,7 +68,6 @@ category browser-window-location-change chrome://browser/content/browser-sitePro
+ category browser-window-location-change chrome://browser/content/browser-pageActions.js BrowserPageActions.onLocationChange
+ category browser-window-location-change moz-src:///browser/components/urlbar/UrlbarProviderSearchTips.sys.mjs UrlbarProviderSearchTips.onLocationChange
+ category browser-window-location-change moz-src:///browser/components/urlbar/ActionsProviderContextualSearch.sys.mjs ActionsProviderContextualSearch.onLocationChange
+-category browser-window-location-change resource:///modules/asrouter/CFRPageActions.sys.mjs CFRPageActions.onLocationChange
+ category browser-window-location-change resource:///actors/AboutReaderParent.sys.mjs AboutReaderParent.onLocationChange
+ # category browser-window-location-change moz-src:///toolkit/components/pictureinpicture/PictureInPicture.sys.mjs PictureInPicture.onLocationChange
+ 
+@@ -154,7 +153,6 @@ category browser-quit-application-granted resource://gre/modules/PageThumbs.sys.
+ category browser-quit-application-granted resource://gre/modules/NewTabUtils.sys.mjs NewTabUtils.uninit
+ category browser-quit-application-granted resource://normandy/Normandy.sys.mjs Normandy.uninit
+ category browser-quit-application-granted resource://gre/modules/RFPHelper.sys.mjs RFPHelper.uninit
+-category browser-quit-application-granted resource:///modules/asrouter/ASRouterNewTabHook.sys.mjs ASRouterNewTabHook.destroy
+ category browser-quit-application-granted moz-src:///browser/components/search/SERPCategorization.sys.mjs SERPCategorization.uninit
+ category browser-quit-application-granted moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs SearchSERPTelemetry.uninit
+ #ifdef MOZ_UPDATER
+diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
+index c11eec7f2b..5388e1ed9a 100644
+--- a/browser/components/DesktopActorRegistry.sys.mjs
++++ b/browser/components/DesktopActorRegistry.sys.mjs
+@@ -191,25 +191,6 @@ let JSWINDOWACTORS = {
+     remoteTypes: ["parent"],
+   },
+ 
+-  AboutWelcome: {
+-    parent: {
+-      esModuleURI: "resource:///actors/AboutWelcomeParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource:///actors/AboutWelcomeChild.sys.mjs",
+-      events: {
+-        // This is added so the actor instantiates immediately and makes
+-        // methods available to the page js on load.
+-        DOMDocElementInserted: {},
+-      },
+-    },
+-    matches: ["about:welcome"],
+-    remoteTypes: ["privilegedabout"],
+-
+-    // See Bug 1618306
+-    // Remove this preference check when we turn on separate about:welcome for all users.
+-    enablePreference: "browser.aboutwelcome.enabled",
+-  },
+ 
+   BlockedSite: {
+     parent: {
+@@ -651,27 +632,6 @@ let JSWINDOWACTORS = {
+     allFrames: true,
+   },
+ 
+-  ASRouter: {
+-    parent: {
+-      esModuleURI: "resource:///actors/ASRouterParent.sys.mjs",
+-    },
+-    child: {
+-      esModuleURI: "resource:///actors/ASRouterChild.sys.mjs",
+-      events: {
+-        // This is added so the actor instantiates immediately and makes
+-        // methods available to the page js on load.
+-        DOMDocElementInserted: {},
+-      },
+-    },
+-    matches: [
+-      "about:asrouter*",
+-      "about:welcome*",
+-      "about:privatebrowsing*",
+-      "about:newtab*",
+-      "about:home*",
+-    ],
+-    remoteTypes: ["privilegedabout"],
+-  },
+ 
+   SwitchDocumentDirection: {
+     child: {
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+index e16515d70a..78f040d0b2 100644
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -44,11 +44,6 @@ struct RedirEntry {
+     browser/components/about/components.conf
+ */
+ static const RedirEntry kRedirMap[] = {
+-    {"asrouter", "chrome://browser/content/asrouter/asrouter-admin.html",
+-     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+-         nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+-         nsIAboutModule::URI_MUST_LOAD_IN_CHILD | nsIAboutModule::ALLOW_SCRIPT |
+-         nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+     {"blocked", "chrome://browser/content/blockedSite.xhtml",
+      nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+          nsIAboutModule::URI_IS_ERROR_PAGE | nsIAboutModule::ALLOW_SCRIPT |
+diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
+index c7ebea8013..f000b58833 100644
+--- a/browser/components/about/components.conf
++++ b/browser/components/about/components.conf
+@@ -3,7 +3,6 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ pages = [
+-    'asrouter',
+     'blocked',
+     'certerror',
+     'downloads',
+diff --git a/browser/components/aboutwelcome/.eslintrc.mjs b/browser/components/aboutwelcome/.eslintrc.mjs
+deleted file mode 100644
+index 2e7e116c95..0000000000
+diff --git a/browser/components/aboutwelcome/actors/AboutWelcomeChild.sys.mjs b/browser/components/aboutwelcome/actors/AboutWelcomeChild.sys.mjs
+deleted file mode 100644
+index e787093bcd..0000000000
+diff --git a/browser/components/aboutwelcome/actors/AboutWelcomeParent.sys.mjs b/browser/components/aboutwelcome/actors/AboutWelcomeParent.sys.mjs
+deleted file mode 100644
+index c56d43db70..0000000000
+diff --git a/browser/components/aboutwelcome/assets/br-amo-fox-paint.svg b/browser/components/aboutwelcome/assets/br-amo-fox-paint.svg
+deleted file mode 100644
+index 8af259315c..0000000000
+diff --git a/browser/components/aboutwelcome/assets/br-fxa-fox-mirror.svg b/browser/components/aboutwelcome/assets/br-fxa-fox-mirror.svg
+deleted file mode 100644
+index 942af19259..0000000000
+diff --git a/browser/components/aboutwelcome/assets/br-gratitude-fox-rock.svg b/browser/components/aboutwelcome/assets/br-gratitude-fox-rock.svg
+deleted file mode 100644
+index ea4ab21a04..0000000000
+diff --git a/browser/components/aboutwelcome/assets/br-import-fox-house.svg b/browser/components/aboutwelcome/assets/br-import-fox-house.svg
+deleted file mode 100644
+index 809e3ad2ad..0000000000
+diff --git a/browser/components/aboutwelcome/assets/br-set-default-fox-heart.svg b/browser/components/aboutwelcome/assets/br-set-default-fox-heart.svg
+deleted file mode 100644
+index fdfed5ab5e..0000000000
+diff --git a/browser/components/aboutwelcome/assets/confetti.svg b/browser/components/aboutwelcome/assets/confetti.svg
+deleted file mode 100644
+index e00cd95120..0000000000
+diff --git a/browser/components/aboutwelcome/assets/device-migration.svg b/browser/components/aboutwelcome/assets/device-migration.svg
+deleted file mode 100644
+index d4beba87d9..0000000000
+diff --git a/browser/components/aboutwelcome/assets/euo-chatbot.svg b/browser/components/aboutwelcome/assets/euo-chatbot.svg
+deleted file mode 100644
+index d36e39e5b2..0000000000
+diff --git a/browser/components/aboutwelcome/assets/euo-tab-orientation.svg b/browser/components/aboutwelcome/assets/euo-tab-orientation.svg
+deleted file mode 100644
+index b9d2925c77..0000000000
+diff --git a/browser/components/aboutwelcome/assets/fox-doodle-backup-restore.svg b/browser/components/aboutwelcome/assets/fox-doodle-backup-restore.svg
+deleted file mode 100644
+index d64bfcb38a..0000000000
+diff --git a/browser/components/aboutwelcome/assets/fox-doodle-backup.svg b/browser/components/aboutwelcome/assets/fox-doodle-backup.svg
+deleted file mode 100644
+index c31fe5be86..0000000000
+diff --git a/browser/components/aboutwelcome/assets/fox-doodle-tail.png b/browser/components/aboutwelcome/assets/fox-doodle-tail.png
+deleted file mode 100644
+index 7f8fa37fa7205cc361eea68c40b7c6e2c9fd5278..0000000000000000000000000000000000000000
+diff --git a/browser/components/aboutwelcome/assets/fox-doodle-waving-static.png b/browser/components/aboutwelcome/assets/fox-doodle-waving-static.png
+deleted file mode 100644
+index 6ce8c828c760c60a0f75044d98a08c24c3aed689..0000000000000000000000000000000000000000
+diff --git a/browser/components/aboutwelcome/assets/fox-doodle-waving.gif b/browser/components/aboutwelcome/assets/fox-doodle-waving.gif
+deleted file mode 100644
+index 1db8fc9ab6722dc7dedb0fcbed142b7c29ffcad6..0000000000000000000000000000000000000000
+diff --git a/browser/components/aboutwelcome/assets/heart.webp b/browser/components/aboutwelcome/assets/heart.webp
+deleted file mode 100644
+index fb9f7fdca58bd737b603713acbf1d8e718fc997a..0000000000000000000000000000000000000000
+diff --git a/browser/components/aboutwelcome/assets/long-zap.svg b/browser/components/aboutwelcome/assets/long-zap.svg
+deleted file mode 100644
+index 757a5483f9..0000000000
+diff --git a/browser/components/aboutwelcome/assets/mobile-download-qr-existing-user.svg b/browser/components/aboutwelcome/assets/mobile-download-qr-existing-user.svg
+deleted file mode 100644
+index 8c1662bf48..0000000000
+diff --git a/browser/components/aboutwelcome/assets/mr-amo-collection.svg b/browser/components/aboutwelcome/assets/mr-amo-collection.svg
+deleted file mode 100644
+index 3e2fd6bd7b..0000000000
+diff --git a/browser/components/aboutwelcome/assets/mr-gratitude.svg b/browser/components/aboutwelcome/assets/mr-gratitude.svg
+deleted file mode 100644
+index f490d454c9..0000000000
+diff --git a/browser/components/aboutwelcome/assets/mr-import.svg b/browser/components/aboutwelcome/assets/mr-import.svg
+deleted file mode 100644
+index 93034912ec..0000000000
+diff --git a/browser/components/aboutwelcome/assets/mr-pinprivate.svg b/browser/components/aboutwelcome/assets/mr-pinprivate.svg
+deleted file mode 100644
+index be3e0c0ba3..0000000000
+diff --git a/browser/components/aboutwelcome/assets/mr-pintaskbar.svg b/browser/components/aboutwelcome/assets/mr-pintaskbar.svg
+deleted file mode 100644
+index 386af26d89..0000000000
+diff --git a/browser/components/aboutwelcome/assets/mr-privacysegmentation.svg b/browser/components/aboutwelcome/assets/mr-privacysegmentation.svg
+deleted file mode 100644
+index feda0087d7..0000000000
+diff --git a/browser/components/aboutwelcome/assets/mr-rtamo-background-image.svg b/browser/components/aboutwelcome/assets/mr-rtamo-background-image.svg
+deleted file mode 100644
+index 25a66c2a96..0000000000
+diff --git a/browser/components/aboutwelcome/assets/mr-settodefault.svg b/browser/components/aboutwelcome/assets/mr-settodefault.svg
+deleted file mode 100644
+index a12306e87c..0000000000
+diff --git a/browser/components/aboutwelcome/assets/noodle-C.svg b/browser/components/aboutwelcome/assets/noodle-C.svg
+deleted file mode 100644
+index f91f5f1083..0000000000
+diff --git a/browser/components/aboutwelcome/assets/noodle-outline-L.svg b/browser/components/aboutwelcome/assets/noodle-outline-L.svg
+deleted file mode 100644
+index d2c1f29ff6..0000000000
+diff --git a/browser/components/aboutwelcome/assets/noodle-solid-L.svg b/browser/components/aboutwelcome/assets/noodle-solid-L.svg
+deleted file mode 100644
+index 7e6a52d12f..0000000000
+diff --git a/browser/components/aboutwelcome/assets/nuo-taborientation.svg b/browser/components/aboutwelcome/assets/nuo-taborientation.svg
+deleted file mode 100644
+index ab53e8481b..0000000000
+diff --git a/browser/components/aboutwelcome/assets/person-typing.svg b/browser/components/aboutwelcome/assets/person-typing.svg
+deleted file mode 100644
+index d05cda6a94..0000000000
+diff --git a/browser/components/aboutwelcome/assets/short-zap.svg b/browser/components/aboutwelcome/assets/short-zap.svg
+deleted file mode 100644
+index cc004ed607..0000000000
+diff --git a/browser/components/aboutwelcome/assets/splash-logo.svg b/browser/components/aboutwelcome/assets/splash-logo.svg
+deleted file mode 100644
+index 7ff1d71148..0000000000
+diff --git a/browser/components/aboutwelcome/assets/tabs-side-zap-transparent.svg b/browser/components/aboutwelcome/assets/tabs-side-zap-transparent.svg
+deleted file mode 100644
+index 3a3a003390..0000000000
+diff --git a/browser/components/aboutwelcome/assets/tabs-top-zap-transparent.svg b/browser/components/aboutwelcome/assets/tabs-top-zap-transparent.svg
+deleted file mode 100644
+index 6ca614a397..0000000000
+diff --git a/browser/components/aboutwelcome/content-src/aboutwelcome.jsx b/browser/components/aboutwelcome/content-src/aboutwelcome.jsx
+deleted file mode 100644
+index a1a95ce284..0000000000
+diff --git a/browser/components/aboutwelcome/content-src/aboutwelcome.scss b/browser/components/aboutwelcome/content-src/aboutwelcome.scss
+deleted file mode 100644
+index fafbc450c9..0000000000
+diff --git a/browser/components/aboutwelcome/content/aboutwelcome.bundle.js b/browser/components/aboutwelcome/content/aboutwelcome.bundle.js
+deleted file mode 100644
+index 1aa1359148..0000000000
+diff --git a/browser/components/aboutwelcome/content/aboutwelcome.css b/browser/components/aboutwelcome/content/aboutwelcome.css
+deleted file mode 100644
+index 4aba1a1b6f..0000000000
+diff --git a/browser/components/aboutwelcome/content/aboutwelcome.html b/browser/components/aboutwelcome/content/aboutwelcome.html
+deleted file mode 100644
+index 8b177d7db1..0000000000
+diff --git a/browser/components/aboutwelcome/content/onboarding.ftl b/browser/components/aboutwelcome/content/onboarding.ftl
+deleted file mode 100644
+index b6a4fbae6d..0000000000
+diff --git a/browser/components/aboutwelcome/docs/index.rst b/browser/components/aboutwelcome/docs/index.rst
+deleted file mode 100644
+index 16471f0de7..0000000000
+diff --git a/browser/components/aboutwelcome/jar.mn b/browser/components/aboutwelcome/jar.mn
+deleted file mode 100644
+index b9ca29f958..0000000000
+diff --git a/browser/components/aboutwelcome/karma.mc.config.js b/browser/components/aboutwelcome/karma.mc.config.js
+deleted file mode 100644
+index bb7f6be6ec..0000000000
+diff --git a/browser/components/aboutwelcome/modules/AWToolbarUtils.sys.mjs b/browser/components/aboutwelcome/modules/AWToolbarUtils.sys.mjs
+deleted file mode 100644
+index 6128bdb4ff..0000000000
+diff --git a/browser/components/aboutwelcome/modules/AboutWelcomeDefaults.sys.mjs b/browser/components/aboutwelcome/modules/AboutWelcomeDefaults.sys.mjs
+deleted file mode 100644
+index c19e48dea6..0000000000
+diff --git a/browser/components/aboutwelcome/modules/AboutWelcomeTelemetry.sys.mjs b/browser/components/aboutwelcome/modules/AboutWelcomeTelemetry.sys.mjs
+deleted file mode 100644
+index 92995ba450..0000000000
+diff --git a/browser/components/aboutwelcome/moz.build b/browser/components/aboutwelcome/moz.build
+index 3f91dd3fe7..6563f8dac5 100644
+--- a/browser/components/aboutwelcome/moz.build
++++ b/browser/components/aboutwelcome/moz.build
+@@ -1,29 +1,5 @@
+-# This Source Code Form is subject to the terms of the Mozilla Public
+-# License, v. 2.0. If a copy of the MPL was not distributed with this
+-# file, You can obtain one at http://mozilla.org/MPL/2.0/.
++# Cypher: welcome tour removed; stub keeps the rest of the browser working.
+ 
+-with Files("**"):
+-    BUG_COMPONENT = ("Firefox", "Messaging System")
+-
+-BROWSER_CHROME_MANIFESTS += [
+-    "tests/browser/browser.toml",
+-]
+-
+-FINAL_TARGET_FILES.actors += [
+-    "actors/AboutWelcomeChild.sys.mjs",
+-    "actors/AboutWelcomeParent.sys.mjs",
++EXTRA_JS_MODULES["aboutwelcome"] += [
++    "stubs/AWToolbarUtils.sys.mjs",
+ ]
+-
+-JAR_MANIFESTS += ["jar.mn"]
+-
+-EXTRA_JS_MODULES.aboutwelcome += [
+-    "modules/AboutWelcomeDefaults.sys.mjs",
+-    "modules/AboutWelcomeTelemetry.sys.mjs",
+-    "modules/AWToolbarUtils.sys.mjs",
+-]
+-
+-XPCSHELL_TESTS_MANIFESTS += [
+-    "tests/xpcshell/xpcshell.toml",
+-]
+-
+-SPHINX_TREES["docs"] = "docs"
+diff --git a/browser/components/aboutwelcome/package-lock.json b/browser/components/aboutwelcome/package-lock.json
+deleted file mode 100644
+index ebc80087cb..0000000000
+diff --git a/browser/components/aboutwelcome/package.json b/browser/components/aboutwelcome/package.json
+deleted file mode 100644
+index 8086b2a4b1..0000000000
+diff --git a/browser/components/aboutwelcome/stubs/AWToolbarUtils.sys.mjs b/browser/components/aboutwelcome/stubs/AWToolbarUtils.sys.mjs
+new file mode 100644
+index 0000000000..f29abced36
+--- /dev/null
++++ b/browser/components/aboutwelcome/stubs/AWToolbarUtils.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const AWToolbarButton = NULL_OBJECT;
+diff --git a/browser/components/aboutwelcome/tests/browser/browser.toml b/browser/components/aboutwelcome/tests/browser/browser.toml
+deleted file mode 100644
+index c559ac1504..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_animation_play_pause.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_animation_play_pause.js
+deleted file mode 100644
+index d526b87227..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_attribution.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_attribution.js
+deleted file mode 100644
+index 2c32426013..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_campaign_actions.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_campaign_actions.js
+deleted file mode 100644
+index 43ce653ef0..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_configurable_ui.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_configurable_ui.js
+deleted file mode 100644
+index a5ec4779d3..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_embedded_browser.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_embedded_browser.js
+deleted file mode 100644
+index ff5c98ca32..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_fxa_signin_flow.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_fxa_signin_flow.js
+deleted file mode 100644
+index 0ec62e0356..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_glean.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_glean.js
+deleted file mode 100644
+index 6468db28bd..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_import.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_import.js
+deleted file mode 100644
+index f2ec85001a..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_impression_action.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_impression_action.js
+deleted file mode 100644
+index 0727686799..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_mobile_downloads.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_mobile_downloads.js
+deleted file mode 100644
+index be69531abb..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multiselect.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multiselect.js
+deleted file mode 100644
+index b094a0db15..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_addonspicker.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_addonspicker.js
+deleted file mode 100644
+index 7a52b73041..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_default.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_default.js
+deleted file mode 100644
+index 209e332a3e..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_experimentAPI.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_experimentAPI.js
+deleted file mode 100644
+index 89ec4b6db8..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_languageSwitcher.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_languageSwitcher.js
+deleted file mode 100644
+index 9691644d57..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_mr.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_mr.js
+deleted file mode 100644
+index 68253ea0dc..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_transitions.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_multistage_transitions.js
+deleted file mode 100644
+index e4bdeae60c..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_nimbus_gate.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_nimbus_gate.js
+deleted file mode 100644
+index 8c7a7b1e84..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_observer.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_observer.js
+deleted file mode 100644
+index 0bed458f98..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_restore_backup.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_restore_backup.js
+deleted file mode 100644
+index 4d5e351ac7..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_rtamo.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_rtamo.js
+deleted file mode 100644
+index 3a90ce8ba6..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_screen_targeting.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_screen_targeting.js
+deleted file mode 100644
+index e84e018fbd..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_toolbar_button.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_toolbar_button.js
+deleted file mode 100644
+index 3515de3444..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_upgrade_multistage_mr.js b/browser/components/aboutwelcome/tests/browser/browser_aboutwelcome_upgrade_multistage_mr.js
+deleted file mode 100644
+index 2bbda6d6a5..0000000000
+diff --git a/browser/components/aboutwelcome/tests/browser/head.js b/browser/components/aboutwelcome/tests/browser/head.js
+deleted file mode 100644
+index a8c3b33d69..0000000000
+diff --git a/browser/components/aboutwelcome/tests/unit/unit-entry.js b/browser/components/aboutwelcome/tests/unit/unit-entry.js
+deleted file mode 100644
+index 690ada1b14..0000000000
+diff --git a/browser/components/aboutwelcome/tests/xpcshell/test_AboutWelcomeAttribution.js b/browser/components/aboutwelcome/tests/xpcshell/test_AboutWelcomeAttribution.js
+deleted file mode 100644
+index 66c90f8349..0000000000
+diff --git a/browser/components/aboutwelcome/tests/xpcshell/test_AboutWelcomeTelemetry.js b/browser/components/aboutwelcome/tests/xpcshell/test_AboutWelcomeTelemetry.js
+deleted file mode 100644
+index 3dfe34713f..0000000000
+diff --git a/browser/components/aboutwelcome/tests/xpcshell/test_AboutWelcomeTelemetry_exposure.js b/browser/components/aboutwelcome/tests/xpcshell/test_AboutWelcomeTelemetry_exposure.js
+deleted file mode 100644
+index c45a39a902..0000000000
+diff --git a/browser/components/aboutwelcome/tests/xpcshell/xpcshell.toml b/browser/components/aboutwelcome/tests/xpcshell/xpcshell.toml
+deleted file mode 100644
+index daa56baede..0000000000
+diff --git a/browser/components/aboutwelcome/webpack.aboutwelcome.config.js b/browser/components/aboutwelcome/webpack.aboutwelcome.config.js
+deleted file mode 100644
+index a9a3563d15..0000000000
+diff --git a/browser/components/aboutwelcome/yamscripts.yml b/browser/components/aboutwelcome/yamscripts.yml
+deleted file mode 100644
+index c2bc2f18e3..0000000000
+diff --git a/browser/components/asrouter/.eslintrc.mjs b/browser/components/asrouter/.eslintrc.mjs
+deleted file mode 100644
+index b3b8618a79..0000000000
+diff --git a/browser/components/asrouter/actors/ASRouterChild.sys.mjs b/browser/components/asrouter/actors/ASRouterChild.sys.mjs
+deleted file mode 100644
+index 2f3879e93b..0000000000
+diff --git a/browser/components/asrouter/actors/ASRouterParent.sys.mjs b/browser/components/asrouter/actors/ASRouterParent.sys.mjs
+deleted file mode 100644
+index 779bb026ca..0000000000
+diff --git a/browser/components/asrouter/bin/import-rollouts.js b/browser/components/asrouter/bin/import-rollouts.js
+deleted file mode 100644
+index 47a26d7213..0000000000
+diff --git a/browser/components/asrouter/bin/try-runner.js b/browser/components/asrouter/bin/try-runner.js
+deleted file mode 100644
+index 33099e9c05..0000000000
+diff --git a/browser/components/asrouter/content-src/asrouter-newtab-multistage.jsx b/browser/components/asrouter/content-src/asrouter-newtab-multistage.jsx
+deleted file mode 100644
+index dd7511dc1d..0000000000
+diff --git a/browser/components/asrouter/content-src/asrouter-utils.mjs b/browser/components/asrouter/content-src/asrouter-utils.mjs
+deleted file mode 100644
+index f728f6abf5..0000000000
+diff --git a/browser/components/asrouter/content-src/components/ASRouterAdmin/ASRouterAdmin.jsx b/browser/components/asrouter/content-src/components/ASRouterAdmin/ASRouterAdmin.jsx
+deleted file mode 100644
+index 753fbc633f..0000000000
+diff --git a/browser/components/asrouter/content-src/components/ASRouterAdmin/ASRouterAdmin.scss b/browser/components/asrouter/content-src/components/ASRouterAdmin/ASRouterAdmin.scss
+deleted file mode 100644
+index 27b1bfee70..0000000000
+diff --git a/browser/components/asrouter/content-src/components/ASRouterAdmin/CopyButton.jsx b/browser/components/asrouter/content-src/components/ASRouterAdmin/CopyButton.jsx
+deleted file mode 100644
+index 3233b42032..0000000000
+diff --git a/browser/components/asrouter/content-src/components/ASRouterAdmin/ImpressionsSection.jsx b/browser/components/asrouter/content-src/components/ASRouterAdmin/ImpressionsSection.jsx
+deleted file mode 100644
+index 63d14b8d67..0000000000
+diff --git a/browser/components/asrouter/content-src/components/ASRouterAdmin/SimpleHashRouter.jsx b/browser/components/asrouter/content-src/components/ASRouterAdmin/SimpleHashRouter.jsx
+deleted file mode 100644
+index 9c3fd8579c..0000000000
+diff --git a/browser/components/asrouter/content-src/components/ActionChecklist.jsx b/browser/components/asrouter/content-src/components/ActionChecklist.jsx
+deleted file mode 100644
+index 25e2949e00..0000000000
+diff --git a/browser/components/asrouter/content-src/components/AdditionalCTA.jsx b/browser/components/asrouter/content-src/components/AdditionalCTA.jsx
+deleted file mode 100644
+index eb9884303f..0000000000
+diff --git a/browser/components/asrouter/content-src/components/AddonsPicker.jsx b/browser/components/asrouter/content-src/components/AddonsPicker.jsx
+deleted file mode 100644
+index 060bf939a8..0000000000
+diff --git a/browser/components/asrouter/content-src/components/CTAParagraph.jsx b/browser/components/asrouter/content-src/components/CTAParagraph.jsx
+deleted file mode 100644
+index 0f6267fe1f..0000000000
+diff --git a/browser/components/asrouter/content-src/components/ConfirmationChecklist.jsx b/browser/components/asrouter/content-src/components/ConfirmationChecklist.jsx
+deleted file mode 100644
+index 882d20a0fc..0000000000
+diff --git a/browser/components/asrouter/content-src/components/ContentTiles.jsx b/browser/components/asrouter/content-src/components/ContentTiles.jsx
+deleted file mode 100644
+index c5579327a4..0000000000
+diff --git a/browser/components/asrouter/content-src/components/ContentToggle.jsx b/browser/components/asrouter/content-src/components/ContentToggle.jsx
+deleted file mode 100644
+index 939ee40499..0000000000
+diff --git a/browser/components/asrouter/content-src/components/EmbeddedBackupRestore.jsx b/browser/components/asrouter/content-src/components/EmbeddedBackupRestore.jsx
+deleted file mode 100644
+index 44755c29c8..0000000000
+diff --git a/browser/components/asrouter/content-src/components/EmbeddedBrowser.jsx b/browser/components/asrouter/content-src/components/EmbeddedBrowser.jsx
+deleted file mode 100644
+index 315f25e466..0000000000
+diff --git a/browser/components/asrouter/content-src/components/EmbeddedFxBackupOptIn.jsx b/browser/components/asrouter/content-src/components/EmbeddedFxBackupOptIn.jsx
+deleted file mode 100644
+index b38c930481..0000000000
+diff --git a/browser/components/asrouter/content-src/components/EmbeddedMigrationWizard.jsx b/browser/components/asrouter/content-src/components/EmbeddedMigrationWizard.jsx
+deleted file mode 100644
+index 6aa0f51f20..0000000000
+diff --git a/browser/components/asrouter/content-src/components/HelpText.jsx b/browser/components/asrouter/content-src/components/HelpText.jsx
+deleted file mode 100644
+index 9c549a34d6..0000000000
+diff --git a/browser/components/asrouter/content-src/components/HeroImage.jsx b/browser/components/asrouter/content-src/components/HeroImage.jsx
+deleted file mode 100644
+index 9c61755cde..0000000000
+diff --git a/browser/components/asrouter/content-src/components/InstallButton.jsx b/browser/components/asrouter/content-src/components/InstallButton.jsx
+deleted file mode 100644
+index c1ebe26277..0000000000
+diff --git a/browser/components/asrouter/content-src/components/LanguageSwitcher.jsx b/browser/components/asrouter/content-src/components/LanguageSwitcher.jsx
+deleted file mode 100644
+index c1b4bfc953..0000000000
+diff --git a/browser/components/asrouter/content-src/components/LinkParagraph.jsx b/browser/components/asrouter/content-src/components/LinkParagraph.jsx
+deleted file mode 100644
+index 8d90f84e7e..0000000000
+diff --git a/browser/components/asrouter/content-src/components/MSLocalized.jsx b/browser/components/asrouter/content-src/components/MSLocalized.jsx
+deleted file mode 100644
+index ab7c4e6d4b..0000000000
+diff --git a/browser/components/asrouter/content-src/components/MobileDownloads.jsx b/browser/components/asrouter/content-src/components/MobileDownloads.jsx
+deleted file mode 100644
+index 1c011cbac7..0000000000
+diff --git a/browser/components/asrouter/content-src/components/MultiSelect.jsx b/browser/components/asrouter/content-src/components/MultiSelect.jsx
+deleted file mode 100644
+index 1332c7627b..0000000000
+diff --git a/browser/components/asrouter/content-src/components/MultiStageAboutWelcome.jsx b/browser/components/asrouter/content-src/components/MultiStageAboutWelcome.jsx
+deleted file mode 100644
+index b5685d5d7a..0000000000
+diff --git a/browser/components/asrouter/content-src/components/MultiStageProtonScreen.jsx b/browser/components/asrouter/content-src/components/MultiStageProtonScreen.jsx
+deleted file mode 100644
+index ba22342d2e..0000000000
+diff --git a/browser/components/asrouter/content-src/components/OnboardingVideo.jsx b/browser/components/asrouter/content-src/components/OnboardingVideo.jsx
+deleted file mode 100644
+index 629a409a59..0000000000
+diff --git a/browser/components/asrouter/content-src/components/PinnableSitesList.jsx b/browser/components/asrouter/content-src/components/PinnableSitesList.jsx
+deleted file mode 100644
+index 8a0387cf93..0000000000
+diff --git a/browser/components/asrouter/content-src/components/SingleSelect.jsx b/browser/components/asrouter/content-src/components/SingleSelect.jsx
+deleted file mode 100644
+index 816c131b73..0000000000
+diff --git a/browser/components/asrouter/content-src/components/SubmenuButton.jsx b/browser/components/asrouter/content-src/components/SubmenuButton.jsx
+deleted file mode 100644
+index 4e6b8a4296..0000000000
+diff --git a/browser/components/asrouter/content-src/components/TextAreaTile.jsx b/browser/components/asrouter/content-src/components/TextAreaTile.jsx
+deleted file mode 100644
+index 855162d8cb..0000000000
+diff --git a/browser/components/asrouter/content-src/components/TextBoxTile.jsx b/browser/components/asrouter/content-src/components/TextBoxTile.jsx
+deleted file mode 100644
+index 32789c3e68..0000000000
+diff --git a/browser/components/asrouter/content-src/components/TileButton.jsx b/browser/components/asrouter/content-src/components/TileButton.jsx
+deleted file mode 100644
+index 8e3a0e2dbe..0000000000
+diff --git a/browser/components/asrouter/content-src/components/TileList.jsx b/browser/components/asrouter/content-src/components/TileList.jsx
+deleted file mode 100644
+index 5eef30e517..0000000000
+diff --git a/browser/components/asrouter/content-src/components/Zap.jsx b/browser/components/asrouter/content-src/components/Zap.jsx
+deleted file mode 100644
+index a067c4d7fe..0000000000
+diff --git a/browser/components/asrouter/content-src/components/asrouter-newtab-multistage/asrouter-newtab-multistage.scss b/browser/components/asrouter/content-src/components/asrouter-newtab-multistage/asrouter-newtab-multistage.scss
+deleted file mode 100644
+index d6bb93c8a8..0000000000
+diff --git a/browser/components/asrouter/content-src/lib/addUtmParams.mjs b/browser/components/asrouter/content-src/lib/addUtmParams.mjs
+deleted file mode 100644
+index a816a1a7cc..0000000000
+diff --git a/browser/components/asrouter/content-src/lib/multistage-utils.mjs b/browser/components/asrouter/content-src/lib/multistage-utils.mjs
+deleted file mode 100644
+index 42b9a7b9ec..0000000000
+diff --git a/browser/components/asrouter/content-src/schemas/BackgroundTaskMessagingExperiment.schema.json b/browser/components/asrouter/content-src/schemas/BackgroundTaskMessagingExperiment.schema.json
+deleted file mode 100644
+index b9df420be2..0000000000
+diff --git a/browser/components/asrouter/content-src/schemas/FxMSCommon.schema.json b/browser/components/asrouter/content-src/schemas/FxMSCommon.schema.json
+deleted file mode 100644
+index 51dbd3efa6..0000000000
+diff --git a/browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json b/browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json
+deleted file mode 100644
+index 3b0cd9d4e0..0000000000
+diff --git a/browser/components/asrouter/content-src/schemas/corpus/ReachExperiments.messages.json b/browser/components/asrouter/content-src/schemas/corpus/ReachExperiments.messages.json
+deleted file mode 100644
+index 1ccfefe478..0000000000
+diff --git a/browser/components/asrouter/content-src/schemas/extract-test-corpus.js b/browser/components/asrouter/content-src/schemas/extract-test-corpus.js
+deleted file mode 100644
+index 562a467561..0000000000
+diff --git a/browser/components/asrouter/content-src/schemas/make-schemas.py b/browser/components/asrouter/content-src/schemas/make-schemas.py
+deleted file mode 100755
+index 608023d98e..0000000000
+diff --git a/browser/components/asrouter/content-src/schemas/message-group.schema.json b/browser/components/asrouter/content-src/schemas/message-group.schema.json
+deleted file mode 100644
+index 421acf159a..0000000000
+diff --git a/browser/components/asrouter/content-src/schemas/provider-response.schema.json b/browser/components/asrouter/content-src/schemas/provider-response.schema.json
+deleted file mode 100644
+index b6bdc04f36..0000000000
+diff --git a/browser/components/asrouter/content-src/styles/_feature-callout-theme.scss b/browser/components/asrouter/content-src/styles/_feature-callout-theme.scss
+deleted file mode 100644
+index 4d7700abfa..0000000000
+diff --git a/browser/components/asrouter/content-src/styles/_feature-callout.scss b/browser/components/asrouter/content-src/styles/_feature-callout.scss
+deleted file mode 100644
+index 11eb24d39c..0000000000
+diff --git a/browser/components/asrouter/content-src/styles/_multistage.scss b/browser/components/asrouter/content-src/styles/_multistage.scss
+deleted file mode 100644
+index eefd19693c..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/CFR/templates/CFRUrlbarChiclet.schema.json b/browser/components/asrouter/content-src/templates/CFR/templates/CFRUrlbarChiclet.schema.json
+deleted file mode 100644
+index ff5dff535a..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/CFR/templates/ExtensionDoorhanger.schema.json b/browser/components/asrouter/content-src/templates/CFR/templates/ExtensionDoorhanger.schema.json
+deleted file mode 100644
+index f25e6cc92c..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/CFR/templates/InfoBar.schema.json b/browser/components/asrouter/content-src/templates/CFR/templates/InfoBar.schema.json
+deleted file mode 100644
+index d4c793c0bc..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/OnboardingMessage/ActionOnlyMessage.schema.json b/browser/components/asrouter/content-src/templates/OnboardingMessage/ActionOnlyMessage.schema.json
+deleted file mode 100644
+index f5ee3382f7..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/OnboardingMessage/BookmarksBarButton.schema.json b/browser/components/asrouter/content-src/templates/OnboardingMessage/BookmarksBarButton.schema.json
+deleted file mode 100644
+index d607b05cb6..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/OnboardingMessage/MenuMessage.schema.json b/browser/components/asrouter/content-src/templates/OnboardingMessage/MenuMessage.schema.json
+deleted file mode 100644
+index dc7211fdbc..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/OnboardingMessage/NewtabMessage.schema.json b/browser/components/asrouter/content-src/templates/OnboardingMessage/NewtabMessage.schema.json
+deleted file mode 100644
+index 153df4eb61..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/OnboardingMessage/Spotlight.schema.json b/browser/components/asrouter/content-src/templates/OnboardingMessage/Spotlight.schema.json
+deleted file mode 100644
+index 2825487658..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/OnboardingMessage/ToolbarBadgeMessage.schema.json b/browser/components/asrouter/content-src/templates/OnboardingMessage/ToolbarBadgeMessage.schema.json
+deleted file mode 100644
+index 4ec7dc9522..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/OnboardingMessage/UpdateAction.schema.json b/browser/components/asrouter/content-src/templates/OnboardingMessage/UpdateAction.schema.json
+deleted file mode 100644
+index c5a466a6e5..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/PBNewtab/NewtabPromoMessage.schema.json b/browser/components/asrouter/content-src/templates/PBNewtab/NewtabPromoMessage.schema.json
+deleted file mode 100644
+index 0d29b09ae8..0000000000
+diff --git a/browser/components/asrouter/content-src/templates/ToastNotification/ToastNotification.schema.json b/browser/components/asrouter/content-src/templates/ToastNotification/ToastNotification.schema.json
+deleted file mode 100644
+index 4c386df8d3..0000000000
+diff --git a/browser/components/asrouter/content/asrouter-admin.bundle.js b/browser/components/asrouter/content/asrouter-admin.bundle.js
+deleted file mode 100644
+index ebb21d7093..0000000000
+diff --git a/browser/components/asrouter/content/asrouter-admin.html b/browser/components/asrouter/content/asrouter-admin.html
+deleted file mode 100644
+index 032159c5e2..0000000000
+diff --git a/browser/components/asrouter/content/assets/checkmark-16.svg b/browser/components/asrouter/content/assets/checkmark-16.svg
+deleted file mode 100644
+index 3673a58f7f..0000000000
+diff --git a/browser/components/asrouter/content/assets/close-16.svg b/browser/components/asrouter/content/assets/close-16.svg
+deleted file mode 100644
+index aebf15534f..0000000000
+diff --git a/browser/components/asrouter/content/assets/desktop-to-mobile-banner.svg b/browser/components/asrouter/content/assets/desktop-to-mobile-banner.svg
+deleted file mode 100644
+index 44d8aeedb9..0000000000
+diff --git a/browser/components/asrouter/content/assets/desktop-to-mobile-eu-QR.svg b/browser/components/asrouter/content/assets/desktop-to-mobile-eu-QR.svg
+deleted file mode 100644
+index 9cdd1288e4..0000000000
+diff --git a/browser/components/asrouter/content/assets/desktop-to-mobile-non-eu-QR.svg b/browser/components/asrouter/content/assets/desktop-to-mobile-non-eu-QR.svg
+deleted file mode 100644
+index 65d97d13a5..0000000000
+diff --git a/browser/components/asrouter/content/assets/fox-with-box-on-cloud.svg b/browser/components/asrouter/content/assets/fox-with-box-on-cloud.svg
+deleted file mode 100644
+index 0f92a36063..0000000000
+diff --git a/browser/components/asrouter/content/assets/fox-with-checkmark.svg b/browser/components/asrouter/content/assets/fox-with-checkmark.svg
+deleted file mode 100644
+index c7d6b361a7..0000000000
+diff --git a/browser/components/asrouter/content/assets/fox-with-devices.svg b/browser/components/asrouter/content/assets/fox-with-devices.svg
+deleted file mode 100644
+index b19844b6a4..0000000000
+diff --git a/browser/components/asrouter/content/assets/fox-with-locked-box.svg b/browser/components/asrouter/content/assets/fox-with-locked-box.svg
+deleted file mode 100644
+index 0b02f7fc0f..0000000000
+diff --git a/browser/components/asrouter/content/assets/fox-with-mobile.svg b/browser/components/asrouter/content/assets/fox-with-mobile.svg
+deleted file mode 100644
+index ecd4fa722b..0000000000
+diff --git a/browser/components/asrouter/content/assets/fox-with-profiles.svg b/browser/components/asrouter/content/assets/fox-with-profiles.svg
+deleted file mode 100644
+index 4221f172cb..0000000000
+diff --git a/browser/components/asrouter/content/assets/glyph-cfr-feature-16.svg b/browser/components/asrouter/content/assets/glyph-cfr-feature-16.svg
+deleted file mode 100644
+index 871b48ca45..0000000000
+diff --git a/browser/components/asrouter/content/assets/glyph-mail-mask-16.svg b/browser/components/asrouter/content/assets/glyph-mail-mask-16.svg
+deleted file mode 100644
+index c31964a10f..0000000000
+diff --git a/browser/components/asrouter/content/assets/glyph-webextension-16.svg b/browser/components/asrouter/content/assets/glyph-webextension-16.svg
+deleted file mode 100644
+index b29ea04bf2..0000000000
+diff --git a/browser/components/asrouter/content/assets/hero-relay-email-masks.svg b/browser/components/asrouter/content/assets/hero-relay-email-masks.svg
+deleted file mode 100644
+index 0f042b1062..0000000000
+diff --git a/browser/components/asrouter/content/assets/shield-checkmark-16.svg b/browser/components/asrouter/content/assets/shield-checkmark-16.svg
+deleted file mode 100644
+index 3d656bc4b1..0000000000
+diff --git a/browser/components/asrouter/content/assets/smiling-fox-icon.svg b/browser/components/asrouter/content/assets/smiling-fox-icon.svg
+deleted file mode 100644
+index 592323f7f5..0000000000
+diff --git a/browser/components/asrouter/content/assets/subtract-16.svg b/browser/components/asrouter/content/assets/subtract-16.svg
+deleted file mode 100644
+index 3d763faa1f..0000000000
+diff --git a/browser/components/asrouter/content/assets/tabgroups/hort-animated-dark.svg b/browser/components/asrouter/content/assets/tabgroups/hort-animated-dark.svg
+deleted file mode 100644
+index f3ed890c21..0000000000
+diff --git a/browser/components/asrouter/content/assets/tabgroups/hort-animated-light.svg b/browser/components/asrouter/content/assets/tabgroups/hort-animated-light.svg
+deleted file mode 100644
+index 21679e9b3b..0000000000
+diff --git a/browser/components/asrouter/content/assets/tabgroups/hort-static-dark.svg b/browser/components/asrouter/content/assets/tabgroups/hort-static-dark.svg
+deleted file mode 100644
+index bbe38cc0b6..0000000000
+diff --git a/browser/components/asrouter/content/assets/tabgroups/hort-static-light.svg b/browser/components/asrouter/content/assets/tabgroups/hort-static-light.svg
+deleted file mode 100644
+index 51ebcd55c0..0000000000
+diff --git a/browser/components/asrouter/content/assets/tabgroups/vert-animated-dark.svg b/browser/components/asrouter/content/assets/tabgroups/vert-animated-dark.svg
+deleted file mode 100644
+index 145458e04f..0000000000
+diff --git a/browser/components/asrouter/content/assets/tabgroups/vert-animated-light.svg b/browser/components/asrouter/content/assets/tabgroups/vert-animated-light.svg
+deleted file mode 100644
+index ee41208989..0000000000
+diff --git a/browser/components/asrouter/content/assets/tabgroups/vert-static-dark.svg b/browser/components/asrouter/content/assets/tabgroups/vert-static-dark.svg
+deleted file mode 100644
+index e80f052b6a..0000000000
+diff --git a/browser/components/asrouter/content/assets/tabgroups/vert-static-light.svg b/browser/components/asrouter/content/assets/tabgroups/vert-static-light.svg
+deleted file mode 100644
+index db4ac894ae..0000000000
+diff --git a/browser/components/asrouter/content/components/ASRouterAdmin/ASRouterAdmin.css b/browser/components/asrouter/content/components/ASRouterAdmin/ASRouterAdmin.css
+deleted file mode 100644
+index 65e87f502e..0000000000
+diff --git a/browser/components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageChild.sys.mjs b/browser/components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageChild.sys.mjs
+deleted file mode 100644
+index 87cd6b55fa..0000000000
+diff --git a/browser/components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageParent.sys.mjs b/browser/components/asrouter/content/components/asrouter-newtab-message/ASRouterNewTabMessageParent.sys.mjs
+deleted file mode 100644
+index d775deb07f..0000000000
+diff --git a/browser/components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.css b/browser/components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.css
+deleted file mode 100644
+index 5c27210e8c..0000000000
+diff --git a/browser/components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.mjs b/browser/components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.mjs
+deleted file mode 100644
+index 1f32367e50..0000000000
+diff --git a/browser/components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.stories.mjs b/browser/components/asrouter/content/components/asrouter-newtab-message/asrouter-newtab-message.stories.mjs
+deleted file mode 100644
+index 79b48a1c17..0000000000
+diff --git a/browser/components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.bundle.js b/browser/components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.bundle.js
+deleted file mode 100644
+index ef61333aa0..0000000000
+diff --git a/browser/components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.css b/browser/components/asrouter/content/components/asrouter-newtab-multistage/asrouter-newtab-multistage.css
+deleted file mode 100644
+index 392b80b157..0000000000
+diff --git a/browser/components/asrouter/content/components/menu-message/menu-message.css b/browser/components/asrouter/content/components/menu-message/menu-message.css
+deleted file mode 100644
+index b5243d21ee..0000000000
+diff --git a/browser/components/asrouter/content/components/menu-message/menu-message.mjs b/browser/components/asrouter/content/components/menu-message/menu-message.mjs
+deleted file mode 100644
+index ef4c9a5b78..0000000000
+diff --git a/browser/components/asrouter/content/components/menu-message/menu-message.stories.mjs b/browser/components/asrouter/content/components/menu-message/menu-message.stories.mjs
+deleted file mode 100644
+index a5a455d6b2..0000000000
+diff --git a/browser/components/asrouter/content/components/remote-text.js b/browser/components/asrouter/content/components/remote-text.js
+deleted file mode 100644
+index cf2569b1ea..0000000000
+diff --git a/browser/components/asrouter/content/render.js b/browser/components/asrouter/content/render.js
+deleted file mode 100644
+index 66d6a05d3b..0000000000
+diff --git a/browser/components/asrouter/docs/about-welcome.md b/browser/components/asrouter/docs/about-welcome.md
+deleted file mode 100644
+index b725d0aaba..0000000000
+diff --git a/browser/components/asrouter/docs/aboutwelcome-1.png b/browser/components/asrouter/docs/aboutwelcome-1.png
+deleted file mode 100644
+index 416d82e342016fa8480652322c414db7f0268fee..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/aboutwelcome-addons-picker.png b/browser/components/asrouter/docs/aboutwelcome-addons-picker.png
+deleted file mode 100644
+index b9d8151be4cfb228dacda679dc30553d95dfd0e7..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/aboutwelcome-migration-wizard.png b/browser/components/asrouter/docs/aboutwelcome-migration-wizard.png
+deleted file mode 100644
+index 0b54ab8a5beb8aaaaad921a9cfa99303bf54c344..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/aboutwelcome-mobile-downloads.png b/browser/components/asrouter/docs/aboutwelcome-mobile-downloads.png
+deleted file mode 100644
+index 8422f46c57bc8a6db7c92bd9e634987830f6a927..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/aboutwelcome-multiselect.png b/browser/components/asrouter/docs/aboutwelcome-multiselect.png
+deleted file mode 100644
+index eb63039a0419345d021e959ad464bced34ece067..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/aboutwelcome-res-1.png b/browser/components/asrouter/docs/aboutwelcome-res-1.png
+deleted file mode 100644
+index 32b2ccc08dbaa3636f07bf050385297fad92ba17..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/aboutwelcome-single-select-picker.png b/browser/components/asrouter/docs/aboutwelcome-single-select-picker.png
+deleted file mode 100644
+index f0e8ff5ee05a3c29dcb8c0bfc847aa37801399ca..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/aboutwelcome-themes.png b/browser/components/asrouter/docs/aboutwelcome-themes.png
+deleted file mode 100644
+index 10a8ef280ecd9fa1c99ff5e476f1109a60edf2fb..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/action-only.md b/browser/components/asrouter/docs/action-only.md
+deleted file mode 100644
+index bfda445282..0000000000
+diff --git a/browser/components/asrouter/docs/amo-install-page.png b/browser/components/asrouter/docs/amo-install-page.png
+deleted file mode 100644
+index 09c8bbadcff708764b3d8734c3cb3878eb034ed2..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/asrouter-general.png b/browser/components/asrouter/docs/asrouter-general.png
+deleted file mode 100644
+index 1918d74bbbf3af931b7df2916e35e75c3764391a..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/asrouter-impressions.png b/browser/components/asrouter/docs/asrouter-impressions.png
+deleted file mode 100644
+index 5470776115b53608050074fab8b1f5a914d9dc21..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/asrouter-newtab-message.md b/browser/components/asrouter/docs/asrouter-newtab-message.md
+deleted file mode 100644
+index 73a59371d1..0000000000
+diff --git a/browser/components/asrouter/docs/asrouter-newtab-multistage-message.md b/browser/components/asrouter/docs/asrouter-newtab-multistage-message.md
+deleted file mode 100644
+index cf54d98a8d..0000000000
+diff --git a/browser/components/asrouter/docs/asrouter-targeting.png b/browser/components/asrouter/docs/asrouter-targeting.png
+deleted file mode 100644
+index 9a2955fe3d5512cea2248ca0229a709d2fbc4164..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/building-and-testing.md b/browser/components/asrouter/docs/building-and-testing.md
+deleted file mode 100644
+index 508a628a50..0000000000
+diff --git a/browser/components/asrouter/docs/cfr-doorhanger.png b/browser/components/asrouter/docs/cfr-doorhanger.png
+deleted file mode 100644
+index 04ea001ccf1c41d0a9c2abbf4695f441ea213cb6..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/cfr_doorhanger_screenshot.png b/browser/components/asrouter/docs/cfr_doorhanger_screenshot.png
+deleted file mode 100644
+index aee3bcf3bdf2f35897ea67b03c5fbaa5b3877413..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/content-tiles.png b/browser/components/asrouter/docs/content-tiles.png
+deleted file mode 100644
+index 656fbbccb8d5a59bb972bf00f6ae94eaf20706c3..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/contextual-feature-recommendation.md b/browser/components/asrouter/docs/contextual-feature-recommendation.md
+deleted file mode 100644
+index 4be5e20701..0000000000
+diff --git a/browser/components/asrouter/docs/debugging-docs.md b/browser/components/asrouter/docs/debugging-docs.md
+deleted file mode 100644
+index a0711e5069..0000000000
+diff --git a/browser/components/asrouter/docs/feature-callout-survey.png b/browser/components/asrouter/docs/feature-callout-survey.png
+deleted file mode 100644
+index 396048d1ba2b5688c7634917430aa7bc9081aeb1..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/feature-callout.md b/browser/components/asrouter/docs/feature-callout.md
+deleted file mode 100644
+index 592f0d81b9..0000000000
+diff --git a/browser/components/asrouter/docs/feature-callout.png b/browser/components/asrouter/docs/feature-callout.png
+deleted file mode 100644
+index 8c710145b9470cff18d1965c1070f0bd3f709fa7..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/first-run.md b/browser/components/asrouter/docs/first-run.md
+deleted file mode 100644
+index 1592fc6697..0000000000
+diff --git a/browser/components/asrouter/docs/frequency-caps.md b/browser/components/asrouter/docs/frequency-caps.md
+deleted file mode 100644
+index 100e69a00f..0000000000
+diff --git a/browser/components/asrouter/docs/index.rst b/browser/components/asrouter/docs/index.rst
+deleted file mode 100644
+index c566c9140e..0000000000
+diff --git a/browser/components/asrouter/docs/infobar.png b/browser/components/asrouter/docs/infobar.png
+deleted file mode 100644
+index a0bf13768907dd30f63350a4d97c3b34f9e452f8..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/infobars.md b/browser/components/asrouter/docs/infobars.md
+deleted file mode 100644
+index da9bd4b67d..0000000000
+diff --git a/browser/components/asrouter/docs/menu-message.md b/browser/components/asrouter/docs/menu-message.md
+deleted file mode 100644
+index d780247c42..0000000000
+diff --git a/browser/components/asrouter/docs/menu-message.png b/browser/components/asrouter/docs/menu-message.png
+deleted file mode 100644
+index 4a949787963d9f73bed1d497939b48be30a5e602..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/message-groups.png b/browser/components/asrouter/docs/message-groups.png
+deleted file mode 100644
+index b07e891f7ec1d600156af3b6027f709f84bdf244..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/message-routing-overview.png b/browser/components/asrouter/docs/message-routing-overview.png
+deleted file mode 100644
+index 0ec2ec3c14a638fc2bcbb1beab7f2aa68aec5525..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/messaging-glossary.rst b/browser/components/asrouter/docs/messaging-glossary.rst
+deleted file mode 100644
+index 5a7a977e54..0000000000
+diff --git a/browser/components/asrouter/docs/moments-image.png b/browser/components/asrouter/docs/moments-image.png
+deleted file mode 100644
+index d6688264d02c1c0aaab6278d81acb9d0a63523e0..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/moments-page.md b/browser/components/asrouter/docs/moments-page.md
+deleted file mode 100644
+index 73af05ade9..0000000000
+diff --git a/browser/components/asrouter/docs/multi-message.md b/browser/components/asrouter/docs/multi-message.md
+deleted file mode 100644
+index 766a228da9..0000000000
+diff --git a/browser/components/asrouter/docs/multi-message.svg b/browser/components/asrouter/docs/multi-message.svg
+deleted file mode 100644
+index 12e28fe824..0000000000
+diff --git a/browser/components/asrouter/docs/private-browsing.md b/browser/components/asrouter/docs/private-browsing.md
+deleted file mode 100644
+index 252f4f3f0a..0000000000
+diff --git a/browser/components/asrouter/docs/private-browsing.png b/browser/components/asrouter/docs/private-browsing.png
+deleted file mode 100644
+index 0ed1f56c4e134bb52b90433d8b544a0464bcba09..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/remote_cfr.md b/browser/components/asrouter/docs/remote_cfr.md
+deleted file mode 100644
+index fc2d5a5cbc..0000000000
+diff --git a/browser/components/asrouter/docs/rtamo-landing-page.png b/browser/components/asrouter/docs/rtamo-landing-page.png
+deleted file mode 100644
+index d74597c0b2becff91ce7d01a5fa554bf46b9841e..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/selected-PB.png b/browser/components/asrouter/docs/selected-PB.png
+deleted file mode 100644
+index ee6fdcc26e66b8ebbbc66e888c8bbadc56f8dbc6..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/skylight.md b/browser/components/asrouter/docs/skylight.md
+deleted file mode 100644
+index 547bd9c7e7..0000000000
+diff --git a/browser/components/asrouter/docs/spotlight-tiles.png b/browser/components/asrouter/docs/spotlight-tiles.png
+deleted file mode 100644
+index fde60f8cb55a3e5b5c518d6ce3f0996112993401..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/spotlight.md b/browser/components/asrouter/docs/spotlight.md
+deleted file mode 100644
+index 02ae391e78..0000000000
+diff --git a/browser/components/asrouter/docs/spotlight.png b/browser/components/asrouter/docs/spotlight.png
+deleted file mode 100644
+index 8bdd7f6ffd87cbe8e6503d25b01c805e0a6c8408..0000000000000000000000000000000000000000
+diff --git a/browser/components/asrouter/docs/targeting-attributes.md b/browser/components/asrouter/docs/targeting-attributes.md
+deleted file mode 100644
+index f2c410203e..0000000000
+diff --git a/browser/components/asrouter/docs/targeting-guide.md b/browser/components/asrouter/docs/targeting-guide.md
+deleted file mode 100644
+index 446e01d2c6..0000000000
+diff --git a/browser/components/asrouter/docs/telemetry.md b/browser/components/asrouter/docs/telemetry.md
+deleted file mode 100644
+index 4e69caa57f..0000000000
+diff --git a/browser/components/asrouter/jar.mn b/browser/components/asrouter/jar.mn
+deleted file mode 100644
+index 9ffcbe424c..0000000000
+diff --git a/browser/components/asrouter/karma.mc.config.js b/browser/components/asrouter/karma.mc.config.js
+deleted file mode 100644
+index de660514af..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouter.sys.mjs b/browser/components/asrouter/modules/ASRouter.sys.mjs
+deleted file mode 100644
+index 2d470f4701..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouterDefaultConfig.sys.mjs b/browser/components/asrouter/modules/ASRouterDefaultConfig.sys.mjs
+deleted file mode 100644
+index 1f83fb3b41..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouterNewTabHook.sys.mjs b/browser/components/asrouter/modules/ASRouterNewTabHook.sys.mjs
+deleted file mode 100644
+index 53e825db93..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouterParentProcessMessageHandler.sys.mjs b/browser/components/asrouter/modules/ASRouterParentProcessMessageHandler.sys.mjs
+deleted file mode 100644
+index 748d15a7a7..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouterPreferences.sys.mjs b/browser/components/asrouter/modules/ASRouterPreferences.sys.mjs
+deleted file mode 100644
+index 6795175a68..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouterScreenUtils.sys.mjs b/browser/components/asrouter/modules/ASRouterScreenUtils.sys.mjs
+deleted file mode 100644
+index 2762e674ec..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouterStorage.sys.mjs b/browser/components/asrouter/modules/ASRouterStorage.sys.mjs
+deleted file mode 100644
+index 7026dd26d7..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouterTargeting.sys.mjs b/browser/components/asrouter/modules/ASRouterTargeting.sys.mjs
+deleted file mode 100644
+index 459f13bc5b..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouterTelemetry.sys.mjs b/browser/components/asrouter/modules/ASRouterTelemetry.sys.mjs
+deleted file mode 100644
+index daa77ce9a4..0000000000
+diff --git a/browser/components/asrouter/modules/ASRouterTriggerListeners.sys.mjs b/browser/components/asrouter/modules/ASRouterTriggerListeners.sys.mjs
+deleted file mode 100644
+index 39f396476d..0000000000
+diff --git a/browser/components/asrouter/modules/ActorConstants.mjs b/browser/components/asrouter/modules/ActorConstants.mjs
+deleted file mode 100644
+index d567cfb5d7..0000000000
+diff --git a/browser/components/asrouter/modules/BookmarksBarButton.sys.mjs b/browser/components/asrouter/modules/BookmarksBarButton.sys.mjs
+deleted file mode 100644
+index ba2e10bdda..0000000000
+diff --git a/browser/components/asrouter/modules/CFRMessageProvider.sys.mjs b/browser/components/asrouter/modules/CFRMessageProvider.sys.mjs
+deleted file mode 100644
+index 81ee279b48..0000000000
+diff --git a/browser/components/asrouter/modules/CFRPageActions.sys.mjs b/browser/components/asrouter/modules/CFRPageActions.sys.mjs
+deleted file mode 100644
+index 9fd3d15f34..0000000000
+diff --git a/browser/components/asrouter/modules/FeatureCallout.sys.mjs b/browser/components/asrouter/modules/FeatureCallout.sys.mjs
+deleted file mode 100644
+index 630b72cb2d..0000000000
+diff --git a/browser/components/asrouter/modules/FeatureCalloutBroker.sys.mjs b/browser/components/asrouter/modules/FeatureCalloutBroker.sys.mjs
+deleted file mode 100644
+index 39a509ce52..0000000000
+diff --git a/browser/components/asrouter/modules/FeatureCalloutMessages.sys.mjs b/browser/components/asrouter/modules/FeatureCalloutMessages.sys.mjs
+deleted file mode 100644
+index b48213ca16..0000000000
+diff --git a/browser/components/asrouter/modules/InfoBar.sys.mjs b/browser/components/asrouter/modules/InfoBar.sys.mjs
+deleted file mode 100644
+index b6e145270f..0000000000
+diff --git a/browser/components/asrouter/modules/MenuMessage.sys.mjs b/browser/components/asrouter/modules/MenuMessage.sys.mjs
+deleted file mode 100644
+index d201bf33b7..0000000000
+diff --git a/browser/components/asrouter/modules/MessagingExperimentConstants.sys.mjs b/browser/components/asrouter/modules/MessagingExperimentConstants.sys.mjs
+deleted file mode 100644
+index 8305ac50e4..0000000000
+diff --git a/browser/components/asrouter/modules/MomentsPageHub.sys.mjs b/browser/components/asrouter/modules/MomentsPageHub.sys.mjs
+deleted file mode 100644
+index 7c9ce32a05..0000000000
+diff --git a/browser/components/asrouter/modules/OnboardingMessageProvider.sys.mjs b/browser/components/asrouter/modules/OnboardingMessageProvider.sys.mjs
+deleted file mode 100644
+index 319f550e02..0000000000
+diff --git a/browser/components/asrouter/modules/PageEventManager.sys.mjs b/browser/components/asrouter/modules/PageEventManager.sys.mjs
+deleted file mode 100644
+index a31dbe1941..0000000000
+diff --git a/browser/components/asrouter/modules/PanelTestProvider.sys.mjs b/browser/components/asrouter/modules/PanelTestProvider.sys.mjs
+deleted file mode 100644
+index a5da4bfe02..0000000000
+diff --git a/browser/components/asrouter/modules/RemoteL10n.sys.mjs b/browser/components/asrouter/modules/RemoteL10n.sys.mjs
+deleted file mode 100644
+index 168515d7c5..0000000000
+diff --git a/browser/components/asrouter/modules/Spotlight.sys.mjs b/browser/components/asrouter/modules/Spotlight.sys.mjs
+deleted file mode 100644
+index 91689bf381..0000000000
+diff --git a/browser/components/asrouter/modules/ToastNotification.sys.mjs b/browser/components/asrouter/modules/ToastNotification.sys.mjs
+deleted file mode 100644
+index f15adf09ab..0000000000
+diff --git a/browser/components/asrouter/modules/ToolbarBadgeHub.sys.mjs b/browser/components/asrouter/modules/ToolbarBadgeHub.sys.mjs
+deleted file mode 100644
+index 5289efadec..0000000000
+diff --git a/browser/components/asrouter/moz.build b/browser/components/asrouter/moz.build
+index 5783859b3b..756724c1a3 100644
+--- a/browser/components/asrouter/moz.build
++++ b/browser/components/asrouter/moz.build
+@@ -1,74 +1,15 @@
+-# This Source Code Form is subject to the terms of the Mozilla Public
+-# License, v. 2.0. If a copy of the MPL was not distributed with this
+-# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-
+-JAR_MANIFESTS += ["jar.mn"]
+-
+-with Files("**"):
+-    BUG_COMPONENT = ("Firefox", "Messaging System")
+-
+-FINAL_TARGET_FILES.actors += [
+-    "actors/ASRouterChild.sys.mjs",
+-    "actors/ASRouterParent.sys.mjs",
++# Cypher: feature removed; stubs keep the rest of the browser working.
++
++EXTRA_JS_MODULES["asrouter"] += [
++    "stubs/ASRouter.sys.mjs",
++    "stubs/ASRouterDefaultConfig.sys.mjs",
++    "stubs/ASRouterNewTabHook.sys.mjs",
++    "stubs/ASRouterScreenUtils.sys.mjs",
++    "stubs/ASRouterTargeting.sys.mjs",
++    "stubs/CFRPageActions.sys.mjs",
++    "stubs/InfoBar.sys.mjs",
++    "stubs/MenuMessage.sys.mjs",
++    "stubs/OnboardingMessageProvider.sys.mjs",
++    "stubs/Spotlight.sys.mjs",
++    "stubs/ToastNotification.sys.mjs",
+ ]
+-
+-EXTRA_JS_MODULES.asrouter += [
+-    "modules/ActorConstants.mjs",
+-    "modules/ASRouter.sys.mjs",
+-    "modules/ASRouterDefaultConfig.sys.mjs",
+-    "modules/ASRouterNewTabHook.sys.mjs",
+-    "modules/ASRouterParentProcessMessageHandler.sys.mjs",
+-    "modules/ASRouterPreferences.sys.mjs",
+-    "modules/ASRouterScreenUtils.sys.mjs",
+-    "modules/ASRouterStorage.sys.mjs",
+-    "modules/ASRouterTargeting.sys.mjs",
+-    "modules/ASRouterTelemetry.sys.mjs",
+-    "modules/ASRouterTriggerListeners.sys.mjs",
+-    "modules/BookmarksBarButton.sys.mjs",
+-    "modules/CFRMessageProvider.sys.mjs",
+-    "modules/CFRPageActions.sys.mjs",
+-    "modules/FeatureCallout.sys.mjs",
+-    "modules/FeatureCalloutBroker.sys.mjs",
+-    "modules/FeatureCalloutMessages.sys.mjs",
+-    "modules/InfoBar.sys.mjs",
+-    "modules/MenuMessage.sys.mjs",
+-    "modules/MessagingExperimentConstants.sys.mjs",
+-    "modules/MomentsPageHub.sys.mjs",
+-    "modules/OnboardingMessageProvider.sys.mjs",
+-    "modules/PageEventManager.sys.mjs",
+-    "modules/PanelTestProvider.sys.mjs",
+-    "modules/RemoteL10n.sys.mjs",
+-    "modules/Spotlight.sys.mjs",
+-    "modules/ToastNotification.sys.mjs",
+-    "modules/ToolbarBadgeHub.sys.mjs",
+-]
+-
+-MOCHITEST_CHROME_MANIFESTS += ["tests/chrome/chrome.toml"]
+-
+-BROWSER_CHROME_MANIFESTS += [
+-    "tests/browser/browser.toml",
+-    "tests/browser/messages/browser.toml",
+-]
+-
+-XPCSHELL_TESTS_MANIFESTS += [
+-    "tests/xpcshell/xpcshell.toml",
+-]
+-
+-TESTING_JS_MODULES += [
+-    "content-src/schemas/FxMSCommon.schema.json",
+-    "content-src/templates/CFR/templates/CFRUrlbarChiclet.schema.json",
+-    "content-src/templates/CFR/templates/ExtensionDoorhanger.schema.json",
+-    "content-src/templates/CFR/templates/InfoBar.schema.json",
+-    "content-src/templates/OnboardingMessage/BookmarksBarButton.schema.json",
+-    "content-src/templates/OnboardingMessage/MenuMessage.schema.json",
+-    "content-src/templates/OnboardingMessage/NewtabMessage.schema.json",
+-    "content-src/templates/OnboardingMessage/Spotlight.schema.json",
+-    "content-src/templates/OnboardingMessage/ToolbarBadgeMessage.schema.json",
+-    "content-src/templates/OnboardingMessage/UpdateAction.schema.json",
+-    "content-src/templates/PBNewtab/NewtabPromoMessage.schema.json",
+-    "content-src/templates/ToastNotification/ToastNotification.schema.json",
+-    "tests/InflightAssetsMessageProvider.sys.mjs",
+-    "tests/NimbusRolloutMessageProvider.sys.mjs",
+-]
+-
+-SPHINX_TREES["docs"] = "docs"
+diff --git a/browser/components/asrouter/package-lock.json b/browser/components/asrouter/package-lock.json
+deleted file mode 100644
+index 0afb0df7ae..0000000000
+diff --git a/browser/components/asrouter/package.json b/browser/components/asrouter/package.json
+deleted file mode 100644
+index b8b9159fe3..0000000000
+diff --git a/browser/components/asrouter/stubs/ASRouter.sys.mjs b/browser/components/asrouter/stubs/ASRouter.sys.mjs
+new file mode 100644
+index 0000000000..2730bf9d48
+--- /dev/null
++++ b/browser/components/asrouter/stubs/ASRouter.sys.mjs
+@@ -0,0 +1,25 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const ASRouter = NULL_OBJECT;
++export const MessageLoaderUtils = NULL_OBJECT;
++export const _ASRouter = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/ASRouterDefaultConfig.sys.mjs b/browser/components/asrouter/stubs/ASRouterDefaultConfig.sys.mjs
+new file mode 100644
+index 0000000000..0f4675d12c
+--- /dev/null
++++ b/browser/components/asrouter/stubs/ASRouterDefaultConfig.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const ASRouterDefaultConfig = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/ASRouterNewTabHook.sys.mjs b/browser/components/asrouter/stubs/ASRouterNewTabHook.sys.mjs
+new file mode 100644
+index 0000000000..f00a704037
+--- /dev/null
++++ b/browser/components/asrouter/stubs/ASRouterNewTabHook.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const ASRouterNewTabHook = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/ASRouterScreenUtils.sys.mjs b/browser/components/asrouter/stubs/ASRouterScreenUtils.sys.mjs
+new file mode 100644
+index 0000000000..b68b4e29ee
+--- /dev/null
++++ b/browser/components/asrouter/stubs/ASRouterScreenUtils.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const ASRouterScreenUtils = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/ASRouterTargeting.sys.mjs b/browser/components/asrouter/stubs/ASRouterTargeting.sys.mjs
+new file mode 100644
+index 0000000000..b2e1f0a6de
+--- /dev/null
++++ b/browser/components/asrouter/stubs/ASRouterTargeting.sys.mjs
+@@ -0,0 +1,26 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const ASRouterTargeting = NULL_OBJECT;
++export const CachedTargetingGetter = NULL_OBJECT;
++export const QueryCache = NULL_OBJECT;
++export const getSortedMessages = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/CFRPageActions.sys.mjs b/browser/components/asrouter/stubs/CFRPageActions.sys.mjs
+new file mode 100644
+index 0000000000..5c21ba51bb
+--- /dev/null
++++ b/browser/components/asrouter/stubs/CFRPageActions.sys.mjs
+@@ -0,0 +1,24 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const CFRPageActions = NULL_OBJECT;
++export const PageAction = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/InfoBar.sys.mjs b/browser/components/asrouter/stubs/InfoBar.sys.mjs
+new file mode 100644
+index 0000000000..c1818d9de1
+--- /dev/null
++++ b/browser/components/asrouter/stubs/InfoBar.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const InfoBar = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/MenuMessage.sys.mjs b/browser/components/asrouter/stubs/MenuMessage.sys.mjs
+new file mode 100644
+index 0000000000..57001f2db0
+--- /dev/null
++++ b/browser/components/asrouter/stubs/MenuMessage.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const MenuMessage = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/OnboardingMessageProvider.sys.mjs b/browser/components/asrouter/stubs/OnboardingMessageProvider.sys.mjs
+new file mode 100644
+index 0000000000..8eecd5105c
+--- /dev/null
++++ b/browser/components/asrouter/stubs/OnboardingMessageProvider.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const OnboardingMessageProvider = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/Spotlight.sys.mjs b/browser/components/asrouter/stubs/Spotlight.sys.mjs
+new file mode 100644
+index 0000000000..1137ae882c
+--- /dev/null
++++ b/browser/components/asrouter/stubs/Spotlight.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const Spotlight = NULL_OBJECT;
+diff --git a/browser/components/asrouter/stubs/ToastNotification.sys.mjs b/browser/components/asrouter/stubs/ToastNotification.sys.mjs
+new file mode 100644
+index 0000000000..321d96f42d
+--- /dev/null
++++ b/browser/components/asrouter/stubs/ToastNotification.sys.mjs
+@@ -0,0 +1,23 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++// Cypher: this feature is removed. Every export is a null object that
++// accepts any property access or call and does nothing.
++const handler = {
++  get(target, prop) {
++    if (prop === "then") return undefined; // not a promise
++    if (prop === Symbol.toPrimitive) return () => "";
++    if (prop === Symbol.iterator) return function* () {};
++    if (prop === Symbol.asyncIterator) return async function* () {};
++    if (prop === "toString" || prop === "toJSON") return () => "";
++    if (prop === "length" || prop === "size") return 0;
++    return NULL_OBJECT;
++  },
++  apply() { return NULL_OBJECT; },
++  construct() { return NULL_OBJECT; },
++  has() { return false; },
++  set() { return true; },
++};
++const NULL_OBJECT = new Proxy(function () {}, handler);
++export const ToastNotification = NULL_OBJECT;
+diff --git a/browser/components/asrouter/tests/InflightAssetsMessageProvider.sys.mjs b/browser/components/asrouter/tests/InflightAssetsMessageProvider.sys.mjs
+deleted file mode 100644
+index 645f5ca4ba..0000000000
+diff --git a/browser/components/asrouter/tests/NimbusRolloutMessageProvider.sys.mjs b/browser/components/asrouter/tests/NimbusRolloutMessageProvider.sys.mjs
+deleted file mode 100644
+index 170b4a9f0f..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser.toml b/browser/components/asrouter/tests/browser/browser.toml
+deleted file mode 100644
+index de95e06ee7..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_bug1761522.js b/browser/components/asrouter/tests/browser/browser_asrouter_bug1761522.js
+deleted file mode 100644
+index 504b356e9c..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_bug1800087.js b/browser/components/asrouter/tests/browser/browser_asrouter_bug1800087.js
+deleted file mode 100644
+index ce4e673742..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_cfr.js b/browser/components/asrouter/tests/browser/browser_asrouter_cfr.js
+deleted file mode 100644
+index c1e662d4f7..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_experimentsAPILoader.js b/browser/components/asrouter/tests/browser/browser_asrouter_experimentsAPILoader.js
+deleted file mode 100644
+index 05928a8639..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_group_frequency.js b/browser/components/asrouter/tests/browser/browser_asrouter_group_frequency.js
+deleted file mode 100644
+index b57c275958..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_group_userprefs.js b/browser/components/asrouter/tests/browser/browser_asrouter_group_userprefs.js
+deleted file mode 100644
+index 1dee6098b9..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_infobar.js b/browser/components/asrouter/tests/browser/browser_asrouter_infobar.js
+deleted file mode 100644
+index 0654ab7d4a..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_keyboard_cfr.js b/browser/components/asrouter/tests/browser/browser_asrouter_keyboard_cfr.js
+deleted file mode 100644
+index b4d3f2bffc..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_menu_messages.js b/browser/components/asrouter/tests/browser/browser_asrouter_menu_messages.js
+deleted file mode 100644
+index 97b65710ed..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_milestone_message_cfr.js b/browser/components/asrouter/tests/browser/browser_asrouter_milestone_message_cfr.js
+deleted file mode 100644
+index a08ac3fc85..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_momentspagehub.js b/browser/components/asrouter/tests/browser/browser_asrouter_momentspagehub.js
+deleted file mode 100644
+index aea702bb61..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_newtab_messages.js b/browser/components/asrouter/tests/browser/browser_asrouter_newtab_messages.js
+deleted file mode 100644
+index 7cbb4d4d9e..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_newtab_multistage_messages.js b/browser/components/asrouter/tests/browser/browser_asrouter_newtab_multistage_messages.js
+deleted file mode 100644
+index 1d03146041..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_targeting.js b/browser/components/asrouter/tests/browser/browser_asrouter_targeting.js
+deleted file mode 100644
+index c204956848..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_toast_notification-gif.js b/browser/components/asrouter/tests/browser/browser_asrouter_toast_notification-gif.js
+deleted file mode 100644
+index e7ceb4bfb4..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_toast_notification.js b/browser/components/asrouter/tests/browser/browser_asrouter_toast_notification.js
+deleted file mode 100644
+index 9ad7a3e404..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_toolbarbadge.js b/browser/components/asrouter/tests/browser/browser_asrouter_toolbarbadge.js
+deleted file mode 100644
+index 90e0d5ceeb..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_asrouter_universal_infobar.js b/browser/components/asrouter/tests/browser/browser_asrouter_universal_infobar.js
+deleted file mode 100644
+index 17ba69f00b..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_backup_restore_spotlight.js b/browser/components/asrouter/tests/browser/browser_backup_restore_spotlight.js
+deleted file mode 100644
+index 0fa8ce032f..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_bookmarks_bar_button.js b/browser/components/asrouter/tests/browser/browser_bookmarks_bar_button.js
+deleted file mode 100644
+index 1ebaa513b8..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_coenrolling_messaging_features.js b/browser/components/asrouter/tests/browser/browser_coenrolling_messaging_features.js
+deleted file mode 100644
+index 25fa2b4dbc..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_feature_callout.js b/browser/components/asrouter/tests/browser/browser_feature_callout.js
+deleted file mode 100644
+index 34e0c77126..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_feature_callout_in_chrome.js b/browser/components/asrouter/tests/browser/browser_feature_callout_in_chrome.js
+deleted file mode 100644
+index 29e178d809..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_feature_callout_panel.js b/browser/components/asrouter/tests/browser/browser_feature_callout_panel.js
+deleted file mode 100644
+index a5f5c898c5..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_multistage_spotlight.js b/browser/components/asrouter/tests/browser/browser_multistage_spotlight.js
+deleted file mode 100644
+index 99c63d7987..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_multistage_spotlight_telemetry.js b/browser/components/asrouter/tests/browser/browser_multistage_spotlight_telemetry.js
+deleted file mode 100644
+index 03eb6caddd..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_remote_l10n.js b/browser/components/asrouter/tests/browser/browser_remote_l10n.js
+deleted file mode 100644
+index 9c854b1e74..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_trigger_listeners.js b/browser/components/asrouter/tests/browser/browser_trigger_listeners.js
+deleted file mode 100644
+index 952b8a8065..0000000000
+diff --git a/browser/components/asrouter/tests/browser/browser_trigger_messagesLoaded.js b/browser/components/asrouter/tests/browser/browser_trigger_messagesLoaded.js
+deleted file mode 100644
+index 22ebfcdde5..0000000000
+diff --git a/browser/components/asrouter/tests/browser/head.js b/browser/components/asrouter/tests/browser/head.js
+deleted file mode 100644
+index 48b13dbf29..0000000000
+diff --git a/browser/components/asrouter/tests/browser/messages/browser.toml b/browser/components/asrouter/tests/browser/messages/browser.toml
+deleted file mode 100644
+index 45b350491c..0000000000
+diff --git a/browser/components/asrouter/tests/browser/messages/browser_messages_finish_setup.js b/browser/components/asrouter/tests/browser/messages/browser_messages_finish_setup.js
+deleted file mode 100644
+index a97455fb90..0000000000
+diff --git a/browser/components/asrouter/tests/browser/messages/head.js b/browser/components/asrouter/tests/browser/messages/head.js
+deleted file mode 100644
+index aeb3d03fc5..0000000000
+diff --git a/browser/components/asrouter/tests/chrome/chrome.toml b/browser/components/asrouter/tests/chrome/chrome.toml
+deleted file mode 100644
+index 33280166df..0000000000
+diff --git a/browser/components/asrouter/tests/chrome/test_menu_message.html b/browser/components/asrouter/tests/chrome/test_menu_message.html
+deleted file mode 100644
+index 2ce2004d27..0000000000
+diff --git a/browser/components/asrouter/tests/schemas/asrouter_event_ping.schema.json b/browser/components/asrouter/tests/schemas/asrouter_event_ping.schema.json
+deleted file mode 100644
+index 4834a80e3b..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ASRouter.test.js b/browser/components/asrouter/tests/unit/ASRouter.test.js
+deleted file mode 100644
+index 3f73e22406..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ASRouterChild.test.js b/browser/components/asrouter/tests/unit/ASRouterChild.test.js
+deleted file mode 100644
+index c6533e073d..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ASRouterNewTabHook.test.js b/browser/components/asrouter/tests/unit/ASRouterNewTabHook.test.js
+deleted file mode 100644
+index 664b685881..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ASRouterParent.test.js b/browser/components/asrouter/tests/unit/ASRouterParent.test.js
+deleted file mode 100644
+index e65d7db825..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ASRouterParentProcessMessageHandler.test.js b/browser/components/asrouter/tests/unit/ASRouterParentProcessMessageHandler.test.js
+deleted file mode 100644
+index a5f4e979ba..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ASRouterPreferences.test.js b/browser/components/asrouter/tests/unit/ASRouterPreferences.test.js
+deleted file mode 100644
+index fa413609ac..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ASRouterStorage.test.js b/browser/components/asrouter/tests/unit/ASRouterStorage.test.js
+deleted file mode 100644
+index 925b79f93f..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ASRouterTargeting.test.js b/browser/components/asrouter/tests/unit/ASRouterTargeting.test.js
+deleted file mode 100644
+index 163b741352..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ASRouterTriggerListeners.test.js b/browser/components/asrouter/tests/unit/ASRouterTriggerListeners.test.js
+deleted file mode 100644
+index 95219cdd37..0000000000
+diff --git a/browser/components/asrouter/tests/unit/CFRMessageProvider.test.js b/browser/components/asrouter/tests/unit/CFRMessageProvider.test.js
+deleted file mode 100644
+index ec35806d11..0000000000
+diff --git a/browser/components/asrouter/tests/unit/CFRPageActions.test.js b/browser/components/asrouter/tests/unit/CFRPageActions.test.js
+deleted file mode 100644
+index 60a788709b..0000000000
+diff --git a/browser/components/asrouter/tests/unit/MessageLoaderUtils.test.js b/browser/components/asrouter/tests/unit/MessageLoaderUtils.test.js
+deleted file mode 100644
+index 463e388651..0000000000
+diff --git a/browser/components/asrouter/tests/unit/MomentsPageHub.test.js b/browser/components/asrouter/tests/unit/MomentsPageHub.test.js
+deleted file mode 100644
+index da6878822c..0000000000
+diff --git a/browser/components/asrouter/tests/unit/RemoteL10n.test.js b/browser/components/asrouter/tests/unit/RemoteL10n.test.js
+deleted file mode 100644
+index 3abe6a81a0..0000000000
+diff --git a/browser/components/asrouter/tests/unit/TargetingDocs.test.js b/browser/components/asrouter/tests/unit/TargetingDocs.test.js
+deleted file mode 100644
+index 88954d9337..0000000000
+diff --git a/browser/components/asrouter/tests/unit/ToolbarBadgeHub.test.js b/browser/components/asrouter/tests/unit/ToolbarBadgeHub.test.js
+deleted file mode 100644
+index f82f79f557..0000000000
+diff --git a/browser/components/asrouter/tests/unit/asrouter-utils.test.js b/browser/components/asrouter/tests/unit/asrouter-utils.test.js
+deleted file mode 100644
+index 81252b4d50..0000000000
+diff --git a/browser/components/asrouter/tests/unit/constants.js b/browser/components/asrouter/tests/unit/constants.js
+deleted file mode 100644
+index 7868c4a737..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/ASRouterAdmin.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/ASRouterAdmin.test.jsx
+deleted file mode 100644
+index 802900edbc..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/ActionChecklist.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/ActionChecklist.test.jsx
+deleted file mode 100644
+index 73a8c59c5a..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/AddonsPicker.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/AddonsPicker.test.jsx
+deleted file mode 100644
+index 14ca916967..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/CTAParagraph.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/CTAParagraph.test.jsx
+deleted file mode 100644
+index 7b0eb4091a..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/ContentTiles.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/ContentTiles.test.jsx
+deleted file mode 100644
+index b3325cdac8..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/ContentToggle.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/ContentToggle.test.jsx
+deleted file mode 100644
+index 92b8644d8c..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/EmbeddedBackupRestore.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/EmbeddedBackupRestore.test.jsx
+deleted file mode 100644
+index e25060a561..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/EmbeddedFxBackupOptIn.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/EmbeddedFxBackupOptIn.test.jsx
+deleted file mode 100644
+index 6bc8563c1e..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/HelpText.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/HelpText.test.jsx
+deleted file mode 100644
+index e9b722b9d8..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/HeroImage.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/HeroImage.test.jsx
+deleted file mode 100644
+index 244e64f906..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/InstallButton.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/InstallButton.test.jsx
+deleted file mode 100644
+index 58f8ebfebe..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/LinkParagraph.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/LinkParagraph.test.jsx
+deleted file mode 100644
+index 4c1ed116f5..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/MSLocalized.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/MSLocalized.test.jsx
+deleted file mode 100644
+index 57f7e5526c..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/MobileDownloads.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/MobileDownloads.test.jsx
+deleted file mode 100644
+index d151ea0c1d..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/MultiSelect.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/MultiSelect.test.jsx
+deleted file mode 100644
+index 56872190ed..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/MultiStageAWProton.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/MultiStageAWProton.test.jsx
+deleted file mode 100644
+index 80724af02f..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/MultiStageAboutWelcome.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/MultiStageAboutWelcome.test.jsx
+deleted file mode 100644
+index 241de30949..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/OnboardingVideoTest.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/OnboardingVideoTest.test.jsx
+deleted file mode 100644
+index 078c8e17c4..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/PinnableSitesList.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/PinnableSitesList.test.jsx
+deleted file mode 100644
+index d3f8d25f29..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/components/TextBoxTile.test.jsx b/browser/components/asrouter/tests/unit/content-src/components/TextBoxTile.test.jsx
+deleted file mode 100644
+index 39580bf67a..0000000000
+diff --git a/browser/components/asrouter/tests/unit/content-src/lib/addUtmParams.test.js b/browser/components/asrouter/tests/unit/content-src/lib/addUtmParams.test.js
+deleted file mode 100644
+index f068a36813..0000000000
+diff --git a/browser/components/asrouter/tests/unit/modules/ASRouterScreenUtils.test.jsx b/browser/components/asrouter/tests/unit/modules/ASRouterScreenUtils.test.jsx
+deleted file mode 100644
+index 51448e3700..0000000000
+diff --git a/browser/components/asrouter/tests/unit/templates/ExtensionDoorhanger.test.jsx b/browser/components/asrouter/tests/unit/templates/ExtensionDoorhanger.test.jsx
+deleted file mode 100644
+index 9d9984ee85..0000000000
+diff --git a/browser/components/asrouter/tests/unit/unit-entry.js b/browser/components/asrouter/tests/unit/unit-entry.js
+deleted file mode 100644
+index 3373b4e683..0000000000
+diff --git a/browser/components/asrouter/tests/unit/utils.js b/browser/components/asrouter/tests/unit/utils.js
+deleted file mode 100644
+index a6d47fc7e1..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/head.js b/browser/components/asrouter/tests/xpcshell/head.js
+deleted file mode 100644
+index 2e3cd36ada..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_ASRouterPreferences_maybeSetMessagingProfileID.js b/browser/components/asrouter/tests/xpcshell/test_ASRouterPreferences_maybeSetMessagingProfileID.js
+deleted file mode 100644
+index 034a5c0380..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_ASRouterTargeting_attribution.js b/browser/components/asrouter/tests/xpcshell/test_ASRouterTargeting_attribution.js
+deleted file mode 100644
+index 11581bea86..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_ASRouterTargeting_snapshot.js b/browser/components/asrouter/tests/xpcshell/test_ASRouterTargeting_snapshot.js
+deleted file mode 100644
+index 8a88e11958..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_ASRouterTelemetry.js b/browser/components/asrouter/tests/xpcshell/test_ASRouterTelemetry.js
+deleted file mode 100644
+index 8bbfc1d3a1..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_ASRouter_getTargetingParameters.js b/browser/components/asrouter/tests/xpcshell/test_ASRouter_getTargetingParameters.js
+deleted file mode 100644
+index bda6d0cd41..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_ASRouter_shouldShowMessagesToProfile.js b/browser/components/asrouter/tests/xpcshell/test_ASRouter_shouldShowMessagesToProfile.js
+deleted file mode 100644
+index a2da8434ce..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_CFRMessageProvider.js b/browser/components/asrouter/tests/xpcshell/test_CFRMessageProvider.js
+deleted file mode 100644
+index 44e08cc5cd..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_InflightAssetsMessageProvider.js b/browser/components/asrouter/tests/xpcshell/test_InflightAssetsMessageProvider.js
+deleted file mode 100644
+index 0e8bd54aaf..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_NimbusRolloutMessageProvider.js b/browser/components/asrouter/tests/xpcshell/test_NimbusRolloutMessageProvider.js
+deleted file mode 100644
+index dc5ce15b7b..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_OnboardingMessageProvider.js b/browser/components/asrouter/tests/xpcshell/test_OnboardingMessageProvider.js
+deleted file mode 100644
+index e6072c5a6a..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_PanelTestProvider.js b/browser/components/asrouter/tests/xpcshell/test_PanelTestProvider.js
+deleted file mode 100644
+index 1d69a6c1d3..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_reach_experiments.js b/browser/components/asrouter/tests/xpcshell/test_reach_experiments.js
+deleted file mode 100644
+index 5d893ba79a..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/test_remoteExperiments.js b/browser/components/asrouter/tests/xpcshell/test_remoteExperiments.js
+deleted file mode 100644
+index 40c0993b4f..0000000000
+diff --git a/browser/components/asrouter/tests/xpcshell/xpcshell.toml b/browser/components/asrouter/tests/xpcshell/xpcshell.toml
+deleted file mode 100644
+index 1b80cd0e8f..0000000000
+diff --git a/browser/components/asrouter/webpack.asrouter-admin.config.js b/browser/components/asrouter/webpack.asrouter-admin.config.js
+deleted file mode 100644
+index 88aa671e8b..0000000000
+diff --git a/browser/components/asrouter/webpack.asrouter-newtab-multistage.config.js b/browser/components/asrouter/webpack.asrouter-newtab-multistage.config.js
+deleted file mode 100644
+index 68b983c5f4..0000000000
+diff --git a/browser/components/asrouter/webpack.base.config.js b/browser/components/asrouter/webpack.base.config.js
+deleted file mode 100644
+index 0b6e5061e9..0000000000
+diff --git a/browser/components/asrouter/yamscripts.yml b/browser/components/asrouter/yamscripts.yml
+deleted file mode 100644
+index 7d7dea1853..0000000000
+diff --git a/browser/locales/jar.mn b/browser/locales/jar.mn
+index 8e898b6fac..3f507d254c 100644
+--- a/browser/locales/jar.mn
++++ b/browser/locales/jar.mn
+@@ -10,7 +10,6 @@
+ [localization] @AB_CD@.jar:
+   preview/interventions.ftl                        (../components/urlbar/content/interventions.ftl)
+   preview/enUS-searchFeatures.ftl                  (../components/urlbar/content/enUS-searchFeatures.ftl)
+-  preview/onboarding.ftl                           (../components/aboutwelcome/content/onboarding.ftl)
+   preview/credentialChooser.ftl                    (../../toolkit/components/credentialmanagement/credentialChooser.ftl)
+   browser                                          (%browser/**/*.ftl)
+   preview/privacyPreferences.ftl                   (../locales-preview/privacyPreferences.ftl)
+-- 
+2.43.0
+
