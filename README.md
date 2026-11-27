@@ -1,4 +1,4 @@
-# Kobra Engine
+# Cypher Engine
 
 A private, fast, AI-friendly browser engine built on Mozilla Gecko (Firefox ESR 153).
 
