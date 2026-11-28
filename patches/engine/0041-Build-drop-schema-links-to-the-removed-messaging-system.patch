@@ -1,0 +1,359 @@
+From 1de82ace98ca3b32fa4bb6850175d9ef136b01a5 Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Fri, 27 Nov 2026 18:44:23 -0600
+Subject: [PATCH] Build: drop schema links to the removed messaging system in
+ FeatureManifest.yaml
+
+The asrouter schemas were deleted with the promo system, so the post-compile manifest
+check failed. The features stay; only the missing schema references go.
+---
+ .../components/nimbus/FeatureManifest.yaml    | 102 ------------------
+ 1 file changed, 102 deletions(-)
+
+diff --git a/toolkit/components/nimbus/FeatureManifest.yaml b/toolkit/components/nimbus/FeatureManifest.yaml
+index 2c296fb300..f3e6ea84dd 100644
+--- a/toolkit/components/nimbus/FeatureManifest.yaml
++++ b/toolkit/components/nimbus/FeatureManifest.yaml
+@@ -2207,9 +2207,6 @@ cfr:
+   owner: omc-core@mozilla.com
+   hasExposure: true
+   exposureDescription: "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ "moments-page":
+@@ -2218,9 +2215,6 @@ cfr:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ infobar:
+@@ -2229,9 +2223,6 @@ infobar:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ spotlight:
+@@ -2240,9 +2231,6 @@ spotlight:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ # Before 117, this feature only included one variable, pdfJsTourProgress. So,
+@@ -2253,9 +2241,6 @@ featureCallout:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ privacySecurityMessaging:
+@@ -2386,9 +2371,6 @@ fxms-message:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ # fxms-message-* placeholder feature ids
+@@ -2412,9 +2394,6 @@ fxms-message-1:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-2:
+@@ -2423,9 +2402,6 @@ fxms-message-2:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-3:
+@@ -2434,9 +2410,6 @@ fxms-message-3:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-4:
+@@ -2445,9 +2418,6 @@ fxms-message-4:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-5:
+@@ -2456,9 +2426,6 @@ fxms-message-5:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-6:
+@@ -2467,9 +2434,6 @@ fxms-message-6:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-7:
+@@ -2478,9 +2442,6 @@ fxms-message-7:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-8:
+@@ -2489,9 +2450,6 @@ fxms-message-8:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-9:
+@@ -2500,9 +2458,6 @@ fxms-message-9:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-10:
+@@ -2511,9 +2466,6 @@ fxms-message-10:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-11:
+@@ -2522,9 +2474,6 @@ fxms-message-11:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-12:
+@@ -2533,9 +2482,6 @@ fxms-message-12:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-13:
+@@ -2544,9 +2490,6 @@ fxms-message-13:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-14:
+@@ -2555,9 +2498,6 @@ fxms-message-14:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-15:
+@@ -2566,9 +2506,6 @@ fxms-message-15:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-16:
+@@ -2577,9 +2514,6 @@ fxms-message-16:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-17:
+@@ -2588,9 +2522,6 @@ fxms-message-17:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-18:
+@@ -2599,9 +2530,6 @@ fxms-message-18:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-19:
+@@ -2610,9 +2538,6 @@ fxms-message-19:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-20:
+@@ -2621,9 +2546,6 @@ fxms-message-20:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-21:
+@@ -2632,9 +2554,6 @@ fxms-message-21:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-22:
+@@ -2643,9 +2562,6 @@ fxms-message-22:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-23:
+@@ -2654,9 +2570,6 @@ fxms-message-23:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-24:
+@@ -2665,9 +2578,6 @@ fxms-message-24:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ fxms-message-25:
+@@ -2676,9 +2586,6 @@ fxms-message-25:
+   hasExposure: true
+   exposureDescription: >-
+     "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ whatsNewPage:
+@@ -2721,9 +2628,6 @@ pbNewtab:
+   hasExposure: true
+   exposureDescription: >-
+     Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched.
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
+   variables: {}
+ 
+ backgroundTaskMessage:
+@@ -2734,9 +2638,6 @@ backgroundTaskMessage:
+   hasExposure: true
+   exposureDescription: >-
+     Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched.
+-  schema:
+-    uri: "chrome://browser/content/asrouter/schemas/BackgroundTaskMessagingExperiment.schema.json"
+-    path: "browser/components/asrouter/content-src/schemas/BackgroundTaskMessagingExperiment.schema.json"
+   variables: {}
+ 
+ backgroundUpdateAutomaticRestart:
+@@ -5210,9 +5111,6 @@ fxms_bmb_button:
+   exposureDescription: >-
+     Exposure is sent if the message is about to be shown after trigger and
+     targeting conditions on the message matched.
+-  schema:
+-    uri: chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json
+-    path: browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json
+   variables: {}
+ 
+ contentProcessSandbox:
+-- 
+2.43.0
+

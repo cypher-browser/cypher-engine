@@ -67,15 +67,32 @@ jobs:
           cp ../private/mozconfig mozconfig
           grep -q -- "--with-app-name=cypher" mozconfig
 
+      - name: Restore compiled files from the last build
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/sccache
+          key: sccache-linux-${{ github.run_id }}
+          restore-keys: sccache-linux-
+
       - name: Build
         env:
           CYPHER_FULL: "1"
           CYPHER_NO_LTO: ${{ inputs.lto && '' || '1' }}
+          CYPHER_SCCACHE: "1"
+          SCCACHE_DIR: /home/runner/.cache/sccache
+          SCCACHE_CACHE_SIZE: 8G
           MOZ_PARALLEL_BUILD: "4"
         run: |
-          set -o pipefail
           cd firefox
-          ./mach build 2>&1 | tail -300
+          ./mach build
+          ~/.mozbuild/sccache/sccache --show-stats || true
+
+      - name: Save compiled files for the next build (also when the build fails)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/sccache
+          key: sccache-linux-${{ github.run_id }}
 
       - name: Package
         run: |

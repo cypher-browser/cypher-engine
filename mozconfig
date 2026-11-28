@@ -49,3 +49,8 @@ else
   export CFLAGS="-march=x86-64-v3"
   export CXXFLAGS="-march=x86-64-v3"
 fi
+
+# cloud builds: reuse compiled files from the last build (sccache, cache kept by GitHub)
+if [ -n "$CYPHER_SCCACHE" ]; then
+  ac_add_options --with-ccache=sccache
+fi
