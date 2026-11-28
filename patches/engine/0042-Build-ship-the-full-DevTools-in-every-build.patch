@@ -1,0 +1,37 @@
+From d08144d1140ad39bf1ca375510b37e8c65c7d97e Mon Sep 17 00:00:00 2001
+From: nyoon4113-eng <nyoon4113@gmail.com>
+Date: Fri, 27 Nov 2026 21:05:38 -0600
+Subject: [PATCH] Build: ship the full DevTools in every build
+
+Server-only DevTools left packaging looking for DevTools files that were never built
+(the debugger prefs, then the DevTools language files).
+---
+ browser/moz.configure | 12 +++---------
+ 1 file changed, 3 insertions(+), 9 deletions(-)
+
+diff --git a/browser/moz.configure b/browser/moz.configure
+index ffc1f17ed8..8f685ee4da 100644
+--- a/browser/moz.configure
++++ b/browser/moz.configure
+@@ -14,15 +14,9 @@ imply_option("MOZ_PROFILE_MIGRATOR", True)
+ imply_option("MOZ_APP_VENDOR", "Cypher")
+ imply_option("MOZ_APP_PROFILE", "Cypher")  # profile in %APPDATA%\\Cypher, separate from Firefox
+ imply_option("MOZ_APP_ID", "{ec8030f7-c20a-464f-9b0e-13a3a9e97384}")
+-# Cypher: DevTools server only (no DevTools interface shipped). Artifact test
+-# builds reuse Mozilla's prebuilt engine, which expects the full DevTools, so
+-# they keep it.
+-@depends("--enable-artifact-builds")
+-def cypher_devtools(artifact_builds):
+-    return "all" if artifact_builds else "server"
+-
+-
+-imply_option("MOZ_DEVTOOLS", cypher_devtools)
++# Cypher: full DevTools in every build (Mozilla's tested desktop setup; packaging
++# and language packs expect the DevTools interface).
++imply_option("MOZ_DEVTOOLS", "all")
+ imply_option("BROWSER_CHROME_URL", "chrome://browser/content/browser.xhtml")
+ 
+ 
+-- 
+2.43.0
+
